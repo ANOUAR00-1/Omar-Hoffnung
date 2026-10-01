@@ -1,0 +1,86 @@
+/* =========================================================================
+   SCROLL WORLD — the site's conductor, the landing's pinned stage, and the
+   motion affordances every public route shares.
+   Everything here is visible by default: GSAP sets initial states in JS, so a
+   reduced-motion or no-JS visitor reads the full page with no animation.
+   ========================================================================= */
+
+/* - The conductor: one gold rail down the inline-start edge, mounted by the
+      site shell so every route is measured by the same line. - */
+.sw-spine {
+  display: none;
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 22px;
+  z-index: 90;
+  width: 2px;
+  pointer-events: none;
+  background: var(--sw-border);
+}
+
+.sw-spine__fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: top center;
+  background: linear-gradient(180deg, var(--ax-gold-line), var(--ax-gold));
+  will-change: transform;
+}
+
+@media (min-width: 1000px) {
+  .sw-spine {
+    display: block;
+  }
+}
+
+/* - Beat 4: the at-a-glance column becomes the stage that keeps score. - */
+.sw-why.is-stage .sw-why__panel {
+  position: sticky;
+  top: 104px;
+}
+
+.sw-why__panel-progress {
+  position: absolute;
+  inset-block: clamp(20px, 2vw, 24px);
+  inset-inline-end: 0;
+  width: 2px;
+  overflow: hidden;
+  background: var(--why-line);
+}
+
+.sw-why__panel-progress-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: top center;
+  background: var(--why-gold-line);
+  will-change: transform;
+}
+
+/* - Only the nodes that move continuously carry the hint. - */
+.sw-hero__photo-card,
+.sw-hero__copy,
+.sw-page-hero__frame,
+.sw-page-hero__title,
+.sw-page-hero__lead,
+.pk-img-card {
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sw-spine,
+  .sw-why__panel-progress {
+    display: none;
+  }
+
+  .sw-why.is-stage .sw-why__panel {
+    position: static;
+  }
+
+  .sw-hero__photo-card,
+  .sw-hero__copy,
+  .sw-page-hero__frame,
+  .sw-page-hero__title,
+  .sw-page-hero__lead,
+  .pk-img-card {
+    will-change: auto;
+  }
+}

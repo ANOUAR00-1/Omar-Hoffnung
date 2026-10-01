@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-17T23:55:00Z",
+  "title": "Design System: Omars Hoffnung Public",
+  "extensions": {
+    "colorMeta": {
+      "action-blue": { "role": "primary", "displayName": "Oura Action Blue", "canonical": "#2a72de", "tonalRamp": ["#000922", "#022151", "#093b83", "#0757c0", "#3179e6", "#649ef8", "#a3c6fc", "#e6effe"] },
+      "action-blue-strong": { "role": "primary", "displayName": "Blue Strong", "canonical": "#1f5ec2", "tonalRamp": ["#000923", "#022053", "#083a86", "#1857bb", "#3a79e0", "#639dfc", "#a2c6ff", "#e6effe"] },
+      "warm-paper": { "role": "neutral", "displayName": "Warm Paper", "canonical": "#f7f1e8", "tonalRamp": ["#0e0a05", "#28231d", "#443f38", "#625d55", "#827c74", "#a39e95", "#c9c3bb", "#f4eee5"] },
+      "sheet-white": { "role": "neutral", "displayName": "White Sheet", "canonical": "#ffffff", "tonalRamp": ["#0b0b0b", "#242424", "#404040", "#5d5d5d", "#7d7d7d", "#9e9e9e", "#c4c4c4", "#eeeeee"] },
+      "ink": { "role": "neutral", "displayName": "Warm Ink", "canonical": "#1c1b1a", "tonalRamp": ["#0c0b0a", "#252423", "#413f3e", "#5e5d5c", "#7e7d7c", "#9f9e9d", "#c5c4c2", "#efeeed"] },
+      "stone": { "role": "neutral", "displayName": "Stone", "canonical": "#4a4741", "tonalRamp": ["#0d0b06", "#26241e", "#423f39", "#605d57", "#807d76", "#a19e97", "#c7c4bc", "#f2eee7"] },
+      "quiet-ink": { "role": "neutral", "displayName": "Quiet Ink", "canonical": "#716d66", "tonalRamp": ["#0e0b06", "#27241e", "#433f39", "#615d56", "#817d76", "#a29e96", "#c8c3bc", "#f2eee6"] },
+      "hairline": { "role": "neutral", "displayName": "Warm Hairline", "canonical": "#e1dcd3", "tonalRamp": ["#0e0b05", "#27241d", "#433f38", "#615d55", "#817d75", "#a29e95", "#c8c3bb", "#f3eee5"] },
+      "field-stroke": { "role": "neutral", "displayName": "Field Stroke", "canonical": "#dcd6ca", "tonalRamp": ["#0f0b04", "#28231a", "#443f35", "#625d53", "#827d72", "#a39e92", "#c9c3b8", "#f4eee2"] },
+      "silver": { "role": "neutral", "displayName": "Silver", "canonical": "#cccac7", "tonalRamp": ["#0c0b09", "#252421", "#413f3d", "#5f5d5b", "#7f7d7a", "#a09e9b", "#c6c4c1", "#f0eeeb"] },
+      "sage": { "role": "secondary", "displayName": "Sage", "canonical": "#849671", "tonalRamp": ["#070e00", "#1b2908", "#364624", "#546441", "#738460", "#93a680", "#b9cca5", "#e3f7ce"] },
+      "sage-pale": { "role": "secondary", "displayName": "Pale Sage", "canonical": "#ced4b8", "tonalRamp": ["#0a0d00", "#232610", "#3e432b", "#5c6148", "#7b8167", "#9ca287", "#c2c8ac", "#ecf2d6"] },
+      "forest": { "role": "secondary", "displayName": "Forest", "canonical": "#224228", "tonalRamp": ["#010f03", "#0b2c13", "#28482e", "#46674b", "#65876a", "#86a98a", "#abcfaf", "#d4fad9"] },
+      "ochre": { "role": "tertiary", "displayName": "Ochre", "canonical": "#bc924c", "tonalRamp": ["#120901", "#322000", "#553a05", "#795614", "#9e752d", "#c19751", "#e8bc76", "#ffecce"] },
+      "gold": { "role": "tertiary", "displayName": "Gold", "canonical": "#af751b", "tonalRamp": ["#130900", "#331f03", "#57390b", "#7f530b", "#a96f11", "#cd913e", "#f5b766", "#fdebd6"] },
+      "gold-pale": { "role": "tertiary", "displayName": "Pale Gold", "canonical": "#ddbe78", "tonalRamp": ["#110a00", "#2f2202", "#503d0a", "#755907", "#967933", "#b99a55", "#dfc07a", "#feedc8"] },
+      "clay": { "role": "tertiary", "displayName": "Clay", "canonical": "#6b443d", "tonalRamp": ["#1d0100", "#3b1813", "#5a342e", "#7a524b", "#9c7169", "#bf928a", "#e6b7af", "#fee9e5"] },
+      "espresso": { "role": "tertiary", "displayName": "Espresso", "canonical": "#39221e", "tonalRamp": ["#180503", "#341d19", "#513934", "#715651", "#927670", "#b49691", "#dbbcb6", "#fee9e5"] },
+      "espresso-hover": { "role": "tertiary", "displayName": "Espresso Action Hover", "canonical": "#4a2c26", "tonalRamp": ["#1b0302", "#371b16", "#563730", "#75544d", "#97746c", "#b9948d", "#e0bab2", "#ffe9e4"] },
+      "error-ink": { "role": "tertiary", "displayName": "Error Ink", "canonical": "#b93215", "tonalRamp": ["#1c0301", "#470901", "#751906", "#a42e15", "#d1492e", "#f86d50", "#fbae9d", "#fee9e4"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Fraunces Display", "purpose": "Human editorial headlines, with Noto Serif Arabic for Arabic display." },
+      "body": { "displayName": "Inter UI", "purpose": "Navigation, paragraphs, forms, and controls, with Noto Sans Arabic for Arabic UI." },
+      "label": { "displayName": "Inter Labels", "purpose": "Short factual metadata and controls; tracking is removed for Arabic shaping." }
+    },
+    "shadows": [
+      { "name": "mobile-drawer", "value": "-24px 0 60px -32px rgb(28 27 26 / 55%)", "purpose": "Softly separates the open paper navigation drawer from its scrim." },
+      { "name": "hero-type-lift", "value": "0 2px 24px rgba(247, 241, 232, 0.92), 0 0 4px rgba(247, 241, 232, 0.8)", "purpose": "Keeps hero headlines readable over the classroom image; not a card elevation." }
+    ],
+    "motion": [
+      { "name": "hero-line-reveal", "value": "850–950ms cubic-bezier(0.16, 1, 0.3, 1), staggered 60–340ms", "purpose": "One authored entrance for the three hero lines; all motion is removed when reduced motion is requested." },
+      { "name": "control-transition", "value": "150–220ms ease", "purpose": "Color, border, and 1px button hover response without shifting page layout." },
+      { "name": "disclosure-panel-spring", "value": "spring visualDuration 400ms, bounce 0 (critically damped)", "purpose": "FAQ answer height never overshoots and a toggle mid-flight retargets from the current height; the content settles in from a 6px offset out of a 2px blur." },
+      { "name": "disclosure-toggle-spring", "value": "spring visualDuration 260ms, bounce 0.12", "purpose": "FAQs chevrons and small toggles settle fast with a hint of life." }
+    ],
+    "breakpoints": [
+      { "name": "wide-layout", "value": "1080px" },
+      { "name": "mobile-navigation", "value": "960px" },
+      { "name": "single-column", "value": "640px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The blue next-step action on paper surfaces.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Contact the school</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 26px; border: 1px solid var(--sw-action); border-radius: 9999px; background: var(--sw-action); color: #fff; font: 600 14px/1.2 Inter, sans-serif; cursor: pointer; transition: background 200ms ease, border-color 200ms ease, transform 150ms ease; } .ds-btn-primary:hover { background: var(--sw-action-strong); border-color: var(--sw-action-strong); transform: translateY(-1px); } .ds-btn-primary:focus-visible { outline: 3px solid var(--sw-action); outline-offset: 3px; }"
+    },
+    {
+      "name": "Paper Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "A quiet paper action beside the primary blue door.",
+      "html": "<button class=\"ds-btn-secondary\" type=\"button\">Explore the school</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 26px; border: 1px solid var(--sw-border); border-radius: 9999px; background: rgba(255,255,255,.86); color: var(--sw-ink); font: 600 14px/1.2 Inter, sans-serif; cursor: pointer; transition: background 200ms ease, border-color 200ms ease, transform 150ms ease; } .ds-btn-secondary:hover { background: #fff; border-color: var(--sw-ink); transform: translateY(-1px); } .ds-btn-secondary:focus-visible { outline: 3px solid var(--sw-action); outline-offset: 3px; }"
+    },
+    {
+      "name": "White Sheet Card",
+      "kind": "card",
+      "refersTo": "card-sheet",
+      "description": "A hairline card on warm paper; deliberately no shadow.",
+      "html": "<article class=\"ds-card-sheet\"><h3>German courses</h3><p>Choose a starting level and ask the school about current sessions.</p></article>",
+      "css": ".ds-card-sheet { padding: 28px; border: 1px solid var(--sw-border); border-radius: 24px; background: #fff; color: var(--sw-ink); } .ds-card-sheet h3 { margin: 0 0 10px; font: 300 24px/1.15 Fraunces, Georgia, serif; } .ds-card-sheet p { margin: 0; color: var(--sw-ink-mid); font: 400 14.5px/1.7 Inter, sans-serif; }"
+    },
+    {
+      "name": "Form Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "A labeled white field with a warm border and blue focus state.",
+      "html": "<label class=\"ds-field\"><span>Your email</span><input type=\"email\" placeholder=\"name@example.com\" /></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 8px; color: var(--sw-ink-mid); font: 600 11.5px/1.4 Inter, sans-serif; letter-spacing: .1em; text-transform: uppercase; } .ds-field input { width: 100%; padding: 12px 14px; border: 1px solid var(--sw-field); border-radius: 12px; background: #fff; color: var(--sw-ink); font: 400 14.5px/1.5 Inter, sans-serif; letter-spacing: normal; text-transform: none; } .ds-field input::placeholder { color: var(--sw-ink-light); } .ds-field input:focus-visible { outline: 3px solid var(--sw-action); outline-offset: 2px; border-color: var(--sw-action); }"
+    },
+    {
+      "name": "Language Switch",
+      "kind": "nav",
+      "refersTo": "language-selector",
+      "description": "A compact pill group that gives French, English, and Arabic equal standing.",
+      "html": "<div class=\"ds-language\" role=\"group\" aria-label=\"Choose language\"><button type=\"button\" aria-pressed=\"true\">FR</button><button type=\"button\" aria-pressed=\"false\">EN</button><button type=\"button\" aria-pressed=\"false\">AR</button></div>",
+      "css": ".ds-language { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--sw-border); border-radius: 9999px; background: rgba(255,255,255,.72); } .ds-language button { padding: 5px 11px; border: 0; border-radius: 9999px; background: transparent; color: var(--sw-ink-mid); font: 600 11px/1.2 Inter, sans-serif; letter-spacing: .08em; cursor: pointer; } .ds-language button[aria-pressed=\"true\"] { background: var(--sw-ink); color: var(--sw-bg); } .ds-language button:focus-visible { outline: 3px solid var(--sw-action); outline-offset: 3px; }"
+    },
+    {
+      "name": "Hero Slide Tag",
+      "kind": "chip",
+      "refersTo": "hero-slide-tag",
+      "description": "A frosted factual label for the active classroom slide.",
+      "html": "<span class=\"ds-slide-tag\"><span aria-hidden=\"true\"></span>01 / German course levels</span>",
+      "css": ".ds-slide-tag { display: inline-flex; align-items: center; gap: 10px; padding: 7px 16px; border: 1px solid rgba(28,27,26,.08); border-radius: 9999px; background: rgba(247,241,232,.9); color: var(--sw-ink); font: 600 11px/1.4 Inter, sans-serif; letter-spacing: .1em; text-transform: uppercase; } .ds-slide-tag > span { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: var(--sw-sage); }"
+    },
+    {
+      "name": "FAQ Accordion",
+      "kind": "disclosure",
+      "refersTo": "faq-accordion",
+      "description": "A single-open, hairline-separated FAQ set under the shared bar-led 720px band heading: serif questions over warm rules with action-blue chevrons, spring-revealed answers, rotating chevron.",
+      "html": "<div class=\"ds-accordion\"><div class=\"ds-accordion__item\"><button class=\"ds-accordion__trigger\" type=\"button\" aria-expanded=\"true\"><span>Which course levels are available?</span><span class=\"ds-accordion__icon\" aria-hidden=\"true\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m6 9 6 6 6-6\"/></svg></span></button><div class=\"ds-accordion__panel\"><p>The school describes pathways from beginner level through B1/B2. Contact the team to confirm which groups are currently open.</p></div></div><div class=\"ds-accordion__item\"><button class=\"ds-accordion__trigger\" type=\"button\" aria-expanded=\"false\"><span>How can I find out about schedules and fees?</span><span class=\"ds-accordion__icon\" aria-hidden=\"true\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m6 9 6 6 6-6\"/></svg></span></button><div class=\"ds-accordion__panel\" hidden><p>Schedules, fees, and start dates can change. Contact Omars Hoffnung for current information.</p></div></div></div>",
+      "css": ".ds-accordion { border-top: 1px solid var(--sw-border); font-family: Inter, sans-serif; } .ds-accordion__item { border-bottom: 1px solid var(--sw-border); } .ds-accordion__trigger { display: flex; width: 100%; min-height: 64px; align-items: center; justify-content: space-between; gap: 24px; padding: 22px 0; border: 0; background: transparent; color: var(--sw-ink); font: 400 17.5px/1.35 Fraunces, Georgia, serif; letter-spacing: -0.01em; text-align: start; cursor: pointer; transition: color 200ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-accordion__trigger:hover { color: var(--sw-ink-mid); } .ds-accordion__trigger:hover .ds-accordion__icon { color: var(--sw-action-strong); } .ds-accordion__trigger:focus-visible { outline: 3px solid var(--sw-action); outline-offset: 3px; } .ds-accordion__icon { display: inline-flex; flex: 0 0 auto; color: var(--sw-action); transition: color 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1); } .ds-accordion__trigger[aria-expanded=\"true\"] .ds-accordion__icon { color: var(--sw-action-strong); transform: rotate(180deg); } .ds-accordion__panel { overflow: hidden; color: var(--sw-ink-mid); font: 400 14.5px/1.75 Inter, sans-serif; } .ds-accordion__panel p { max-width: 68ch; margin: 0; padding: 0 32px 24px 0; } .ds-accordion__panel[hidden] { display: none; }"
+    },
+    {
+      "name": "About Introduction",
+      "kind": "section",
+      "refersTo": "about-mission",
+      "description": "A centred introduction whose mission statement sits in a hairline card with four corner brackets — the school's one sanctioned above-heading kicker.",
+      "html": "<section class=\"ds-about\"><div class=\"ds-about__intro\"><span class=\"ds-about__eyebrow\"><span class=\"ds-about__rule\" aria-hidden=\"true\"></span><span>About us</span><span class=\"ds-about__rule\" aria-hidden=\"true\"></span></span><h2 class=\"ds-about__title\">A school connected to your goals.</h2><p class=\"ds-about__lead\">Learning a language can help you imagine what comes next — classes and guidance together in one place.</p></div><div class=\"ds-about__mission\"><span class=\"ds-about__corner ds-about__corner--tl\" aria-hidden=\"true\"></span><span class=\"ds-about__corner ds-about__corner--tr\" aria-hidden=\"true\"></span><span class=\"ds-about__corner ds-about__corner--bl\" aria-hidden=\"true\"></span><span class=\"ds-about__corner ds-about__corner--br\" aria-hidden=\"true\"></span><h3 class=\"ds-about__mission-title\">Learn to move forward.</h3><p class=\"ds-about__mission-body\">Every learner starts with a different goal. The centre pairs language learning with guidance for what comes next.</p></div></section>",
+      "css": ".ds-about { background: var(--sw-bg); padding: 96px 24px; } .ds-about__intro { display: flex; flex-direction: column; align-items: center; max-width: 680px; margin: 0 auto; text-align: center; } .ds-about__eyebrow { display: inline-flex; align-items: center; gap: 12px; color: var(--sw-action-strong); font: 600 11px/1.4 Inter, sans-serif; letter-spacing: .18em; text-transform: uppercase; } .ds-about__rule { width: 18px; height: 2px; border-radius: 2px; background: currentColor; } .ds-about__title { margin: 18px 0 0; color: var(--sw-ink); font: 300 clamp(34px, 4.4vw, 56px)/1.08 Fraunces, Georgia, serif; letter-spacing: -0.02em; } .ds-about__lead { max-width: 620px; margin: 16px 0 0; color: var(--sw-ink-mid); font: 400 16.5px/1.75 Inter, sans-serif; } .ds-about__mission { position: relative; max-width: 760px; margin: 96px auto 0; padding: 64px 56px; border: 1px solid var(--sw-action); border-radius: 16px; text-align: center; } .ds-about__corner { position: absolute; width: 28px; height: 28px; border: 3px solid var(--sw-action); } .ds-about__corner--tl { top: -2px; left: -2px; border-right: 0; border-bottom: 0; border-top-left-radius: 8px; } .ds-about__corner--tr { top: -2px; right: -2px; border-left: 0; border-bottom: 0; border-top-right-radius: 8px; } .ds-about__corner--bl { bottom: -2px; left: -2px; border-right: 0; border-top: 0; border-bottom-left-radius: 8px; } .ds-about__corner--br { bottom: -2px; right: -2px; border-left: 0; border-top: 0; border-bottom-right-radius: 8px; } .ds-about__mission-title { margin: 0; color: var(--sw-action); font: 400 clamp(26px, 3.2vw, 36px)/1.15 Fraunces, Georgia, serif; letter-spacing: -0.01em; } .ds-about__mission-body { max-width: 560px; margin: 16px auto 0; color: var(--sw-ink-mid); font: 400 16px/1.75 Inter, sans-serif; }"
+    },
+    {
+      "name": "Method Band",
+      "kind": "section",
+      "refersTo": "method-band",
+      "description": "A bar-led two-tone heading over the school's numbered process on warm paper — no eyebrow, no decoration beyond the steps themselves.",
+      "html": "<section class=\"ds-method\"><header class=\"ds-method__header\"><h2 class=\"ds-method__title\">How we <span class=\"ds-method__accent\">work</span></h2><p class=\"ds-method__desc\">A structured, transparent process from the first conversation to the right level.</p></header><ol class=\"ds-method__steps\"><li class=\"ds-method__step\"><span class=\"ds-method__num\">01</span><div class=\"ds-method__body\"><h3>Share your goal</h3><p>Tell the school what you are preparing for.</p></div></li><li class=\"ds-method__step\"><span class=\"ds-method__num\">02</span><div class=\"ds-method__body\"><h3>Talk about your level</h3><p>The team helps identify the level that fits your goal.</p></div></li></ol></section>",
+      "css": ".ds-method { padding: 96px 24px; background: var(--sw-bg); } .ds-method__header { max-width: 720px; margin: 0 auto 56px; padding-inline-start: 28px; border-inline-start: 3px solid var(--sw-action); } .ds-method__title { margin: 0; color: var(--sw-ink); font: 300 clamp(30px, 3.6vw, 44px)/1.12 Fraunces, Georgia, serif; letter-spacing: -0.02em; } .ds-method__accent { color: var(--sw-action); } .ds-method__desc { margin: 14px 0 0; color: var(--sw-ink-mid); font: 400 17px/1.7 Inter, sans-serif; } .ds-method__steps { max-width: 720px; margin: 0 auto; padding: 0; list-style: none; } .ds-method__step { display: grid; grid-template-columns: 64px minmax(0, 1fr); } .ds-method__num { padding-top: 29px; color: var(--sw-action-strong); font: 600 13px/1.4 Inter, sans-serif; font-variant-numeric: tabular-nums; } .ds-method__body { padding: 24px 0 28px; } .ds-method__step + .ds-method__step .ds-method__body { border-top: 1px solid var(--sw-border); } .ds-method__step:last-child .ds-method__body { border-bottom: 1px solid var(--sw-border); } .ds-method__body h3 { margin: 0 0 10px; color: var(--sw-ink); font: 400 24px/1.25 Fraunces, Georgia, serif; letter-spacing: -0.01em; } .ds-method__body p { max-width: 56ch; margin: 0; color: var(--sw-ink-mid); font: 400 16px/1.7 Inter, sans-serif; }"
+    },
+    {
+      "name": "Quote Deck",
+      "kind": "carousel",
+      "refersTo": "quote-card",
+      "description": "A hand-of-cards coverflow for published learner quotes: every card keeps one pastel tint, the active card trades its hairline for a soft shadow while tinted neighbours tilt and fade along a nearly flat band.",
+      "html": "<section class=\"ds-deck\" aria-label=\"Learner quotes\"><h2 class=\"ds-deck__title\">Every journey starts with a conversation.</h2><p class=\"ds-deck__sub\">Learner experiences deserve to be shared in their own words and with their permission.</p><div class=\"ds-deck__stage\"><article class=\"ds-deck__card ds-deck__card--active\" style=\"--ds-deck-tint: #f7ecc9;\"><p>A short, permitted quote stands here.</p><div class=\"ds-deck__author\"><span class=\"ds-deck__name\">Learner name</span><span class=\"ds-deck__role\">Course level</span></div></article><article class=\"ds-deck__card\" style=\"--ds-deck-tint: #f7e2cd; transform: translate(-131px, 2px) rotate(-7.5deg) scale(.87);\"><p>Another published quote.</p><div class=\"ds-deck__author\"><span class=\"ds-deck__name\">Learner name</span><span class=\"ds-deck__role\">Course level</span></div></article></div></section>",
+      "css": ".ds-deck { padding: 96px 24px; background: var(--sw-bg); text-align: center; } .ds-deck__title { max-width: 760px; margin: 0 auto; color: var(--sw-ink); font: 300 40px/1.1 Fraunces, Georgia, serif; letter-spacing: -0.02em; } .ds-deck__sub { max-width: 560px; margin: 14px auto 0; color: var(--sw-ink-mid); font: 400 16.5px/1.7 Inter, sans-serif; } .ds-deck__stage { position: relative; max-width: 1000px; height: 300px; margin: 32px auto 0; } .ds-deck__card { position: absolute; top: 0; left: 50%; width: min(350px, 78vw); height: 100%; margin-left: calc(min(350px, 78vw) / -2); padding: 28px 28px 24px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid var(--sw-border); border-radius: 12px; background: var(--ds-deck-tint, #fff); color: var(--sw-ink); text-align: start; } .ds-deck__card--active { border-color: transparent; box-shadow: 0 26px 48px -34px rgb(28 27 26 / 42%), 0 10px 22px -18px rgb(28 27 26 / 26%); } .ds-deck__card p { margin: 0; font: 400 15px/1.7 Inter, sans-serif; } .ds-deck__card p::before { content: '\\201C'; } .ds-deck__card p::after { content: '\\201D'; } .ds-deck__author::before { content: \"\"; display: block; width: 40px; height: 1px; margin-bottom: 12px; background: var(--sw-silver); } .ds-deck__name { display: block; font: 500 15px/1.4 Fraunces, Georgia, serif; } .ds-deck__role { display: block; margin-top: 2px; color: var(--sw-ink-mid); font: 400 12.5px/1.5 Inter, sans-serif; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The school as a warm printed brochure, kept alive.",
+    "overview": "The public site is a welcoming front door for learners and families: classroom photography, warm paper, hairline structure, and composed Fraunces headlines. It shares the admin's Oura palette and typography while keeping a distinct public rhythm—editorial, image-led, and built around the next practical step. The fixed light palette is not a theme toggle; espresso and sage are material bands within the same paper world.\n\nThe system treats clarity as hospitality. One decisive blue action leads each moment, while earth tones carry section bands and meaningful states. French, English, and Arabic are first-class; Arabic uses Noto fallbacks and drops tracking where needed to preserve joined glyphs. The public implementation lives in one stylesheet, `src/styles/swiss-brutalist.css`; the admin-specific reference remains `DESIGN.admin.md`.",
+    "keyCharacteristics": [
+      "Cream paper, white sheets, warm hairlines, and quiet ink.",
+      "Fraunces display paired with Inter UI and Noto Arabic fallbacks.",
+      "Blue is reserved for the next step; sage, forest, ochre, clay, and espresso carry the supporting voice.",
+      "Hairlines and tonal surfaces do the work of depth; cards do not stack border and shadow.",
+      "Real content and honest empty states take precedence over promotional decoration."
+    ],
+    "rules": [
+      { "name": "The One Blue Door Rule", "body": "Use blue for the decisive next step and focus; earth ramps carry the rest of the interface.", "section": "colors" },
+      { "name": "The Paper-and-Earth Rule", "body": "Keep the public world light and warm. Espresso is a page band, not permission to introduce a dark theme.", "section": "colors" },
+      { "name": "The Dual-Voice Rule", "body": "Fraunces carries display; Inter carries interface. Keep Arabic on Noto Sans Arabic and Noto Serif Arabic fallbacks.", "section": "typography" },
+      { "name": "The Arabic-Shaping Rule", "body": "Remove letter-spacing from Arabic runs; never let Latin micro-label tracking split joined Arabic glyphs.", "section": "typography" },
+      { "name": "The Hairline-or-Shadow Rule", "body": "A sheet keeps its border or its elevation, never both.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep the public site in the warm-light Oura world and `swiss-brutalist.css` as its single stylesheet.",
+      "Do use blue for decisive actions and focus, and use the earth ramps for section materials and states.",
+      "Do maintain at least 4.5:1 contrast for body and placeholder text; quiet text uses `quiet-ink`, not decorative mute.",
+      "Do keep cards to a hairline or a soft shadow, and let surface contrast do most of the depth work.",
+      "Do keep the six deck tints (butter, peach, orange, sage, sky, blush) inside the quote deck; they decorate published quotes and never replace the action blue.",
+      "Do use the Arabic Noto stacks, RTL-aware alignment, and zero tracking on Arabic text.",
+      "Do respect reduced motion and preserve visible keyboard focus."
+    ],
+    "donts": [
+      "Don't reintroduce the retired Perk lime palette, OTSono, or public dark mode.",
+      "Don't put a decorative eyebrow above a heading outside the centred About introduction; elsewhere place necessary labels beside or below it.",
+      "Don't combine a card border with a card shadow.",
+      "Don't use mute gray for real text or introduce a second competing action color.",
+      "Don't add invented figures, learner identities, or testimonials to visual states."
+    ]
+  }
+}

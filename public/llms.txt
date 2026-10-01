@@ -1,0 +1,19 @@
+# Omars Hoffnung
+
+> German language center in Agadir, Morocco. The school offers German-language learning and guidance for learners' study, work, and personal goals.
+
+## Public pages
+
+- [Home](/): Overview of the school and its learning approach.
+- [About](/about): The school's approach and location.
+- [Courses](/courses): Course levels and learning pathways. Contact the school to confirm current groups, schedules, and prices.
+- [Student life](/stories): Illustrative learning pathways and school updates.
+- [Team](/team): Starter profiles pending confirmation by the school.
+- [Testimonials](/testimonials): Any items marked as demo are placeholder examples, not verified learner endorsements.
+- [Blog](/blog): German-learning articles.
+- [Contact](/contact): Contact details and inquiry form.
+
+## Demo behavior
+
+- The inquiry and newsletter forms are local demonstrations. Submissions remain in the current browser and are not sent to the school.
+- Schedules, fees, staff details, and learner outcomes should be confirmed directly with Omars Hoffnung before relying on them.
