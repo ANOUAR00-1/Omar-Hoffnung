@@ -1,0 +1,45 @@
+.team-member,
+.school-story-card,
+.testimonial-record,
+.blog-card {
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.team-member:hover,
+.school-story-card:hover,
+.testimonial-record:hover,
+.blog-card:hover {
+  border-color: color-mix(in oklch, var(--color-primary) 28%, var(--color-line));
+  box-shadow: var(--shadow-soft);
+}
+
+.text-link svg,
+.button svg {
+  transition: transform 180ms ease;
+}
+
+.text-link:hover svg {
+  transform: translateX(2px);
+}
+
+:dir(rtl) .text-link:hover svg {
+  transform: translateX(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .team-member,
+  .school-story-card,
+  .testimonial-record,
+  .blog-card,
+  .text-link svg,
+  .button svg {
+    transition: none;
+  }
+
+  [data-motion-reveal],
+  [data-motion-transition] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

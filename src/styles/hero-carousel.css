@@ -1,0 +1,21 @@
+.hero-slide-copy{min-width:0}
+.hero-carousel-controls{display:flex;align-items:center;gap:9px;margin-top:22px}
+.hero-carousel-arrow{width:44px;height:44px;flex:0 0 auto;color:var(--color-ink);background:var(--color-bg)}
+.hero-carousel-arrow:hover{border-color:var(--color-primary);color:var(--color-primary)}
+.hero-slide-dots{display:flex;align-items:center;gap:2px}
+.hero-slide-dot{position:relative;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;cursor:pointer}
+.hero-slide-dot::before{content:'';width:8px;height:8px;border-radius:999px;background:var(--color-line);transition:width .25s ease,background-color .25s ease}
+.hero-slide-dot:hover::before{background:var(--color-primary)}
+.hero-slide-dot.is-active::before{width:22px;background:var(--color-primary)}
+.hero-visual>img.hero-slide-in-next{animation:hero-slide-in-next .36s cubic-bezier(.2,.7,.25,1) both}
+.hero-visual>img.hero-slide-in-previous{animation:hero-slide-in-previous .36s cubic-bezier(.2,.7,.25,1) both}
+.hero-slide-copy.hero-slide-in-next{animation:hero-copy-in-next .32s cubic-bezier(.2,.7,.25,1) both}
+.hero-slide-copy.hero-slide-in-previous{animation:hero-copy-in-previous .32s cubic-bezier(.2,.7,.25,1) both}
+@keyframes hero-slide-in-next{from{opacity:.75;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+@keyframes hero-slide-in-previous{from{opacity:.75;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
+@keyframes hero-copy-in-next{from{opacity:.75;transform:translateX(9px)}to{opacity:1;transform:translateX(0)}}
+@keyframes hero-copy-in-previous{from{opacity:.75;transform:translateX(-9px)}to{opacity:1;transform:translateX(0)}}
+[dir='rtl'] .hero-carousel-arrow svg{transform:scaleX(-1)}
+.visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+@media(max-width:680px){.hero-carousel-controls{margin-top:18px}.hero-slide-dot,.hero-carousel-arrow{min-width:44px;min-height:44px}}
+@media(prefers-reduced-motion:reduce){.hero-slide-in-next,.hero-slide-in-previous,.hero-slide-dot::before{animation:none!important;transition:none!important}}
