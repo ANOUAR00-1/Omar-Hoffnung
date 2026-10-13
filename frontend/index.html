@@ -7,11 +7,13 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
     <!-- Fonts: one voice for both worlds — Satoshi (display + UI, Fontshare) and
-         Noto Sans Arabic (AR UI). Fraunces and Inter went with the old admin
-         theme; nothing references them any more. -->
+         Noto Sans Arabic (AR UI). The two italic weights are loaded explicitly:
+         the hero's accent line is set in real Satoshi Italic, and `font-synthesis:
+         none` means an unrequested style would silently render upright.
+         Fraunces and Inter went with the old admin theme; nothing references them. -->
     <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
     <link
-      href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap"
+      href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900,400i,500i&display=swap"
       rel="stylesheet"
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />

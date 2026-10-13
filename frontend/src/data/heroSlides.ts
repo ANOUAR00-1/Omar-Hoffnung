@@ -28,7 +28,7 @@ export const heroSlides: Record<Locale, HeroSlide[]> = {
       body: [
         { text: 'Des cours vivants et ' },
         { text: 'un accompagnement humain', highlight: true },
-        { text: ' pour avancer en allemand — du premier mot à vos prochains projets.' },
+        { text: ' pour avancer en allemand, du premier mot à vos prochains projets. À Agadir, notre équipe vous écoute, vous oriente vers le niveau adapté et reste à vos côtés à chaque étape de votre apprentissage.' },
       ],
       primary: 'Découvrir les cours', primaryTo: '/courses',
       secondary: 'Nous contacter', secondaryTo: '/contact',
@@ -43,7 +43,7 @@ export const heroSlides: Record<Locale, HeroSlide[]> = {
       body: [
         { text: 'Construisez vos bases ' },
         { text: 'étape après étape', highlight: true },
-        { text: ' et gagnez en aisance en allemand.' },
+        { text: ' et gagnez en aisance en allemand. Un parcours structuré de A1 à B2, avec des cours concrets et des mises en situation pour utiliser la langue au quotidien — et avancer vers vos études, votre travail ou vos projets.' },
       ],
       primary: 'Voir les niveaux', primaryTo: '/courses',
       secondary: 'Parler avec un conseiller', secondaryTo: '/contact',
@@ -58,7 +58,7 @@ export const heroSlides: Record<Locale, HeroSlide[]> = {
       body: [
         { text: 'Apprenez l’allemand et échangez avec Omars Hoffnung sur ' },
         { text: 'les prochaines étapes', highlight: true },
-        { text: ' de votre projet.' },
+        { text: ' de votre projet. Que vous visiez les études, le travail ou une nouvelle vie en Allemagne, nous vous aidons à y voir clair et à choisir le parcours qui vous ressemble.' },
       ],
       primary: 'Parlons de votre projet', primaryTo: '/contact',
       secondary: 'Découvrir les cours', secondaryTo: '/courses',
@@ -75,7 +75,7 @@ export const heroSlides: Record<Locale, HeroSlide[]> = {
       body: [
         { text: 'Engaging classes and ' },
         { text: 'guidance from real people', highlight: true },
-        { text: ' — from your first words to your next goals.' },
+        { text: ' — from your first words to your next goals. In Agadir, our team listens to your plans, points you to the right level, and stays by your side at every step of your German journey.' },
       ],
       primary: 'Explore courses', primaryTo: '/courses',
       secondary: 'Get in touch', secondaryTo: '/contact',
@@ -90,7 +90,7 @@ export const heroSlides: Record<Locale, HeroSlide[]> = {
       body: [
         { text: 'Build your foundations ' },
         { text: 'one step at a time', highlight: true },
-        { text: ' and grow more confident in German.' },
+        { text: ' and grow more confident in German. A structured path from A1 to B2, with practical lessons and real-life practice you can use every day — and steady progress toward your studies, your work, or your plans abroad.' },
       ],
       primary: 'View course levels', primaryTo: '/courses',
       secondary: 'Talk with an advisor', secondaryTo: '/contact',
@@ -105,7 +105,7 @@ export const heroSlides: Record<Locale, HeroSlide[]> = {
       body: [
         { text: 'Learn German and talk with Omars Hoffnung about ' },
         { text: 'your next steps', highlight: true },
-        { text: '.' },
+        { text: '. Whether you are planning to study, work, or build a new life in Germany, we help you see the way forward clearly and choose the path that fits your goals.' },
       ],
       primary: 'Talk about your plans', primaryTo: '/contact',
       secondary: 'Explore courses', secondaryTo: '/courses',
@@ -122,7 +122,7 @@ export const heroSlides: Record<Locale, HeroSlide[]> = {
       body: [
         { text: 'دروس تفاعلية و' },
         { text: ' مرافقة إنسانية', highlight: true },
-        { text: ' تساعدك على التقدم، من كلماتك الأولى إلى أهدافك القادمة.' },
+        { text: ' تساعدك على التقدم، من كلماتك الأولى إلى أهدافك القادمة. في أكادير، يستمع إليك فريقنا ويوجهك إلى المستوى المناسب ويبقى إلى جانبك في كل خطوة من رحلتك مع الألمانية.' },
       ],
       primary: 'اكتشف الدورات', primaryTo: '/courses',
       secondary: 'تواصل معنا', secondaryTo: '/contact',
@@ -137,7 +137,7 @@ export const heroSlides: Record<Locale, HeroSlide[]> = {
       body: [
         { text: 'ابنِ أساسك ' },
         { text: 'خطوة بعد خطوة', highlight: true },
-        { text: ' واكتسب الثقة في الألمانية.' },
+        { text: ' واكتسب الثقة في الألمانية. مسار منظم من A1 إلى B2، مع دروس عملية وتدريبات من الحياة اليومية تستخدمها منذ اليوم الأول — وتتقدم بثبات نحو دراستك أو عملك أو خططك في الخارج.' },
       ],
       primary: 'تعرف على المستويات', primaryTo: '/courses',
       secondary: 'تحدث مع مستشار', secondaryTo: '/contact',
@@ -152,7 +152,7 @@ export const heroSlides: Record<Locale, HeroSlide[]> = {
       body: [
         { text: 'تعلم الألمانية وتحدث مع أومارز هوفنونوغ عن ' },
         { text: 'خطواتك القادمة', highlight: true },
-        { text: '.' },
+        { text: '. سواء كنت تخطط للدراسة أو العمل أو بناء حياة جديدة في ألمانيا، نساعدك على رؤية الطريق بوضوح واختيار المسار الذي يناسب أهدافك.' },
       ],
       primary: 'تحدث عن خطتك', primaryTo: '/contact',
       secondary: 'اكتشف الدورات', secondaryTo: '/courses',
