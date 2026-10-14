@@ -19,7 +19,7 @@ export function mountScrollWorld(root: HTMLElement | null, { isRtl }: ScrollWorl
 
   const ctx = gsap.context(() => {
     // Beat 1 — the hook: the promise and the photograph separate as you leave.
-    gsap.to('.sw-hero__photo-card', {
+    gsap.to('.sw-hero__photo', {
       yPercent: -5,
       ease: 'none',
       scrollTrigger: { trigger: '.sw-hero', start: 'top top', end: 'bottom top', scrub: true },
@@ -38,6 +38,12 @@ export function mountScrollWorld(root: HTMLElement | null, { isRtl }: ScrollWorl
     const cards = q(root, '.pk-services__grid .pk-service-card')
     rise(cards, { y: 20, stagger: 0.1 })
     slideBehind(cards, '.pk-service-card__num', dir)
+
+    // Beat 3b — level details & schedules: course ledger and schedule cohorts rise.
+    rise(q(root, '.pk-course-info__header, .pk-course-info__rail-wrap'), { y: 18, stagger: 0.08 })
+    rise(q(root, '.pk-course-ledger'), { y: 24, stagger: 0 })
+    rise(q(root, '.pk-group-schedules__header'), { y: 18, stagger: 0 })
+    rise(q(root, '.pk-group-schedules__list .pk-cohort-card'), { y: 20, stagger: 0.08 })
 
     // Beat 4 — the stage: six reasons scroll past one summary that holds its place.
     if (stage.matches) root.querySelector('.sw-why')?.classList.add('is-stage')
@@ -70,7 +76,14 @@ export function mountScrollWorld(root: HTMLElement | null, { isRtl }: ScrollWorl
 
     // Beat 6 — the rest of the road: visit, quotes, questions, the invitation.
     rise(q(root, '.sw-visit__card'), { y: 20, stagger: 0 })
-    rise(q(root, '.pk-testimonials .pk-fan-card'), { y: 16, stagger: 0.05 })
+    // The deck rises as one object. Revealing the individual cards instead
+    // would overwrite the inline transform and opacity React writes for the
+    // fan — GSAP and React were both owning `style` on the same nodes, so every
+    // card ended up fully opaque and flat in a pile.
+    rise(q(root, '.pk-testimonials .pk-section-header'), { y: 18, stagger: 0.06 })
+    rise(q(root, '.pk-testimonials .sw-fan-stage'), { y: 16, stagger: 0 })
+    rise(q(root, '.pk-video-testimonials__header > *'), { y: 16, stagger: 0.06 })
+    rise(q(root, '.pk-video-card'), { y: 26, stagger: 0.08 })
     rise(q(root, '.sw-faq .sw-acc__item, .pk-faq .sw-acc__item'), { y: 14, stagger: 0.05 })
     rise(q(root, '.sw-cta__inner > *, .pk-cta__inner > *'), { y: 16, stagger: 0.06 })
   }, root)

@@ -172,10 +172,6 @@ export function SiteLayout() {
 
   return <div className="site-shell sw-site-shell" ref={shellRef}>
     <a className="skip-link" href="#main">{copy.skip}</a>
-    {/* The conductor: one gold rail whose fill is the site's scroll progress. */}
-    <div className="sw-spine" aria-hidden="true">
-      <span className="sw-spine__fill" />
-    </div>
     <SwissNav />
     <div id="main" tabIndex={-1} ref={mainRef}>
       <AnimatePresence mode="wait" initial={false}>

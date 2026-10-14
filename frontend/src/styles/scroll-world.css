@@ -8,27 +8,12 @@
 /* - The conductor: one gold rail down the inline-start edge, mounted by the
       site shell so every route is measured by the same line. - */
 .sw-spine {
-  display: none;
-  position: fixed;
-  inset-block: 0;
-  inset-inline-start: 22px;
-  z-index: 90;
-  width: 2px;
-  pointer-events: none;
-  background: var(--sw-border);
-}
-
-.sw-spine__fill {
-  position: absolute;
-  inset: 0;
-  transform-origin: top center;
-  background: linear-gradient(180deg, var(--ax-gold-line), var(--ax-gold));
-  will-change: transform;
+  display: none !important;
 }
 
 @media (min-width: 1000px) {
   .sw-spine {
-    display: block;
+    display: none !important;
   }
 }
 
@@ -56,7 +41,7 @@
 }
 
 /* - Only the nodes that move continuously carry the hint. - */
-.sw-hero__photo-card,
+.sw-hero__photo,
 .sw-hero__copy,
 .sw-page-hero__frame,
 .sw-page-hero__title,
@@ -75,7 +60,7 @@
     position: static;
   }
 
-  .sw-hero__photo-card,
+  .sw-hero__photo,
   .sw-hero__copy,
   .sw-page-hero__frame,
   .sw-page-hero__title,
