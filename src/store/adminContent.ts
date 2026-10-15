@@ -19,7 +19,7 @@ export type AdminRecord = {
 }
 export type ManagedBlogPost = BlogPost & { status: PublishState }
 export type AdminActivity = { id: string; action: 'created' | 'updated' | 'deleted'; item: string; at: string }
-export type HeroOverride = { title: string; body: string }
+export type HeroOverride = { titleLead: string; titleAccent: string; body: string }
 
 const locales: Locale[] = ['fr', 'en', 'ar']
 
@@ -40,7 +40,7 @@ function seedCourseRecords(): AdminRecord[] {
 function seedHeroOverrides(): Record<Locale, HeroOverride> {
   return Object.fromEntries(locales.map((locale) => {
     const firstSlide = heroSlides[locale][0]
-    return [locale, { title: firstSlide.title, body: firstSlide.body }]
+    return [locale, { titleLead: firstSlide.titleLead, titleAccent: firstSlide.titleAccent, body: firstSlide.body.map((part) => part.text).join('') }]
   })) as Record<Locale, HeroOverride>
 }
 
@@ -89,21 +89,34 @@ function sanitizePersistedAdminContent(persisted: unknown) {
   const records = Object.fromEntries(collections.map((collection) => {
     const list = Array.isArray(state.records?.[collection]) ? state.records?.[collection] ?? [] : []
     const valid = list.filter(isStoredRecord).map(withCompleteTranslations)
-    // Starter content: team/stories/testimonials ship with demo records so the
-    // public pages are never empty. They refill only when a collection is
-    // empty during a version migration — later deletions in the admin stick.
+    // Integrity rule: records that ship as examples (id prefixed `demo-`) are
+    // never published. Earlier versions published them, so demote any that are
+    // still stored to draft. Admin-authored records (generated ids) are kept
+    // exactly as the school set them.
+    const sanitized = valid.map((item) => item.id.startsWith('demo-') && item.status === 'published'
+      ? { ...item, status: 'draft' as const }
+      : item)
+    // Example content refills only an empty starter collection, so the admin
+    // editor is never blank; because the seeds are drafts, the public pages
+    // stay honest either way.
     const isStarterCollection = collection !== 'courses'
-    const needsStarter = isStarterCollection && valid.length === 0
-    return [collection, needsStarter ? starterRecords[collection] : valid]
+    const needsStarter = isStarterCollection && sanitized.length === 0
+    return [collection, needsStarter ? starterRecords[collection] : sanitized]
   })) as Record<AdminCollection, AdminRecord[]>
   return {
     records,
     blogPosts: Array.isArray(state.blogPosts) ? state.blogPosts.filter(isStoredBlogPost) : [],
     heroOverrides: Object.fromEntries(locales.map((locale) => {
-      const stored = state.heroOverrides?.[locale]
+      const stored = state.heroOverrides?.[locale] as (Partial<HeroOverride> & { title?: string }) | undefined
       const seed = seeds[locale]
+      // v3 stored a single `title`; carry a custom value onto the accent line
+      // so an existing admin edit survives the migration.
+      const storedAccent = typeof stored?.titleAccent === 'string' && stored.titleAccent
+        ? stored.titleAccent
+        : typeof stored?.title === 'string' && stored.title ? stored.title : seed.titleAccent
       return [locale, {
-        title: typeof stored?.title === 'string' && stored.title ? stored.title : seed.title,
+        titleLead: typeof stored?.titleLead === 'string' && stored.titleLead ? stored.titleLead : seed.titleLead,
+        titleAccent: storedAccent,
         body: typeof stored?.body === 'string' && stored.body ? stored.body : seed.body,
       }]
     })) as Record<Locale, HeroOverride>,
@@ -171,7 +184,20 @@ export const useAdminContent = create<AdminContentState>()(persist((set) => ({
     heroOverrides: { ...state.heroOverrides, [locale]: override },
     activities: [createActivity('updated', 'Accueil · Hero'), ...state.activities].slice(0, 12),
   })),
-}), { name: 'oh-admin-content', version: 3, migrate: (persisted) => sanitizePersistedAdminContent(persisted) }))
+}), {
+  name: 'oh-admin-content',
+  version: 5,
+  // `migrate` handles older payloads; `merge` re-runs the same sanitizer on every
+  // hydration so a partial or hand-edited payload can never reach the pages with
+  // a missing collection key (that used to white-screen the public site).
+  migrate: (persisted) => sanitizePersistedAdminContent(persisted),
+  // Only a stored payload is sanitized. With nothing stored, zustand still calls
+  // `merge` (with `undefined`), and sanitizing that would replace the seeded
+  // courses/blog posts with empty lists on a first visit.
+  merge: (persisted, current) => (typeof persisted === 'object' && persisted !== null
+    ? { ...current, ...sanitizePersistedAdminContent(persisted) }
+    : current),
+}))
 
 export function getLocalizedAdminText(record: AdminRecord, locale: Locale): LocalizedAdminText {
   const primary = record.translations[locale]

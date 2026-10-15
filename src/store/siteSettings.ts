@@ -53,7 +53,9 @@ const initialGeneral: GeneralSettings = {
   mapsQuery: 'https://maps.google.com/?q=Rue+Iligh+20+Cite+Salam+Agadir',
   instagramUrl: defaultInstagramUrl,
   instagramHandle: '@omars_hoffnung_schule',
-  contactEmail: 'contact@omars-hoffnung.demo',
+  // Kept intentionally empty: the public site shows an email row only once
+  // the school sets a real address, instead of displaying a placeholder.
+  contactEmail: '',
 }
 
 function createInitialGeneral(): GeneralSettings {
@@ -101,8 +103,14 @@ function sanitizeAddress(value: unknown): Record<Locale, string> {
 function sanitizeGeneral(value: unknown): GeneralSettings {
   const stored = (typeof value === 'object' && value !== null ? value : {}) as Partial<GeneralSettings>
   const general = { ...initialGeneral, ...stored, address: sanitizeAddress(stored.address) }
+  // A `.demo` address is a shipped placeholder, never a real inbox: treat it
+  // as unset so it can't surface on public pages.
+  const contactEmail = typeof general.contactEmail === 'string' && /\.demo$/i.test(general.contactEmail.trim())
+    ? ''
+    : general.contactEmail
   return {
     ...general,
+    contactEmail,
     phoneHref: safeTelephoneHref(general.phoneHref, initialGeneral.phoneHref),
     mapsQuery: safeHttpsUrl(general.mapsQuery, initialGeneral.mapsQuery),
     instagramUrl: safeHttpsUrl(general.instagramUrl, initialGeneral.instagramUrl),
@@ -163,7 +171,17 @@ export const useSiteSettings = create<SiteSettingsState>()(
           email: initialEmail,
         }),
     }),
-    { name: 'oh-site-settings', version: 3, migrate: (persisted) => sanitizeSettings(persisted) },
+    {
+      name: 'oh-site-settings',
+      version: 4,
+      // Migrate handles version bumps; merge re-runs the same sanitizer for any
+      // stored payload, so a partial one can't reach the layout with a missing
+      // address/phone field. With nothing stored, the defaults are kept as-is.
+      migrate: (persisted) => sanitizeSettings(persisted),
+      merge: (persisted, current) => (typeof persisted === 'object' && persisted !== null
+        ? { ...current, ...sanitizeSettings(persisted) }
+        : current),
+    },
   ),
 )
 

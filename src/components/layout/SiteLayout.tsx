@@ -1,23 +1,24 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
+import { Outlet, useLocation } from 'react-router-dom'
 import { AnimatePresence, m } from 'motion/react'
-import { Menu, X, Sun, Moon, GraduationCap, ArrowUp } from 'lucide-react'
-import { i18n } from '../../i18n'
-import { usePreferences } from '../../store/preferences'
+import { ArrowUp } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { classroomImages, getContent } from '../../data/content'
 import { getPhase4Content } from '../../data/phase4'
 import { useAdminContent } from '../../store/adminContent'
 import { applyThemeSettings, useSiteSettings, type SeoRouteKey } from '../../store/siteSettings'
+import { SwissNav } from './SwissNav'
+import { SwissFooter } from './SwissFooter'
 
 const languages = ['fr', 'en', 'ar'] as const
 const seoRouteKeys: SeoRouteKey[] = ['/', '/about', '/courses', '/stories', '/team', '/testimonials', '/blog', '/contact']
 export function SiteLayout() {
-  const { t } = useTranslation()
-  const [menuOpen, setMenuOpen] = useState(false)
   const [showBackToTop, setShowBackToTop] = useState(false)
-  const { theme, toggleTheme } = usePreferences()
-  const lang = i18n.language as typeof languages[number]
+  // Subscribing to i18n here is what makes the effect below re-run on a language
+  // switch. Reading the module-level instance without subscribing left
+  // <html lang/dir>, the title and the social meta tags on the first language.
+  const { i18n } = useTranslation()
+  const lang = ((i18n.language || 'fr').split('-')[0] || 'fr') as typeof languages[number]
   const location = useLocation()
   const content = getContent(lang)
   const copy = content.common
@@ -25,9 +26,7 @@ export function SiteLayout() {
   const blogPosts = useAdminContent((state) => state.blogPosts)
   const general = useSiteSettings((state) => state.general)
   const themeSettings = useSiteSettings((state) => state.theme)
-  const enabledLocales = useSiteSettings((state) => state.enabledLocales)
   const seo = useSiteSettings((state) => state.seo)
-  const visibleLanguages = languages.filter((code) => enabledLocales.includes(code))
   useEffect(() => {
     applyThemeSettings(themeSettings)
   }, [themeSettings])
@@ -36,7 +35,9 @@ export function SiteLayout() {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
   }, [location.pathname])
   useEffect(() => {
-    const onScroll = () => setShowBackToTop(window.scrollY > 600)
+    const onScroll = () => {
+      setShowBackToTop(window.scrollY > 600)
+    }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
@@ -44,7 +45,6 @@ export function SiteLayout() {
   useEffect(() => {
     document.documentElement.lang = lang
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
-    document.documentElement.dataset.theme = theme
     const pathname = location.pathname.replace(/\/+$/, '') || '/'
     const blogSlug = pathname.startsWith('/blog/') ? pathname.slice('/blog/'.length) : undefined
     const blogPost = blogPosts.find((item) => item.slug === blogSlug && item.status === 'published')
@@ -132,35 +132,26 @@ export function SiteLayout() {
       }
     } else keywordsTag?.remove()
     localStorage.setItem('oh-language', lang)
-  }, [lang, theme, location.pathname, content, copy.notFound, phase4, blogPosts, general, seo])
-  const nav = [['/', t('nav.home')], ['/courses', t('nav.courses')], ['/about', t('nav.about')], ['/stories', t('nav.stories')], ['/team', t('nav.team')], ['/testimonials', t('nav.testimonials')], ['/blog', t('nav.blog')], ['/contact', t('nav.contact')]]
-  return <div className="site-shell">
+  }, [lang, location.pathname, content, copy.notFound, phase4, blogPosts, general, seo])
+
+  return <div className="site-shell sw-site-shell">
     <a className="skip-link" href="#main">{copy.skip}</a>
-    <header className="site-header"><div className="header-inner">
-      <Link to="/" className="brand"><span className="brand-mark"><GraduationCap size={22} /></span><span><strong>OMARS</strong><small>HOFFNUNG</small></span></Link>
-      <nav className={`main-nav ${menuOpen ? 'is-open' : ''}`} aria-label={t('nav.main')}>{nav.map(([to, label]) => <NavLink key={to} end={to === '/'} to={to} onClick={() => setMenuOpen(false)}>{label}</NavLink>)}</nav>
-      <div className="header-actions">
-        <div className="language-switch" aria-label={copy.language}>{visibleLanguages.map((code) => <button key={code} type="button" className={lang === code ? 'active' : ''} aria-pressed={lang === code} onClick={() => void i18n.changeLanguage(code)}>{code.toUpperCase()}</button>)}</div>
-        <button className="icon-button theme-button" aria-label={theme === 'light' ? copy.themeDark : copy.themeLight} onClick={toggleTheme}>{theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}</button>
-        <Link className="button button-primary header-cta" to="/contact">{t('header.cta')}</Link>
-        <button className="icon-button menu-button" aria-label={menuOpen ? copy.menuClose : copy.menuOpen} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
-      </div>
-    </div></header>
+    <SwissNav />
     <div id="main" tabIndex={-1}>
       <AnimatePresence mode="wait" initial={false}>
         <m.div
           key={location.pathname}
           data-motion-transition=""
-          initial={{ opacity: 0, y: 10 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -6 }}
-          transition={{ duration: 0.22, ease: 'easeOut' }}
+          transition={{ duration: 0.2, ease: 'easeOut' }}
         >
           <Outlet />
         </m.div>
       </AnimatePresence>
     </div>
-    <footer className="site-footer"><div className="footer-inner"><Link to="/" className="brand footer-brand"><span className="brand-mark"><GraduationCap size={20} /></span><span><strong>OMARS</strong><small>HOFFNUNG</small></span></Link><p>{t('footer')}</p><span>© {new Date().getFullYear()} {general.siteName} · {general.city}</span></div></footer>
+    <SwissFooter />
     <AnimatePresence>
       {showBackToTop && (
         <m.button

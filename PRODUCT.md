@@ -23,8 +23,9 @@ Avoid generic digital-agency messaging and portfolio tropes, anonymous stock-bus
 ## Design Principles
 
 - Make the next step to learning German obvious.
-- Show real people, teaching, and outcomes to build trust.
-- Keep information concrete: levels, location, schedule, and contact.
+- Show the real center, real teaching, and real classroom moments; publish
+  learner outcomes, names, and quotes only when the school confirms them.
+- Keep information concrete: levels, location, hours, and contact.
 - Treat Arabic, French, and English as first-class experiences, including RTL layout.
 - Keep public content maintainable through a coherent administrator experience.
 

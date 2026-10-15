@@ -55,4 +55,11 @@ export const useSubmissions = create<SubmissionState>()(persist((set, get) => ({
     set((state) => ({ newsletterEmails: [...state.newsletterEmails, normalizedEmail] }))
     return true
   },
-}), { name: 'oh-demo-submissions', version: 1, migrate: (persisted) => sanitizePersistedSubmissions(persisted) }))
+}), {
+  name: 'oh-demo-submissions',
+  version: 1,
+  migrate: (persisted) => sanitizePersistedSubmissions(persisted),
+  merge: (persisted, current) => (typeof persisted === 'object' && persisted !== null
+    ? { ...current, ...sanitizePersistedSubmissions(persisted) }
+    : current),
+}))

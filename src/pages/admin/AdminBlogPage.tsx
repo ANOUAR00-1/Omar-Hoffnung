@@ -96,7 +96,6 @@ export function AdminBlogPage() {
 
   return <main className="admin-page">
     <AdminPageHeader title={admin.collections.blog} description={admin.dashboardIntro} actions={<button type="button" className="button button-primary" onClick={startNew}><Plus size={16} />{admin.manager.create}</button>} />
-    <p className="admin-notice">{admin.login.demo}</p>
     <section className="admin-panel">
       <div className="admin-manager-toolbar"><label className="admin-search"><span className="visually-hidden">{admin.manager.search}</span><Search size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={admin.manager.search} /></label><span className="admin-count">{visiblePosts.length}</span></div>
       {visiblePosts.length ? <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>{admin.manager.title}</th><th>{admin.manager.label}</th><th>{admin.manager.status}</th><th>{languageCopy.readMinutes}</th><th /></tr></thead><tbody>{visiblePosts.map((post) => { const article = post.translations[locale] ?? post.translations.fr; return <tr key={post.slug}><td><span className="admin-table-title">{article.title}</span><span className="admin-table-subtitle">{post.slug}</span></td><td>{article.category}</td><td><AdminStatus status={post.status} copy={admin} /></td><td>{post.readMinutes}</td><td><div className="admin-table-actions"><button type="button" className="button button-outline" onClick={() => { setDraft(post); setActiveLocale(locale); setError('') }}>{admin.manager.edit}</button><button type="button" className="button button-outline" onClick={() => setPendingDelete(post)}>{admin.manager.delete}</button></div></td></tr> })}</tbody></table></div> : <AdminEmptyState>{admin.manager.empty}</AdminEmptyState>}
@@ -108,7 +107,7 @@ export function AdminBlogPage() {
           <div className="admin-form-field is-full"><label htmlFor="blog-title">{admin.manager.title} · {activeLocale.toUpperCase()}</label><input id="blog-title" value={draft.translations[activeLocale].title} onChange={(event) => updateArticle('title', event.target.value)} /></div>
           <div className="admin-form-field is-full"><label htmlFor="blog-excerpt">{admin.manager.summary} · {activeLocale.toUpperCase()}</label><textarea id="blog-excerpt" rows={2} value={draft.translations[activeLocale].excerpt} onChange={(event) => updateArticle('excerpt', event.target.value)} /></div>
           <div className="admin-form-field is-full"><label htmlFor="blog-image-alt">{admin.manager.imageAlt} · {activeLocale.toUpperCase()}</label><input id="blog-image-alt" value={draft.translations[activeLocale].imageAlt} onChange={(event) => updateArticle('imageAlt', event.target.value)} /></div>
-          <div className="admin-form-field is-full"><label>{admin.manager.body} · {activeLocale.toUpperCase()}</label><RichTextEditor value={draft.translations[activeLocale].intro} label={admin.manager.body} onChange={(value) => updateArticle('intro', value)} /></div>
+          <div className="admin-form-field is-full"><label>{admin.manager.body} · {activeLocale.toUpperCase()}</label><RichTextEditor value={draft.translations[activeLocale].intro} label={admin.manager.body} labels={admin.editor} onChange={(value) => updateArticle('intro', value)} /></div>
           <div className="admin-form-field"><label htmlFor="blog-category">{admin.manager.label}</label><select id="blog-category" value={draft.category} onChange={(event) => updateCategory(event.target.value as BlogCategory)}>{categories.map((category) => <option key={category} value={category}>{getPhase4Content(locale).categories[category]}</option>)}</select></div>
           <div className="admin-form-field"><label htmlFor="blog-status">{admin.manager.status}</label><select id="blog-status" value={draft.status} onChange={(event) => setDraft({ ...draft, status:event.target.value as ManagedBlogPost['status'] })}><option value="draft">{admin.manager.draft}</option><option value="published">{admin.manager.published}</option></select></div>
           <div className="admin-form-field"><label htmlFor="blog-date">{admin.messageManager.date}</label><input id="blog-date" type="date" value={draft.publishedAt} onChange={(event) => setDraft({ ...draft, publishedAt:event.target.value })} /></div>
@@ -123,7 +122,7 @@ export function AdminBlogPage() {
       <p>{pendingDelete.translations[locale]?.title || pendingDelete.translations.fr.title}</p>
       <div className="admin-form-footer">
         <button type="button" className="button button-outline" onClick={() => setPendingDelete(null)}>{admin.manager.cancel}</button>
-        <button type="button" className="button button-primary" onClick={() => { deleteBlogPost(pendingDelete.slug); setPendingDelete(null) }}>{admin.manager.delete}</button>
+        <button type="button" className="button button-danger" onClick={() => { deleteBlogPost(pendingDelete.slug); setPendingDelete(null) }}>{admin.manager.delete}</button>
       </div>
     </Modal>}
   </main>

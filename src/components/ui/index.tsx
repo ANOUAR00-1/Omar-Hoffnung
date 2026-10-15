@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 import './ui.css'
 import './ui-dialog.css'
+import { useTranslation } from 'react-i18next'
+import { getContent } from '../../data/content'
 
 type Tone = 'primary' | 'secondary' | 'ghost' | 'danger'
 export function Button({ tone = 'primary', size = 'md', className = '', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { tone?: Tone; size?: 'sm' | 'md' | 'lg' }) { return <button className={`ui-button ui-${tone} ui-${size} ${className}`} {...props} /> }
@@ -17,7 +19,7 @@ export function Alert({ children, tone = 'info' }: { children: ReactNode; tone?:
 export function ProgressBar({ value, max = 100, label }: { value: number; max?: number; label?: string }) { return <div className="ui-progress" role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={max} aria-label={label}><span style={{ width: `${Math.min(100, Math.max(0, value / max * 100))}%` }} /></div> }
 export function Skeleton({ width = '100%', height = 16 }: { width?: string | number; height?: number }) { return <span className="ui-skeleton" style={{ width, height }} aria-hidden="true" /> }
 export function SearchInput({ value, onChange, placeholder = 'Rechercher…' }: { value: string; onChange: (value: string) => void; placeholder?: string }) { return <Input type="search" value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} aria-label={placeholder} /> }
-export function TagInput({ tags, onChange }: { tags: string[]; onChange: (tags: string[]) => void }) { const [value, setValue] = useState(''); return <div className="ui-tag-input">{tags.map((tag) => <Badge key={tag}>{tag}<button type="button" aria-label={`Supprimer ${tag}`} onClick={() => onChange(tags.filter((item) => item !== tag))}>×</button></Badge>)}<Input value={value} onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && value.trim()) { e.preventDefault(); onChange([...tags, value.trim()]); setValue('') } }} aria-label="Ajouter un tag" /></div> }
+export function TagInput({ tags, onChange, labels }: { tags: string[]; onChange: (tags: string[]) => void; labels: { add: string; remove: string } }) { const [value, setValue] = useState(''); return <div className="ui-tag-input">{tags.map((tag) => <Badge key={tag}>{tag}<button type="button" aria-label={`${labels.remove} ${tag}`} onClick={() => onChange(tags.filter((item) => item !== tag))}>×</button></Badge>)}<Input value={value} onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && value.trim()) { e.preventDefault(); onChange([...tags, value.trim()]); setValue('') } }} aria-label={labels.add} /></div> }
 export function FileUpload({ onFiles, accept, multiple = false, label = 'Choisir ou déposer des fichiers' }: { onFiles: (files: FileList | null) => void; accept?: string; multiple?: boolean; label?: string }) {
   const [isDragging, setIsDragging] = useState(false)
   const handleDrop = (event: React.DragEvent<HTMLLabelElement>) => {
@@ -34,6 +36,7 @@ export function DatePicker(props: InputHTMLAttributes<HTMLInputElement>) { retur
 export function ColorPicker(props: InputHTMLAttributes<HTMLInputElement>) { return <Input type="color" {...props} /> }
 export function Tooltip({ label, children }: { label: string; children: ReactNode }) { return <span className="ui-tooltip" tabIndex={0} aria-label={label}>{children}<span role="tooltip">{label}</span></span> }
 export function Modal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+  const { i18n } = useTranslation()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
@@ -46,11 +49,12 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
 
   if (!open) return null
   return <dialog ref={dialogRef} className="ui-dialog" aria-labelledby={titleId} onClose={onClose} onClick={(event) => { if (event.target === event.currentTarget) dialogRef.current?.close() }}>
-    <section className="ui-modal"><header><h2 id={titleId}>{title}</h2><Button tone="ghost" autoFocus onClick={() => dialogRef.current?.close()} aria-label="Fermer">×</Button></header>{children}</section>
+    <section className="ui-modal"><header><h2 id={titleId}>{title}</h2><Button tone="ghost" autoFocus onClick={() => dialogRef.current?.close()} aria-label={getContent(i18n.language).common.close}>×</Button></header>{children}</section>
   </dialog>
 }
 
 export function Drawer({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+  const { i18n } = useTranslation()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
@@ -63,20 +67,27 @@ export function Drawer({ open, onClose, title, children }: { open: boolean; onCl
 
   if (!open) return null
   return <dialog ref={dialogRef} className="ui-dialog ui-drawer-dialog" aria-labelledby={titleId} onClose={onClose} onClick={(event) => { if (event.target === event.currentTarget) dialogRef.current?.close() }}>
-    <aside className="ui-drawer"><header><h2 id={titleId}>{title}</h2><Button tone="ghost" autoFocus onClick={() => dialogRef.current?.close()} aria-label="Fermer">×</Button></header>{children}</aside>
+    <aside className="ui-drawer"><header><h2 id={titleId}>{title}</h2><Button tone="ghost" autoFocus onClick={() => dialogRef.current?.close()} aria-label={getContent(i18n.language).common.close}>×</Button></header>{children}</aside>
   </dialog>
 }
 export function Accordion({ title, children }: { title: string; children: ReactNode }) { return <details className="ui-accordion"><summary>{title}</summary><div>{children}</div></details> }
-const TabsContext = createContext<{ active: string; setActive: (key: string) => void } | null>(null)
-export function Tabs({ defaultValue, children }: { defaultValue: string; children: ReactNode }) { const [active, setActive] = useState(defaultValue); return <TabsContext.Provider value={{ active, setActive }}><div className="ui-tabs">{children}</div></TabsContext.Provider> }
+const TabsContext = createContext<{ id: string; active: string; setActive: (key: string) => void } | null>(null)
+export function Tabs({ defaultValue, children }: { defaultValue: string; children: ReactNode }) { const id = useId(); const [active, setActive] = useState(defaultValue); return <TabsContext.Provider value={{ id, active, setActive }}><div className="ui-tabs">{children}</div></TabsContext.Provider> }
 export function TabList({ children }: { children: ReactNode }) { return <div role="tablist" className="ui-tab-list">{children}</div> }
-export function Tab({ value, children }: { value: string; children: ReactNode }) { const context = useContext(TabsContext); if (!context) throw new Error('Tab must be rendered inside Tabs'); return <button type="button" role="tab" aria-selected={context.active === value} className={context.active === value ? 'is-active' : ''} onClick={() => context.setActive(value)}>{children}</button> }
-export function TabPanel({ value, children }: { value: string; children: ReactNode }) { const context = useContext(TabsContext); return context?.active === value ? <section role="tabpanel" className="ui-tab-panel">{children}</section> : null }
-export function Pagination({ page, pages, onChange }: { page: number; pages: number; onChange: (page: number) => void }) { return <nav className="ui-pagination" aria-label="Pagination"><Button tone="secondary" disabled={page <= 1} onClick={() => onChange(page - 1)}>Précédent</Button><span>Page {page} sur {pages}</span><Button tone="secondary" disabled={page >= pages} onClick={() => onChange(page + 1)}>Suivant</Button></nav> }
+export function Tab({ value, children }: { value: string; children: ReactNode }) { const context = useContext(TabsContext); if (!context) throw new Error('Tab must be rendered inside Tabs'); const isActive = context.active === value; return <button type="button" role="tab" id={`${context.id}-tab-${value}`} aria-selected={isActive} aria-controls={`${context.id}-panel-${value}`} className={isActive ? 'is-active' : ''} onClick={() => context.setActive(value)}>{children}</button> }
+export function TabPanel({ value, children }: { value: string; children: ReactNode }) { const context = useContext(TabsContext); if (!context) throw new Error('TabPanel must be rendered inside Tabs'); return context.active === value ? <section role="tabpanel" id={`${context.id}-panel-${value}`} aria-labelledby={`${context.id}-tab-${value}`} tabIndex={0} className="ui-tab-panel">{children}</section> : null }
+export function Pagination({ page, pages, onChange }: { page: number; pages: number; onChange: (page: number) => void }) {
+  const { i18n } = useTranslation()
+  const common = getContent(i18n.language).common
+  return <nav className="ui-pagination" aria-label={common.pagination}><Button tone="secondary" disabled={page <= 1} onClick={() => onChange(page - 1)}>{common.previous}</Button><span>{page} / {pages}</span><Button tone="secondary" disabled={page >= pages} onClick={() => onChange(page + 1)}>{common.next}</Button></nav>
+}
 export function Dropdown({ label, children }: { label: string; children: ReactNode }) { return <details className="ui-dropdown"><summary>{label}</summary><div>{children}</div></details> }
 export function DataTable<T extends Record<string, ReactNode>>({ rows, columns }: { rows: T[]; columns: (keyof T)[] }) { return <div className="ui-table-wrap"><table className="ui-table"><thead><tr>{columns.map((col) => <th key={String(col)} scope="col">{String(col)}</th>)}</tr></thead><tbody>{rows.map((row, i) => <tr key={i}>{columns.map((col) => <td key={String(col)}>{row[col]}</td>)}</tr>)}</tbody></table></div> }
-export function Toast({ message, onDismiss }: { message: string; onDismiss: () => void }) { return <div className="ui-toast" role="status" aria-live="polite">{message}<Button tone="ghost" onClick={onDismiss} aria-label="Fermer">×</Button></div> }
-export function Breadcrumb({ items }: { items: { label: string; href?: string }[] }) { return <nav aria-label="Fil d’Ariane" className="ui-breadcrumb">{items.map((item, i) => <span key={`${item.label}-${i}`}>{i > 0 && <b aria-hidden="true">/</b>}{item.href ? <a href={item.href}>{item.label}</a> : <span aria-current="page">{item.label}</span>}</span>)}</nav> }
+export function Toast({ message, onDismiss }: { message: string; onDismiss: () => void }) {
+  const { i18n } = useTranslation()
+  return <div className="ui-toast" role="status" aria-live="polite">{message}<Button tone="ghost" onClick={onDismiss} aria-label={getContent(i18n.language).common.close}>×</Button></div>
+}
+export function Breadcrumb({ items }: { items: { label: string; href?: string }[] }) { const { i18n } = useTranslation(); return <nav aria-label={getContent(i18n.language).common.breadcrumb} className="ui-breadcrumb">{items.map((item, i) => <span key={`${item.label}-${i}`}>{i > 0 && <b aria-hidden="true">/</b>}{item.href ? <a href={item.href}>{item.label}</a> : <span aria-current="page">{item.label}</span>}</span>)}</nav> }
 export function Lightbox({ src, alt, open, onClose }: { src: string; alt: string; open: boolean; onClose: () => void }) { return <Modal open={open} onClose={onClose} title={alt}><img className="ui-lightbox-image" src={src} alt={alt} /></Modal> }
 export function VideoPlayer({ src, title, poster }: { src: string; title: string; poster?: string }) { return <video controls preload="metadata" poster={poster} className="ui-video"><source src={src} />{title}</video> }
 type CropSettings = { horizontal: number; vertical: number; zoom: number }

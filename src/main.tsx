@@ -5,14 +5,15 @@ import { I18nextProvider } from 'react-i18next'
 import { domAnimation, LazyMotion, MotionConfig } from 'motion/react'
 import { App } from './App'
 import { i18n } from './i18n'
+// Design system load order:
+//   globals  — base reset + admin tokens (Tailwind base lives here)
+//   swiss    — THE public design system (single source of truth)
+//   admin    — admin console only
 import './styles/globals.css'
-import './styles/public-pages.css'
-import './styles/blog-contact.css'
 import './styles/route-loading.css'
-import './styles/hero-carousel.css'
 import './styles/form-fixes.css'
 import './styles/admin.css'
-import './styles/phase7.css'
+import './styles/swiss-brutalist.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

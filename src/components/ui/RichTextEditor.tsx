@@ -3,7 +3,11 @@ import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import './rich-text.css'
 
-export function RichTextEditor({ value, onChange, label = 'Contenu' }: { value: string; onChange: (value: string) => void; label?: string }) {
+type EditorLabels = { bold: string; italic: string; bulletList: string; orderedList: string; quote: string }
+
+const defaultLabels: EditorLabels = { bold: 'Gras', italic: 'Italique', bulletList: 'Liste à puces', orderedList: 'Liste numérotée', quote: 'Citation' }
+
+export function RichTextEditor({ value, onChange, label = 'Contenu', labels = defaultLabels }: { value: string; onChange: (value: string) => void; label?: string; labels?: EditorLabels }) {
   const editor = useEditor({
     extensions: [StarterKit],
     content: value,
@@ -15,11 +19,11 @@ export function RichTextEditor({ value, onChange, label = 'Contenu' }: { value: 
   }, [editor, value])
 
   const buttons = [
-    { label: 'Gras', pressed: editor?.isActive('bold') ?? false, run: () => editor?.chain().focus().toggleBold().run(), text: 'B' },
-    { label: 'Italique', pressed: editor?.isActive('italic') ?? false, run: () => editor?.chain().focus().toggleItalic().run(), text: 'I' },
-    { label: 'Liste à puces', pressed: editor?.isActive('bulletList') ?? false, run: () => editor?.chain().focus().toggleBulletList().run(), text: '•' },
-    { label: 'Liste numérotée', pressed: editor?.isActive('orderedList') ?? false, run: () => editor?.chain().focus().toggleOrderedList().run(), text: '1.' },
-    { label: 'Citation', pressed: editor?.isActive('blockquote') ?? false, run: () => editor?.chain().focus().toggleBlockquote().run(), text: '“' },
+    { label: labels.bold, pressed: editor?.isActive('bold') ?? false, run: () => editor?.chain().focus().toggleBold().run(), text: 'B' },
+    { label: labels.italic, pressed: editor?.isActive('italic') ?? false, run: () => editor?.chain().focus().toggleItalic().run(), text: 'I' },
+    { label: labels.bulletList, pressed: editor?.isActive('bulletList') ?? false, run: () => editor?.chain().focus().toggleBulletList().run(), text: '•' },
+    { label: labels.orderedList, pressed: editor?.isActive('orderedList') ?? false, run: () => editor?.chain().focus().toggleOrderedList().run(), text: '1.' },
+    { label: labels.quote, pressed: editor?.isActive('blockquote') ?? false, run: () => editor?.chain().focus().toggleBlockquote().run(), text: '“' },
   ]
 
   return <div className="ui-rich-text">

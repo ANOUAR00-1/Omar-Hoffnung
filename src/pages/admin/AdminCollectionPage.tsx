@@ -63,7 +63,6 @@ export function AdminCollectionPage({ collection }: { collection: AdminCollectio
 
   return <main className="admin-page">
     <AdminPageHeader title={title} description={copy.dashboardIntro} actions={<button className="button button-primary" type="button" onClick={startNew}><Plus size={16} />{copy.manager.create}</button>} />
-    <p className="admin-notice">{copy.login.demo}</p>
     <section className="admin-panel">
       <div className="admin-manager-toolbar"><label className="admin-search"><span className="visually-hidden">{copy.manager.search}</span><Search size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={copy.manager.search} /></label><span className="admin-count">{visibleRecords.length}</span></div>
       {visibleRecords.length ? <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>{copy.manager.title}</th><th>{copy.manager.label}</th><th>{copy.manager.status}</th><th><span className="visually-hidden">{copy.manager.edit}</span></th></tr></thead><tbody>{visibleRecords.map((record) => { const text = getLocalizedAdminText(record, locale); return <tr key={record.id}><td><span className="admin-table-title">{text.title || '—'}</span><span className="admin-table-subtitle">{text.summary}</span></td><td>{text.label || '—'}</td><td><AdminStatus status={record.status} copy={copy} /></td><td><div className="admin-table-actions"><button type="button" className="button button-outline" onClick={() => startEdit(record)}>{copy.manager.edit}</button><button type="button" className="button button-outline" onClick={() => setPendingDelete(record)}>{copy.manager.delete}</button></div></td></tr> })}</tbody></table></div> : <AdminEmptyState>{copy.manager.empty}</AdminEmptyState>}
@@ -88,7 +87,7 @@ export function AdminCollectionPage({ collection }: { collection: AdminCollectio
       <p>{getLocalizedAdminText(pendingDelete, locale).title}</p>
       <div className="admin-form-footer">
         <button type="button" className="button button-outline" onClick={() => setPendingDelete(null)}>{copy.manager.cancel}</button>
-        <button type="button" className="button button-primary" onClick={() => { deleteRecord(collection, pendingDelete.id); setPendingDelete(null) }}>{copy.manager.delete}</button>
+        <button type="button" className="button button-danger" onClick={() => { deleteRecord(collection, pendingDelete.id); setPendingDelete(null) }}>{copy.manager.delete}</button>
       </div>
     </Modal>}
   </main>

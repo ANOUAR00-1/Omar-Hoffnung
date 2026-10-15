@@ -4,21 +4,18 @@ import { useTranslation } from 'react-i18next'
 import { useAdminSession } from '../../store/adminSession'
 import { isDemoAdminEnabled } from '../../lib/adminEnv'
 import { applyThemeSettings, useSiteSettings } from '../../store/siteSettings'
-import { usePreferences } from '../../store/preferences'
 
 export function AdminLocaleShell() {
   const { i18n } = useTranslation()
   const location = useLocation()
-  const theme = usePreferences((state) => state.theme)
   const themeSettings = useSiteSettings((state) => state.theme)
   useEffect(() => {
     const locale = i18n.language.split('-')[0]
     document.documentElement.lang = locale
     document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr'
-    document.documentElement.dataset.theme = theme
     applyThemeSettings(themeSettings)
     localStorage.setItem('oh-language', locale)
-  }, [i18n.language, theme, themeSettings])
+  }, [i18n.language, themeSettings])
   useEffect(() => {
     let robotsTag = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]')
     if (!robotsTag) {

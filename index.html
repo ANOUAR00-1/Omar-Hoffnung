@@ -3,31 +3,75 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#fbfaf7" />
+    <meta name="theme-color" content="#f7f1e8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Fonts: one payload for both worlds — Fraunces (display serif,
+         real italics), Inter (UI), Noto Sans Arabic (AR UI), Noto Serif
+         Arabic (AR display). The old public faces (Bodoni Moda, Plus
+         Jakarta Sans, Manrope, Source Sans 3) left with the Oura reskin. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..400&family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Serif+Arabic:wght@400;600;700&display=swap"
       rel="stylesheet"
     />
-    <meta name="description" content="Omars Hoffnung — centre de langue allemande à Agadir. Apprenez l'allemand avec un accompagnement personnalisé." />
+
+    <!-- Static fallback copy: index.html is overwritten per app+locale at runtime
+         (see SeoManager / siteSettings). Keep this in sync with content.ts. -->
+    <meta
+      name="description"
+      content="Omars Hoffnung — centre de langue allemande à Agadir. Cours d’allemand A1 à B2 et accompagnement pour préparer vos prochaines étapes."
+    />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Omars Hoffnung" />
     <meta property="og:locale" content="fr_MA" />
-    <meta property="og:title" content="Omars Hoffnung — Apprenez l’allemand à Agadir" />
-    <meta property="og:description" content="Omars Hoffnung — centre de langue allemande à Agadir. Apprenez l'allemand avec un accompagnement personnalisé." />
-    <meta property="og:image" content="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&amp;fit=crop&amp;w=1200&amp;q=85" />
-    <meta property="og:image:alt" content="Des apprenants échangent dans une salle de cours lumineuse" />
+    <meta
+      property="og:title"
+      content="Omars Hoffnung — Apprendre l’allemand à Agadir"
+    />
+    <meta
+      property="og:description"
+      content="Cours d’allemand A1 à B2 et accompagnement, à la Cité Salam, Agadir."
+    />
+    <meta
+      property="og:image"
+      content="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&amp;fit=crop&amp;w=1200&amp;q=85"
+    />
+    <meta
+      property="og:image:alt"
+      content="Des apprenants échangent dans une salle de cours lumineuse"
+    />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Omars Hoffnung — Apprenez l’allemand à Agadir" />
-    <meta name="twitter:description" content="Omars Hoffnung — centre de langue allemande à Agadir. Apprenez l'allemand avec un accompagnement personnalisé." />
-    <meta name="twitter:image" content="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&amp;fit=crop&amp;w=1200&amp;q=85" />
-    <meta name="twitter:image:alt" content="Des apprenants échangent dans une salle de cours lumineuse" />
-    <title>Omars Hoffnung — Apprenez l’allemand à Agadir</title>
+    <meta
+      name="twitter:title"
+      content="Omars Hoffnung — Apprendre l’allemand à Agadir"
+    />
+    <meta
+      name="twitter:description"
+      content="Cours d’allemand A1 à B2 et accompagnement, à la Cité Salam, Agadir."
+    />
+    <meta
+      name="twitter:image"
+      content="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&amp;fit=crop&amp;w=1200&amp;q=85"
+    />
+    <title>Omars Hoffnung — Apprendre l’allemand à Agadir</title>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <div style="max-width: 40rem; margin: 4rem auto; padding: 0 1.5rem; font-family: system-ui, sans-serif; line-height: 1.6">
+        <h1>Omars Hoffnung</h1>
+        <p>
+          Centre de langue allemande à Agadir. Ce site a besoin de JavaScript pour
+          afficher l’expérience complète.
+        </p>
+        <p>
+          Rue Iligh n° 20, cité Salam, Agadir · Téléphone :
+          <a href="tel:+2122209871506">22 09 87 15 06</a>
+        </p>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

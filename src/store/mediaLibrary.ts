@@ -53,6 +53,13 @@ export const useMediaLibrary = create<MediaLibraryState>()(
         set((state) => ({ entries: state.entries.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry)) })),
       deleteEntry: (id) => set((state) => ({ entries: state.entries.filter((entry) => entry.id !== id) })),
     }),
-    { name: 'oh-media-library', version: 2, migrate: (persisted) => sanitizePersistedMedia(persisted) },
+    {
+      name: 'oh-media-library',
+      version: 2,
+      migrate: (persisted) => sanitizePersistedMedia(persisted),
+      merge: (persisted, current) => (typeof persisted === 'object' && persisted !== null
+        ? { ...current, ...sanitizePersistedMedia(persisted) }
+        : current),
+    },
   ),
 )

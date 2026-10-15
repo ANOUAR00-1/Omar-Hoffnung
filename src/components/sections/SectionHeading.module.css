@@ -1,5 +1,0 @@
-.root{max-width:670px}
-.title{margin:0;font-size:clamp(1.9rem,3.7vw,3rem);line-height:1.16;letter-spacing:-.03em}
-.body{max-width:62ch;margin:14px 0 0;color:var(--color-muted);font-size:1rem;line-height:1.65}
-.center{text-align:center;margin-inline:auto}
-.center .body{margin-inline:auto}

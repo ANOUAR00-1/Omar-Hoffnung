@@ -240,7 +240,7 @@ export function AdminMediaPage() {
             </button>
             <button
               type="button"
-              className="button button-primary"
+              className="button button-danger"
               onClick={() => {
                 deleteEntry(pendingDelete.id)
                 setPendingDelete(null)

@@ -49,7 +49,8 @@ export function AdminLoginPage() {
     <Link to="/" className="brand admin-login-brand"><span className="brand-mark"><GraduationCap size={20} /></span><span><strong>OMARS</strong><small>HOFFNUNG</small></span></Link>
     <section className="admin-login-card" aria-labelledby="admin-login-title">
       <span className="admin-login-icon"><LockKeyhole size={20} /></span>
-      <p className="eyebrow">{copy.demo}</p><h1 id="admin-login-title">{copy.title}</h1><p>{copy.subtitle}</p>
+      <h1 id="admin-login-title">{copy.title}</h1><p>{copy.subtitle}</p>
+      <p className="admin-login-demo">{copy.demo}</p>
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <label htmlFor="admin-email">{copy.email}</label><input id="admin-email" type="email" autoComplete="username" {...register('email')} />{errors.email && <span className="field-error" role="alert">{copy.invalid}</span>}
         <label htmlFor="admin-password">{copy.password}</label><input id="admin-password" type="password" autoComplete="current-password" {...register('password')} />{errors.password && <span className="field-error" role="alert">{copy.invalid}</span>}
@@ -57,7 +58,7 @@ export function AdminLoginPage() {
         {invalid && <p className="field-error" role="alert">{copy.invalid}</p>}
         <button type="submit" className="button button-primary" disabled={isSubmitting}>{copy.submit}</button>
       </form>
-      <details className="demo-credentials"><summary>{copy.demo}</summary><p><strong>{copy.demoEmail}:</strong> {demoAdminCredentials.email}</p><p><strong>{copy.demoPassword}:</strong> {demoAdminCredentials.password}</p></details>
+      <details className="demo-credentials"><summary>{copy.demoCredentials}</summary><p><strong>{copy.demoEmail}:</strong> {demoAdminCredentials.email}</p><p><strong>{copy.demoPassword}:</strong> {demoAdminCredentials.password}</p></details>
     </section>
   </main>
 }

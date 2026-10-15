@@ -116,14 +116,12 @@ export function AdminSettingsPage() {
           </button>
         }
       />
-      <p className="admin-notice">{copy.login.demo}</p>
-      <div className="admin-language-tabs settings-tabs" role="tablist" aria-label={copy.settings}>
+      <p className="admin-notice">{copy.settingsNotice}</p>
+      <div className="admin-language-tabs settings-tabs" role="group" aria-label={copy.settings}>
         {tabs.map(({ key, label }) => (
           <button
             key={key}
             type="button"
-            role="tab"
-            aria-selected={tab === key}
             aria-pressed={tab === key}
             className={tab === key ? 'is-active' : ''}
             onClick={() => {
@@ -522,7 +520,7 @@ export function AdminSettingsPage() {
             </button>
             <button
               type="button"
-              className="button button-primary"
+              className="button button-danger"
               onClick={() => {
                 resetAll()
                 const fresh = useSiteSettings.getState()

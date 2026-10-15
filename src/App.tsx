@@ -43,6 +43,9 @@ export function App() {
       <Route path="/blog" element={<LazyPage><BlogPage /></LazyPage>} />
       <Route path="/blog/:slug" element={<LazyPage><BlogPostPage /></LazyPage>} />
       <Route path="/contact" element={<LazyPage><ContactPage /></LazyPage>} />
+      {/* Inside the public layout, so a 404 keeps the nav, the footer and the
+          per-route <title> instead of falling back to the static one. */}
+      <Route path="*" element={<LazyPage><NotFoundPage /></LazyPage>} />
     </Route>
     <Route path="/admin" element={<AdminLocaleShell />}>
       <Route path="login" element={<LazyPage><AdminLoginPage /></LazyPage>} />
@@ -61,6 +64,5 @@ export function App() {
         </Route>
       </Route>
     </Route>
-    <Route path="*" element={<LazyPage><NotFoundPage /></LazyPage>} />
   </Routes>
 }

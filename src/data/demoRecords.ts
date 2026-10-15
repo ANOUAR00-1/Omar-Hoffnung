@@ -1,10 +1,11 @@
 import { classroomImages, type Locale } from './content'
 import type { AdminRecord, LocalizedAdminText } from '../store/adminContent'
 
-// Starter content for the demo vitrine. Everything here is clearly editable
-// placeholder copy in the school's voice: team profiles, learner-journey
-// archetypes, and demo-marked testimonials. Replace with confirmed real
-// content (same shape) whenever the school provides it.
+// Editable *example* content for the admin panel: team profiles, learner
+// journeys, and testimonials written as placeholders. Nothing here is real,
+// so every seed ships as a DRAFT — it shows up in the admin editor as a
+// starting point but is never published to the public site. Publishing is a
+// deliberate action the school takes once it has confirmed real content.
 const demoUpdatedAt = '2026-10-11T09:00:00.000Z'
 
 function record(
@@ -13,7 +14,7 @@ function record(
   imageUrl: string,
   rating: number,
 ): AdminRecord {
-  return { id, translations, imageUrl, status: 'published', rating, updatedAt: demoUpdatedAt }
+  return { id, translations, imageUrl, status: 'draft', rating, updatedAt: demoUpdatedAt }
 }
 
 function seedTeamRecords(): AdminRecord[] {
@@ -86,12 +87,13 @@ function seedStoryRecords(): AdminRecord[] {
   ]
 }
 
-// Demo testimonials are explicitly marked in the label field in every locale
-// so nobody mistakes placeholder quotes for confirmed learner reviews.
+// Example testimonials are marked in the label field in every locale so the
+// admin panel never confuses a placeholder with a confirmed learner review —
+// and they stay drafts until the school replaces them with real quotes.
 const demoTestimonialLabel: Record<Locale, string> = {
-  fr: 'Témoignage de démonstration',
-  en: 'Demo testimonial',
-  ar: 'شهادة تجريبية',
+  fr: 'Exemple à remplacer (non publié)',
+  en: 'Example to replace (not published)',
+  ar: 'مثال للتعديل (غير منشور)',
 }
 
 function seedTestimonialRecords(): AdminRecord[] {
