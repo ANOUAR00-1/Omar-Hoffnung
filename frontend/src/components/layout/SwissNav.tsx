@@ -5,6 +5,7 @@ import { Menu, X } from 'lucide-react'
 import { type Locale } from '../../data/content'
 import { useLandingCopy } from '../../lib/landingResolver'
 import { lockBodyScroll } from '../../lib/scrollLock'
+import { EyeFollow } from '../ui/EyeFollow'
 
 export function SwissNav() {
   const { i18n } = useTranslation()
@@ -114,7 +115,8 @@ export function SwissNav() {
 
             {/* Contact Pill CTA */}
             <Link to="/contact" className="sw-nav__cta" id="global-nav-contact">
-              {copy.common.contact}
+              <span>{copy.common.contact}</span>
+              <EyeFollow />
             </Link>
 
             {/* Mobile Hamburger Toggle */}
@@ -175,10 +177,11 @@ export function SwissNav() {
                 <Link
                   to="/contact"
                   className="sw-btn--primary"
-                  style={{ width: '100%', justifyContent: 'center', marginTop: '16px' }}
+                  style={{ width: '100%', justifyContent: 'center', marginTop: '16px', gap: '10px' }}
                   onClick={() => setMobileOpen(false)}
                 >
                   <span>{copy.common.contact}</span>
+                  <EyeFollow />
                 </Link>
               </li>
             </ul>
