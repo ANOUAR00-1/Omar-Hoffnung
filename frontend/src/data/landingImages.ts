@@ -1,4 +1,5 @@
 import { classroomImages, heroImages } from './content'
+import { placeholderVideoTestimonials } from './videoTestimonials'
 
 /**
  * Every image slot on the public landing page, keyed by the same dotted path the
@@ -26,4 +27,22 @@ export const landingImageDefaults: Record<string, string> = {
   'img.journey.2': classroomImages.classroom,
   'img.journey.3': SHOWCASE_IMAGES[3],
   'img.footer.plate': classroomImages.classroom,
+
+  // Interior page heroes. Shared page heroes are decorative (alt="").
+  'img.about.hero': heroImages.students,
+  'img.about.story': classroomImages.group,
+  'img.courses.hero': heroImages.lesson,
+  'img.stories.hero': heroImages.classroom,
+  'img.stories.social': classroomImages.students,
+  'img.team.hero': heroImages.students,
+  'img.testimonials.hero': heroImages.students,
+  'img.blog.hero': heroImages.lesson,
+  'img.contact.hero': heroImages.students,
+
+  // Portrait video plates. The operator replaces the demo thumbnails together
+  // with the demo names and video ids.
+  'img.video.0': placeholderVideoTestimonials[0].thumbnail,
+  'img.video.1': placeholderVideoTestimonials[1].thumbnail,
+  'img.video.2': placeholderVideoTestimonials[2].thumbnail,
+  'img.video.3': placeholderVideoTestimonials[3].thumbnail,
 }
