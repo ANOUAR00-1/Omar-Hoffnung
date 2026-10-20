@@ -1,95 +1,109 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { pageBeats, usePageBeats } from '../../lib/pageBeats'
-import { useTranslation } from 'react-i18next'
+import { usePublicLocale } from '../../lib/usePublicLocale'
 import { ArrowRight, ArrowUpRight, Award, MapPin, Phone, HeartHandshake, Compass, BookOpenCheck } from 'lucide-react'
-import { getContent, classroomImages, type Locale } from '../../data/content'
-import { getLandingCopy } from '../../data/landingCopy'
+import { useLandingCopy, useLandingImages } from '../../lib/landingResolver'
+import { PageSections } from '../../components/layout/PageSections'
 import { useSiteSettings } from '../../store/siteSettings'
+import { TextEffect } from '@/components/core/text-effect'
 
 export function AboutPage() {
   const rootRef = useRef<HTMLDivElement>(null)
   usePageBeats(pageBeats.about, rootRef)
-  const { i18n } = useTranslation()
-  const locale = (i18n.language.split('-')[0] || 'fr') as Locale
-  const copy = getContent(locale)
-  const c = copy.about
-  const l = getLandingCopy(locale)
+  const locale = usePublicLocale()
+  const { l, c } = useLandingCopy(locale)
+  const img = useLandingImages(locale)
+  const about = c.about
   const general = useSiteSettings((state) => state.general)
   const address = general.address[locale] || general.address.fr
 
   const valueIcons = [<HeartHandshake size={28} key="h" />, <BookOpenCheck size={28} key="b" />, <Compass size={28} key="c" />]
 
-  return (
-    <div className="sw-landing" ref={rootRef}>
-      {/* ====================================================================
-          PAGE HERO
-          ==================================================================== */}
+  const sectionNodes = {
+    hero: (
       <section className="sw-page-hero" aria-labelledby="about-hero-title">
-        <div className="sw-container">
-          <div className="sw-page-hero__kicker">
-            <span>{l.about.heroKicker}</span>
-          </div>
+        <div className="sw-container sw-page-hero__inner">
+          <div className="sw-page-hero__copy">
+            <div className="sw-page-hero__kicker">
+              <span>{l.about.heroKicker}</span>
+            </div>
 
-          <h1 id="about-hero-title" className="sw-page-hero__title">
-            {c.title}
-          </h1>
+            <TextEffect
+              per="word"
+              as="h1"
+              preset="slide"
+              id="about-hero-title"
+              className="sw-page-hero__title"
+            >
+              {about.title}
+            </TextEffect>
 
-          <p className="sw-page-hero__lead">{c.body}</p>
+            <p className="sw-page-hero__lead">{about.body}</p>
 
-          <div className="sw-page-hero__actions">
-            <Link to="/courses" className="sw-btn--primary">
-              <span>{l.about.heroPrimary}</span>
-              <ArrowRight size={16} />
-            </Link>
-            <Link to="/contact" className="sw-btn--ghost">
-              <span>{l.about.heroSecondary}</span>
-              <ArrowUpRight size={16} />
-            </Link>
-          </div>
-
-          <div className="sw-page-hero__frame">
-            <img src={classroomImages.students} alt={copy.common.studentsAlt} loading="eager" />
+            <div className="sw-page-hero__actions">
+              <Link to="/courses" className="sw-btn--primary">
+                <span>{l.about.heroPrimary}</span>
+                <ArrowRight size={16} />
+              </Link>
+              <Link to="/contact" className="sw-btn--ghost">
+                <span>{l.about.heroSecondary}</span>
+                <ArrowUpRight size={16} />
+              </Link>
+            </div>
           </div>
         </div>
-      </section>
 
-      {/* ====================================================================
-          STORY — the school's own words, no invented claims
-          ==================================================================== */}
+        {/* The photograph bleeds to the trailing edge and dissolves into paper ground */}
+        <div className="sw-page-hero__photo" aria-hidden="true">
+          <img src={img('img.about.hero')} alt="" loading="eager" />
+        </div>
+      </section>
+    ),
+    story: (
       <section className="sw-section" aria-labelledby="story-title">
         <div className="sw-container">
           <div className="sw-split">
             <div>
               <span className="sw-section-header__tag">{l.about.storyTag}</span>
-              <h2 id="story-title" className="sw-section-header__title">
-                {c.storyTitle}
-              </h2>
-              <p className="sw-story-body">{c.storyBody}</p>
-              <p className="sw-story-body">{copy.home.aboutBody}</p>
+              <TextEffect
+                per="word"
+                as="h2"
+                preset="slide"
+                id="story-title"
+                className="sw-section-header__title"
+              >
+                {about.storyTitle}
+              </TextEffect>
+              <p className="sw-story-body">{about.storyBody}</p>
+              <p className="sw-story-body">{c.home.aboutBody}</p>
             </div>
 
             <div className="sw-media-card">
-              <img src={classroomImages.group} alt={copy.common.groupAlt} />
+              <img src={img('img.about.story')} alt={c.common.groupAlt} width={1200} height={1799} />
             </div>
           </div>
         </div>
       </section>
-
-      {/* ====================================================================
-          VALUES
-          ==================================================================== */}
+    ),
+    values: (
       <section className="sw-section" aria-labelledby="values-title">
         <div className="sw-container">
           <div className="sw-section-header">
             <span className="sw-section-header__tag">{l.about.valuesTag}</span>
-            <h2 id="values-title" className="sw-section-header__title">
-              {c.valuesTitle}
-            </h2>
+            <TextEffect
+              per="word"
+              as="h2"
+              preset="slide"
+              id="values-title"
+              className="sw-section-header__title"
+            >
+              {about.valuesTitle}
+            </TextEffect>
           </div>
 
           <div className="sw-values-grid">
-            {c.values.map((val, idx) => (
+            {about.values.map((val, idx) => (
               <div key={val.title} className="sw-value-card">
                 <div>
                   <div className="sw-value-icon">
@@ -104,20 +118,24 @@ export function AboutPage() {
           </div>
         </div>
       </section>
-
-      {/* ====================================================================
-          CAMPUS — real address and phone from site settings
-          ==================================================================== */}
+    ),
+    campus: (
       <section className="sw-section" aria-labelledby="campus-title">
         <div className="sw-container">
           <div className="sw-campus-card">
             <div className="sw-campus-grid">
               <div>
                 <span className="sw-section-header__tag">{l.about.locationTag}</span>
-                <h2 id="campus-title" className="sw-section-header__title sw-campus-title">
-                  {c.locationTitle}
-                </h2>
-                <p className="sw-campus-body">{c.locationBody}</p>
+                <TextEffect
+                  per="word"
+                  as="h2"
+                  preset="slide"
+                  id="campus-title"
+                  className="sw-section-header__title sw-campus-title"
+                >
+                  {about.locationTitle}
+                </TextEffect>
+                <p className="sw-campus-body">{about.locationBody}</p>
 
                 <div className="sw-campus-details">
                   <div className="sw-campus-detail">
@@ -145,10 +163,8 @@ export function AboutPage() {
           </div>
         </div>
       </section>
-
-      {/* ====================================================================
-          CTA BAND
-          ==================================================================== */}
+    ),
+    cta: (
       <section className="sw-cta">
         <div className="sw-container sw-cta__inner">
           <div className="sw-cta__kicker">
@@ -156,7 +172,9 @@ export function AboutPage() {
             <span>{l.about.finalTag}</span>
           </div>
 
-          <h2 className="sw-cta__title">{l.about.finalTitle}</h2>
+          <TextEffect per="word" as="h2" preset="slide" className="sw-cta__title">
+            {l.about.finalTitle}
+          </TextEffect>
 
           <div className="sw-cta__actions">
             <Link to="/courses" className="sw-btn--primary">
@@ -170,6 +188,12 @@ export function AboutPage() {
           </div>
         </div>
       </section>
+    ),
+  }
+
+  return (
+    <div className="sw-landing" ref={rootRef}>
+      <PageSections pageId="about" sections={sectionNodes} />
     </div>
   )
 }

@@ -1,23 +1,23 @@
 import { useMemo, useRef } from 'react'
 import { pageBeats, usePageBeats } from '../../lib/pageBeats'
+import { usePublicLocale } from '../../lib/usePublicLocale'
 import { Link } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
 import { ArrowRight, ArrowUpRight, Check, MessageCircle } from 'lucide-react'
 import { SwissAccordion } from '../../components/ui/SwissAccordion'
-import { SwissAccentTitle } from '../../components/ui/SwissAccentTitle'
-import { getContent, classroomImages, type Locale } from '../../data/content'
-import { getLandingCopy, whatsappHref } from '../../data/landingCopy'
+import { TextEffect } from '@/components/core/text-effect'
+import { useLandingCopy, useLandingImages } from '../../lib/landingResolver'
+import { PageSections } from '../../components/layout/PageSections'
+import { whatsappHref } from '../../data/landingCopy'
 import { getLocalizedAdminText, useAdminContent } from '../../store/adminContent'
 import { useSiteSettings } from '../../store/siteSettings'
 
 export function CoursesPage() {
   const rootRef = useRef<HTMLDivElement>(null)
   usePageBeats(pageBeats.courses, rootRef)
-  const { i18n } = useTranslation()
-  const locale = (i18n.language.split('-')[0] || 'fr') as Locale
-  const copy = getContent(locale)
-  const c = copy.courses
-  const l = getLandingCopy(locale)
+  const locale = usePublicLocale()
+  const { l, c: contentCopy } = useLandingCopy(locale)
+  const img = useLandingImages(locale)
+  const c = contentCopy.courses
   const general = useSiteSettings((state) => state.general)
   const whatsapp = whatsappHref(general.phoneHref)
 
@@ -41,50 +41,60 @@ export function CoursesPage() {
     })
   }, [allCourses, locale, c.levels])
 
-  return (
-    <div className="sw-landing" ref={rootRef}>
-      {/* ====================================================================
-          PAGE HERO
-          ==================================================================== */}
+  const sectionNodes = {
+    hero: (
       <section className="sw-page-hero" aria-labelledby="courses-hero-title">
-        <div className="sw-container">
-          <div className="sw-page-hero__kicker">
-            <span>{l.courses.heroKicker}</span>
-          </div>
+        <div className="sw-container sw-page-hero__inner">
+          <div className="sw-page-hero__copy">
+            <div className="sw-page-hero__kicker">
+              <span>{l.courses.heroKicker}</span>
+            </div>
 
-          <h1 id="courses-hero-title" className="sw-page-hero__title">
-            {c.title}
-          </h1>
+            <TextEffect
+              per="word"
+              as="h1"
+              preset="slide"
+              id="courses-hero-title"
+              className="sw-page-hero__title"
+            >
+              {c.title}
+            </TextEffect>
 
-          <p className="sw-page-hero__lead">{c.body}</p>
+            <p className="sw-page-hero__lead">{c.body}</p>
 
-          <div className="sw-page-hero__actions">
-            <Link to="/contact" className="sw-btn--primary">
-              <span>{l.courses.heroPrimary}</span>
-              <ArrowRight size={16} />
-            </Link>
-            <Link to="/stories" className="sw-btn--ghost">
-              <span>{l.courses.heroSecondary}</span>
-              <ArrowUpRight size={16} />
-            </Link>
-          </div>
-
-          <div className="sw-page-hero__frame">
-            <img src={classroomImages.lesson} alt={copy.common.classroomAlt} loading="eager" />
+            <div className="sw-page-hero__actions">
+              <Link to="/contact" className="sw-btn--primary">
+                <span>{l.courses.heroPrimary}</span>
+                <ArrowRight size={16} />
+              </Link>
+              <Link to="/stories" className="sw-btn--ghost">
+                <span>{l.courses.heroSecondary}</span>
+                <ArrowUpRight size={16} />
+              </Link>
+            </div>
           </div>
         </div>
-      </section>
 
-      {/* ====================================================================
-          LEVELS
-          ==================================================================== */}
+        {/* The photograph bleeds to the trailing edge and dissolves into paper ground */}
+        <div className="sw-page-hero__photo" aria-hidden="true">
+          <img src={img('img.courses.hero')} alt="" loading="eager" />
+        </div>
+      </section>
+    ),
+    levels: (
       <section className="sw-section" aria-labelledby="curriculum-title">
         <div className="sw-container">
           <div className="sw-section-header">
             <span className="sw-section-header__tag">{l.courses.levelsTag}</span>
-            <h2 id="curriculum-title" className="sw-section-header__title">
+            <TextEffect
+              per="word"
+              as="h2"
+              preset="slide"
+              id="curriculum-title"
+              className="sw-section-header__title"
+            >
               {c.levelTitle}
-            </h2>
+            </TextEffect>
             <p className="sw-section-header__desc">{c.levelBody}</p>
           </div>
 
@@ -118,16 +128,20 @@ export function CoursesPage() {
           </div>
         </div>
       </section>
-
-      {/* ====================================================================
-          HOW THE PATHWAY WORKS
-          ==================================================================== */}
+    ),
+    method: (
       <section className="sw-process" aria-labelledby="method-heading">
         <div className="sw-container">
           <div className="sw-process__header">
-            <h2 id="method-heading" className="sw-process__title">
-              <SwissAccentTitle text={l.courses.methodTitle} />
-            </h2>
+            <TextEffect
+              per="word"
+              as="h2"
+              preset="slide"
+              id="method-heading"
+              className="sw-process__title"
+            >
+              {l.courses.methodTitle}
+            </TextEffect>
             <p className="sw-process__desc">{c.methodBody}</p>
           </div>
 
@@ -144,25 +158,27 @@ export function CoursesPage() {
           </ol>
         </div>
       </section>
-
-      {/* ====================================================================
-          FAQ
-          ==================================================================== */}
+    ),
+    faq: (
       <section className="sw-faq" aria-labelledby="faq-title">
         <div className="sw-container sw-container--narrow">
           <div className="sw-faq__header">
-            <h2 id="faq-title" className="sw-faq__title">
+            <TextEffect
+              per="word"
+              as="h2"
+              preset="slide"
+              id="faq-title"
+              className="sw-faq__title"
+            >
               {l.courses.faqTitle}
-            </h2>
+            </TextEffect>
           </div>
 
           <SwissAccordion size="lg" defaultOpen={-1} items={c.faq.map((item) => ({ title: item.q, content: item.a }))} />
         </div>
       </section>
-
-      {/* ====================================================================
-          CTA BAND
-          ==================================================================== */}
+    ),
+    cta: (
       <section className="sw-cta">
         <div className="sw-container sw-cta__inner">
           <div className="sw-cta__kicker">
@@ -170,7 +186,9 @@ export function CoursesPage() {
             <span>{l.courses.finalTag}</span>
           </div>
 
-          <h2 className="sw-cta__title">{l.courses.finalTitle}</h2>
+          <TextEffect per="word" as="h2" preset="slide" className="sw-cta__title">
+            {l.courses.finalTitle}
+          </TextEffect>
 
           <p className="sw-cta__desc">{c.body}</p>
 
@@ -186,6 +204,12 @@ export function CoursesPage() {
           </div>
         </div>
       </section>
+    ),
+  }
+
+  return (
+    <div className="sw-landing" ref={rootRef}>
+      <PageSections pageId="courses" sections={sectionNodes} />
     </div>
   )
 }
