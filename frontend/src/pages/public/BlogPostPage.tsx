@@ -1,22 +1,23 @@
 import { useRef, useState } from 'react'
 import { pageBeats, usePageBeats } from '../../lib/pageBeats'
+import { usePublicLocale } from '../../lib/usePublicLocale'
 import DOMPurify from 'dompurify'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowUpRight, Clock3, Check, Share2 } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
-import { getContent, type Locale } from '../../data/content'
-import { getPhase4Content } from '../../data/phase4'
+import { useLandingCopy } from '../../lib/landingResolver'
+import { PageSections } from '../../components/layout/PageSections'
 import { useAdminContent } from '../../store/adminContent'
 import { NotFoundPage } from './NotFoundPage'
+import { TextEffect } from '@/components/core/text-effect'
 
 export function BlogPostPage() {
   const rootRef = useRef<HTMLDivElement>(null)
   usePageBeats(pageBeats.post, rootRef)
   const { slug } = useParams()
-  const { i18n } = useTranslation()
-  const locale = (i18n.language.split('-')[0] || 'fr') as Locale
-  const copy = getPhase4Content(locale).blog
-  const common = getContent(locale).common
+  const locale = usePublicLocale()
+  const { p, c } = useLandingCopy(locale)
+  const copy = p.blog
+  const common = c.common
   const [shareState, setShareState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const allPosts = useAdminContent((state) => state.blogPosts)
   const post = allPosts.find((item) => item.slug === slug && item.status === 'published')
@@ -44,11 +45,8 @@ export function BlogPostPage() {
     setTimeout(() => setShareState('idle'), 2500)
   }
 
-  return (
-    <div className="sw-landing" ref={rootRef}>
-      {/* ====================================================================
-          ARTICLE HEADER
-          ==================================================================== */}
+  const sectionNodes = {
+    'article-hero': (
       <article className="sw-page-hero sw-article-hero">
         <div className="sw-container sw-container--narrow">
           <Link to="/blog" className="sw-article-back">
@@ -67,7 +65,9 @@ export function BlogPostPage() {
             </span>
           </div>
 
-          <h1 className="sw-article-title">{article.title}</h1>
+          <TextEffect per="word" as="h1" preset="slide" className="sw-article-title">
+            {article.title}
+          </TextEffect>
 
           <p className="sw-article-excerpt">{article.excerpt}</p>
 
@@ -76,10 +76,8 @@ export function BlogPostPage() {
           </div>
         </div>
       </article>
-
-      {/* ====================================================================
-          ARTICLE CONTENT
-          ==================================================================== */}
+    ),
+    'article-body': (
       <section className="sw-section sw-article-content">
         <div className="sw-container sw-container--narrow">
           <div className="sw-article-card sw-article-body">
@@ -129,37 +127,41 @@ export function BlogPostPage() {
           </div>
         </div>
       </section>
-
-      {/* ====================================================================
-          RELATED ARTICLES
-          ==================================================================== */}
-      {relatedPosts.length > 0 && (
-        <section className="sw-section">
-          <div className="sw-container sw-container--narrow">
-            <div className="sw-section-header">
-              <span className="sw-section-header__tag">{article.category}</span>
-              <h2 className="sw-section-header__title">{copy.related}</h2>
-            </div>
-
-            <div className="sw-blog-grid sw-related-grid">
-              {relatedPosts.map((item) => {
-                const itemArticle = item.translations[locale] ?? item.translations.fr
-                return (
-                  <Link key={item.slug} to={`/blog/${item.slug}`} className="sw-blog-card">
-                    <div className="sw-blog-card__img">
-                      <img src={item.image} alt={itemArticle.imageAlt || itemArticle.title} loading="lazy" />
-                    </div>
-                    <div className="sw-blog-card__body">
-                      <h3 className="sw-blog-card__title">{itemArticle.title}</h3>
-                      <p className="sw-blog-card__excerpt">{itemArticle.excerpt}</p>
-                    </div>
-                  </Link>
-                )
-              })}
-            </div>
+    ),
+    related: relatedPosts.length > 0 ? (
+      <section className="sw-section">
+        <div className="sw-container sw-container--narrow">
+          <div className="sw-section-header">
+            <span className="sw-section-header__tag">{article.category}</span>
+            <TextEffect per="word" as="h2" preset="slide" className="sw-section-header__title">
+              {copy.related}
+            </TextEffect>
           </div>
-        </section>
-      )}
+
+          <div className="sw-blog-grid sw-related-grid">
+            {relatedPosts.map((item) => {
+              const itemArticle = item.translations[locale] ?? item.translations.fr
+              return (
+                <Link key={item.slug} to={`/blog/${item.slug}`} className="sw-blog-card">
+                  <div className="sw-blog-card__img">
+                    <img src={item.image} alt={itemArticle.imageAlt || itemArticle.title} loading="lazy" />
+                  </div>
+                  <div className="sw-blog-card__body">
+                    <h3 className="sw-blog-card__title">{itemArticle.title}</h3>
+                    <p className="sw-blog-card__excerpt">{itemArticle.excerpt}</p>
+                  </div>
+                </Link>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+    ) : null,
+  }
+
+  return (
+    <div className="sw-landing" ref={rootRef}>
+      <PageSections pageId="blogPost" sections={sectionNodes} />
     </div>
   )
 }
