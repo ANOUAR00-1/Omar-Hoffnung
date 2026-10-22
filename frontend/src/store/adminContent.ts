@@ -57,6 +57,7 @@ function sanitizePersistedAdminContent(persisted: unknown) {
     records: Record<AdminCollection, AdminRecord[]>
     blogPosts: ManagedBlogPost[]
     activities: AdminActivity[]
+    dirty: unknown
   }>
   const starterRecords = seedDemoRecords()
   const collections = ['courses', 'stories', 'team', 'testimonials'] as AdminCollection[]
@@ -81,6 +82,7 @@ function sanitizePersistedAdminContent(persisted: unknown) {
     records,
     blogPosts: Array.isArray(state.blogPosts) ? state.blogPosts.filter(isStoredBlogPost) : [],
     activities: Array.isArray(state.activities) ? state.activities.slice(0, 12) : [],
+    dirty: state.dirty === true,
   }
 }
 
@@ -88,18 +90,23 @@ type AdminContentState = {
   records: Record<AdminCollection, AdminRecord[]>
   blogPosts: ManagedBlogPost[]
   activities: AdminActivity[]
+  /** Unpublished local edits; protected from a public `applyRemote`. */
+  dirty: boolean
   saveRecord: (collection: AdminCollection, record: AdminRecord) => void
   deleteRecord: (collection: AdminCollection, id: string) => void
   saveBlogPost: (post: ManagedBlogPost) => void
   deleteBlogPost: (slug: string) => void
   /** Replaces a collection with what the server holds, through the same sanitizer. */
   applyRemote: (body: { records?: unknown; blogPosts?: unknown }) => void
+  clearDirty: () => void
 }
 
 export const useAdminContent = create<AdminContentState>()(persist((set) => ({
   records: { courses: seedCourseRecords(), ...seedDemoRecords() },
   blogPosts: seedBlogPosts.map((post) => ({ ...post, status: 'published' })),
   activities: [],
+  dirty: false,
+  clearDirty: () => set({ dirty: false }),
   saveRecord: (collection, record) => set((state) => {
     const exists = state.records[collection].some((item) => item.id === record.id)
     const title = record.translations.fr.title || record.translations.en.title || record.translations.ar.title
@@ -111,6 +118,7 @@ export const useAdminContent = create<AdminContentState>()(persist((set) => ({
           : [record, ...state.records[collection]],
       },
       activities: [createActivity(exists ? 'updated' : 'created', title), ...state.activities].slice(0, 12),
+      dirty: true,
     }
   }),
   deleteRecord: (collection, id) => set((state) => {
@@ -120,6 +128,7 @@ export const useAdminContent = create<AdminContentState>()(persist((set) => ({
     return {
       records: { ...state.records, [collection]: state.records[collection].filter((item) => item.id !== id) },
       activities: [createActivity('deleted', title), ...state.activities].slice(0, 12),
+      dirty: true,
     }
   }),
   saveBlogPost: (post) => set((state) => {
@@ -128,6 +137,7 @@ export const useAdminContent = create<AdminContentState>()(persist((set) => ({
     return {
       blogPosts: exists ? state.blogPosts.map((item) => item.slug === post.slug ? post : item) : [post, ...state.blogPosts],
       activities: [createActivity(exists ? 'updated' : 'created', title), ...state.activities].slice(0, 12),
+      dirty: true,
     }
   }),
   deleteBlogPost: (slug) => set((state) => {
@@ -137,13 +147,14 @@ export const useAdminContent = create<AdminContentState>()(persist((set) => ({
     return {
       blogPosts: state.blogPosts.filter((item) => item.slug !== slug),
       activities: [createActivity('deleted', title), ...state.activities].slice(0, 12),
+      dirty: true,
     }
   }),
   // Only the content columns are replaced; the activity log stays local, since
   // it records what *this* browser did.
   applyRemote: (body) => set((state) => {
     const next = sanitizePersistedAdminContent(body)
-    return { records: next.records, blogPosts: next.blogPosts, activities: state.activities }
+    return { records: next.records, blogPosts: next.blogPosts, activities: state.activities, dirty: false }
   }),
 }), {
   name: 'oh-admin-content',
