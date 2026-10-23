@@ -135,6 +135,36 @@ components:
     textColor: "{colors.paper-white}"
     rounded: "{rounded.md}"
     padding: "24px"
+  student-dossier:
+    backgroundColor: "{colors.paper-white}"
+    textColor: "{colors.ax-ink}"
+    rounded: "{rounded.md}"
+    padding: "24px"
+    typography: "Satoshi, 500, 20px"
+  student-stamp:
+    backgroundColor: "{colors.ax-gold-fill}"
+    textColor: "{colors.ax-ink}"
+    rounded: "{rounded.pill}"
+    padding: "6px 12px"
+    typography: "Satoshi, 600, 11px"
+  video-plate:
+    backgroundColor: "{colors.paper-white}"
+    textColor: "{colors.ax-ink}"
+    rounded: "{rounded.md}"
+    padding: "18px 20px"
+    typography: "Satoshi, 500, 20px"
+  course-prospectus:
+    backgroundColor: "{colors.paper-white}"
+    textColor: "{colors.ax-ink}"
+    rounded: "{rounded.md}"
+    padding: "15px 32px"
+    typography: "Satoshi, 500, 18px"
+  video-play-mark:
+    backgroundColor: "{colors.ax-gold-fill}"
+    textColor: "{colors.ax-ink}"
+    rounded: "{rounded.pill}"
+    padding: "48px"
+    typography: "Satoshi, 600, 11px"
   dark-band:
     backgroundColor: "{colors.ax-black}"
     textColor: "{colors.white-alpha-76}"
@@ -197,7 +227,7 @@ White paper carries the copy, black carries the closing statements, and gold is 
 **Character:** Satoshi is set at 500 for display and 400 for body, with `tabular-nums` so counters and level codes align. Weight, not size, carries emphasis: the declared scale stops at 24 px and only two display steps extend it.
 
 ### Hierarchy
-- **Hero display** (500, `clamp(36px, 4.8vw, 56px)`, line-height 1.08, -0.03em): ink headline, second line deep gold, left-aligned in the split hero.
+- **Hero display** (500, `clamp(36px, 3.8vw, 52px)`, line-height 1.06, -0.032em): ink first line, second line deep gold in real Satoshi Italic, left-aligned in the split hero. Sized so each authored line stays on one visual line at desktop.
 - **Page headline** (`--sw-display-1` `clamp(32px, 4.4vw, 48px)`): inner-page introductions.
 - **Section title** (500, `clamp(24px, 2.9vw, 32px)`, line-height 1.15): band entrances in ink.
 - **Sub-heading** (`--sw-h3` `clamp(20px, 2.3vw, 24px)`, `--sw-h4` `clamp(18px, 1.9vw, 20px)`): card and column titles.
@@ -215,6 +245,8 @@ White paper carries the copy, black carries the closing statements, and gold is 
 
 All public pages share one centered 1200px container (`.sw-container`, `.sw-container--narrow` at 960px, `.pk-container`) with 24px desktop gutters and 20px mobile gutters; the footer colophon is the one deliberate break-out, bleeding its two wordmark lines to the viewport edges. Landing sections share one rhythm, `clamp(72px, 8vw, 96px)` — three to four times the 24px step. Cards pad at 24px, grids gap at 24px, controls sit at 41px, and descriptive copy is 16px minimum. The landing is verified at 375, 768, 1024, and 1440px in French, English, and Arabic RTL.
 
+**The section model.** Every page is a list of registered sections, not a fixed source order. The registry defines the authored order; the operator can reorder the movable sections and hide any non-required one from **Pages** in the console. The opening banner and closing invitation are pinned and cannot move or hide, and required sections always render. Section ids, heading ids and root classes are stable through a reorder, so CSS, GSAP beats, keyboard order and `aria-labelledby` keep working. DOM order is the only order — no CSS `order:` is used. The video testimonial bands are the one exception to "all sections render": they render only when an entry carries a real `youtubeId`, so demo identities never appear to visitors as real testimonials.
+
 The Programs band sits on the graphite canvas (`ax-graphite-1`) so the white cards read as sheets laid on a desk. Its header is a left-aligned two-tone title — ink lead, deep-gold last word — with a small gold chevron centred on the row, and no eyebrow. Cards run two to a row at 24px: bold 20px title inline-start, a 28–40px tabular ordinal in deep gold at the inline end, 16px body under it, and a deep-gold text link pinned to the bottom. The third offering spans both columns rather than leaving a hole in the grid.
 
 The Your journey band is the editorial exception: offset copy beside a 4:3 image, then a centered subheading and four alternating image/content rows (image right, then left), each with a numbered label, title, and description. It stays on white and stacks at 900px.
@@ -226,6 +258,8 @@ The Why Omars Hoffnung manifesto is the tinted band: gold paper with a faint gol
 Courses, About, Stories, Testimonials, Team, Blog, article, and Contact pages follow the same contract. Editorial narrow columns use `.sw-container--narrow` at 960px; the blog article sits in an 860px reading column with an 820px title measure and a full-width share strip. Contact pairs a hairline form card with a sticky contact panel on desktop and stacks them at 900px and below. Interior heroes keep the kicker beside the title on desktop and move it beneath at 900px. At 673–875px, two-column grids centre an odd final card instead of orphaning it.
 
 At 1080px, broad columns collapse; the contact layout and journey intro stack at 900px, and journey rows keep alternating at tablet before stacking at 640px. At 960px, navigation becomes a keyboard-operable drawer and the hero slide controls centre; at 640px, cards and grids become one column, hero actions fill the width, and labels move below their headings. Arabic mirrors the layout through `dir="rtl"` and logical properties.
+
+Above 1600px the shared measure widens — `.sw-container` to 1400px, `.pk-container` to 1360px, and the floating nav pill to 1444px so its 22px of internal padding still puts the brand on the same left edge as the headline (measured 256 against 255 at 1920). The grid widens as a whole rather than the hero alone, because one shared left edge is what makes the column read as deliberate; below 1600px nothing moves.
 
 ## Elevation & Depth
 
@@ -262,6 +296,20 @@ Radii come from one ladder: 4px (`--sw-radius-xs`) for chips and small marks, 6p
 - **Background:** white for every sheet; gold paper for the Why band, the deck, and the mission sheet.
 - **Shadow Strategy:** 1px hairline plus `shadow.1`; hover swaps the stroke to `ax-gold-line` and lifts to `shadow.2`.
 - **Internal Padding:** 24px, reduced naturally on small screens.
+- **Media Plate:** the classroom photograph sits in a 4:3 frame with `object-fit: cover` and a 40% vertical focal point, so portrait source files never outgrow the copy beside them; the explicit ratio also reserves the box before the image loads.
+
+### Student Dossier
+- **Anatomy:** the student cards on `/stories` are filed entries, not photo cards. A portrait band takes the inline-start third of the card (min 160px, 34%), the typeset entry takes the rest: name in Satoshi 500 at 20px, the path line in 13px stone-strong ruled off by a hairline, the learner's own words in 16px italic, and a deep-gold "Omars Hoffnung Journey" link pinned to the bottom. The band stays narrow at every width — 104px on phones — so a face reads as a person, never as a poster.
+- **Material:** white sheet, 1px graphite hairline, 8px corners, `shadow.1`; hover lifts 3px, adds `shadow.2` and a gold hairline. The only metal on the card is the path stamp — an 11px gold-fill pill with ink text riding the band's trailing corner, which moves into the entry as its first label when the band is too narrow to hold it.
+- **Grid:** two entries per row at desktop, one per row below 1000px (capped at 640px and centred). There is no filter: the register shows every journey the school has published, and an empty register says so in words rather than showing a blank grid.
+- **Language:** Arabic mirrors the band to the trailing side, drops the stamp's tracking, and sets the quote upright with an underline since Arabic has no italic.
+- **Where:** `src/pages/public/StoriesPage.tsx` with `.pk-student-*` in `swiss-brutalist.css`; the entry opens the learner-journey dialog, which stays as it was.
+
+### Video Plates
+- **Anatomy:** the video-testimonial band (homepage and `/testimonials`) is four portrait plates on the graphite canvas, so the white sheets read as plates laid on a desk. Each plate carries a 4:5 still with a quiet scrim, a 48px gold-fill play mark in the trailing corner — clear of the face — and the learner's name in 20px over a deep-gold level label on the sheet below. The band is hairlined at both edges; the heading is a plain 44px title with the subtitle under it and no eyebrow.
+- **Behaviour:** clicking a plate opens the video dialog on the black base surface with a gold badge and a gold WhatsApp action; the dialog closes on Escape, on scrim click, and on the close control. Until the school publishes a real clip, the dialog shows the honest "coming soon" note instead of a fake player.
+- **Responsive:** four plates per row, two at 992px, and on phones the plate turns into a row — a 132px still beside the name — so the card stays compact and the face stays a face.
+- **Where:** `src/data/videoTestimonials.ts` with `.pk-video-*` in `swiss-brutalist.css`; the markup is shared by `src/pages/public/TestimonialsPage.tsx` and `src/pages/public/HomePage.tsx`.
 
 ### Inputs / Fields
 - **Style:** white fields, 1px hairline, 6px corners, 41px minimum height, 14px text.
@@ -324,14 +372,31 @@ Radii come from one ladder: 4px (`--sw-radius-xs`) for chips and small marks, 6p
 - **Content:** the three real offerings only — courses A1→B2, exam preparation, guidance & orientation. The third spans both columns because a fourth service has not been approved; nothing is invented to balance the grid.
 - **Where:** `.pk-services*` and `.pk-service-card*` in `swiss-brutalist.css`, rendered by `HomePage` from `home.service1–3` in all three languages.
 
+### Course Prospectus
+- **Header:** the section title is a two-tone line (ink lead, deep-gold italic accent) with a single 64px gold printer's rule between it and the deck — the one line under the heading, and the only decoration the band gets. Below it, the A1→B2 rail stays a pill selector: the active level is an ink fill with white text, the rest ink on hairline, and the badge line never wraps.
+- **Anatomy:** the level sheet is one white surface, 8px corners, hairline, `shadow.1`, capped at a 550px-tall band on desktop so the whole section still resolves inside one screen. A head row carries the level badge, the level title and what the level is for; then four **ruled spec rows** — Certification, Duration, Schedule, Guarantees — each a three-column line (11px deep-gold label · 18px value · muted note) separated by a 1px rule; then a mist footer band with the price (32px tabular figure, period, note) on one side and the single gold-fill booking action on the other. The old asymmetric split panel, its nested price card and its 2×2 icon-well modules are retired.
+- **Content:** the school's own figures only — certification, duration, schedule, price, guarantees, and the level's own outcome sentence. Nothing is rounded, averaged, or invented; a level with no published price says so.
+- **Behavior:** switching the level on the rail rewrites the sheet (title, outcome, every row, the price and the `/contact?level=` link). Rows stack to label-over-value at 860px and the price footer stacks below 600px; Arabic mirrors the sheet and drops the label tracking.
+- **Where:** `src/pages/public/HomePage.tsx` with `.pk-course-info*`, `.pk-course-ledger*` and `.pk-ledger-row*` in `swiss-brutalist.css`; the copy lives in `src/data/landingCourseDetails.ts` in fr/en/ar.
+
 ### Quote Deck
 - **Behavior:** published learner quotes sit in a hand-of-cards coverflow. Arrows wrap in both directions, side cards can be clicked to come forward, and Arabic mirrors the fan, button order, and chevron glyphs. The deck exists only when the school has published records (or, locally, the labelled example preview) — otherwise the band keeps its honest "coming soon" state.
-- **Style:** the deck sits on gold paper. Cards take seven tints from the gold/graphite ramp (`deck-*`) with 8px corners and hairline strokes; the **active card flips to `#000000`** with white quote text, a gold hairline, and `shadow.2`. Neighbours fade with distance. Quotes wear curly quotation marks in every language, set at 16px above a short 40px hairline, with an ink name and a stone role.
-- **Deck geometry:** a 320px card over a 240px stage capped at 1000px, with round arrows pinned to the outer edges of the 1200px band and wrapping in both directions. Seven cards sit in a layered fan: each step moves 118px sideways, tilts 5.5°, dips 6px, and scales 6% down, with cards beyond ±3 hidden and the active card at full opacity.
+- **Style:** the deck sits on gold paper. Cards take seven tints from the gold/graphite ramp (`deck-*`) with 8px corners and hairline strokes; the **active card flips to `#000000`** with white quote text, a gold hairline, and `shadow.2`. Card opacity falls with distance (1 / 0.9 / 0.6 / 0.32) and the text inside every non-active card fades to 0.5, so the hand keeps its shape but only the top card is readable — three slivers of half-sentences would otherwise collide along the overlap. Quote and attribution sit together in the vertical centre of the card, not at opposite ends. The copy carries its own quotation marks per language (French and Arabic `« »`, English `“ ”`); CSS adds none, because doubling them was visible on every card.
+- **Deck geometry:** a 400px card (`min(400px, 80vw)`) over a `clamp(264px, 21vw, 304px)` stage capped at 1060px inside a 1240px band. Seven cards fan from the active one: each step moves 104px sideways, tilts 6.5°, dips 10px, and scales 5% down, with cards beyond ±3 hidden. The 56px round arrows are `position: relative; z-index: 20` — above the fan in the stacking order, so an outer card can never cover one and steal its click — and wear the band's own paper (`--sw-sage-pale`) rather than white. At 720px and below the wrapper wraps: the stage takes the full row and the two arrows drop to a centred pair underneath, while the fan closes to 22px steps at 3° with cards beyond ±2 hidden. `useNarrowDeck()` reads the same 720px query so the geometry and the layout never disagree.
 - **Where:** `.sw-fan*`, `.pk-fan-card*`, and `.pk-nav-btn` in `swiss-brutalist.css`, rendered by the homepage from admin-published testimonial records; reduced motion removes the transitions and keeps the end states. In local development only, the seeded example drafts fill the deck behind a visible "unpublished examples" label so the layout can be reviewed; production builds never take that branch.
+- **Motion constraint:** the reveal beat targets `.pk-testimonials .sw-fan-stage`, never `.pk-fan-card`. `rise()` writes inline `opacity` and `transform`, and React already owns both of those on every card to draw the fan — animating the cards themselves put GSAP and React in charge of the same `style` attribute, and the deck shipped as seven fully-opaque cards flat in a pile. One object rises; the fan inside it stays React's.
 
 ### Photo-led Hero
-The hero is a two-column split on paper, not a caption on a photograph. The left column carries the promise: a two-tone display headline (`clamp(36px, 4.8vw, 56px)`, ink line then deep-gold line), 18px graphite body with one phrase underlined in gold, and two pill actions — a gold-fill primary with ink text and a gold-outline secondary with deep-gold text. Slide tabs and the `01 / 03` counter sit under the copy, left-aligned and unframed. The right column is a 4:5 photo plate with 8px corners, a hairline, and `shadow.2`, crossfading through the same slides; two offset gold hairline plates stack behind its leading edge as the band's only ornament, mirrored by logical insets so Arabic flips them. The prev/next arrows sit in the control cluster beside the counter — 40px on desktop, 44px on mobile — rather than floating over the copy. On mobile the columns stack copy-first, the display drops to 32px, and the actions fill the width. Four hairline fact cards follow in their own band.
+The hero is ink on paper with the photograph dissolving into it. The left column carries the promise: an 11px tracked kicker in stone (`content.home.kicker`, editable), then a two-tone display headline (`clamp(36px, 3.8vw, 52px)`) whose first line is ink and whose second is **real Satoshi Italic** in deep gold — the italic weights are requested explicitly because `font-synthesis: none` would otherwise render a fake slant, and Arabic switches the accent line back to upright since Satoshi's italic carries no Arabic glyphs. 18px graphite body with one phrase underlined in gold, then two pill actions: a gold-fill primary with ink text and a gold-outline secondary with deep-gold text. Under the copy sits the only slide control: the two prev/next arrows, left-aligned and unframed — no numbered tabs, no progress rows, no counter.
+
+The photograph is not a card. It has no border, no radius, no shadow and no corner plates: it is absolutely anchored to the trailing and bottom edges and feathered by two masks — the container fades horizontally toward the copy (`--hero-feather`, flipped by `dir`), the image fades at both its own ends so the top edge never reads as a hard cut. The horizontal ramp is deliberately **short**: solid to 58% of the box, half-density at 78%, gone by 94%. A long tail (the earlier 36%→76%) pushes the legible image half a viewport away from the end of the headline and the fold reads as an empty band — measured, the gap is ~100px at 1920 and ~40px at 1280. The text column is sized so each authored headline line lands on exactly one visual line at desktop, verified per slide and per language; on mobile the columns stack copy-first and the same dissolve turns vertical, the photo a full-bleed band that lets go at its foot. The prev/next arrows sit under the copy as one control cluster — 40px desktop, 44px mobile — rather than floating over it. The slide panel keeps an accessible name via its photo label, and the copy becomes a polite live region as soon as the visitor takes over from autoplay. Four hairline fact cards follow in their own band.
+
+Contrast is measured against the photograph's own pixels blended through the masks, not assumed: the headline clears 3:1 as large text and the body and kicker clear 4.5:1 in all three languages, because the copy sits where the mask has already dropped the image below useful density.
+
+### Metrics Band
+Directly under the hero, before the fact cards: four typographic numerals on paper — no cards, no icons. Satoshi display at `clamp(42px, 5vw, 68px)` in **deep gold** with tabular figures, the suffix (`+`, `%`) in the brighter gold fill, a 32px gold rule that draws across when the count finishes, and an 11px tracked stone label (tracking resets for Arabic). The figures stay **verifiable**: 4+ levels offered (A1–B2), 6+ guides actually published, 3+ site languages — the "+" reads "and counting", never an inflated total — and 100% human guidance, which restates the school's published promise for every learner rather than an outcome statistic. Enrollment or success figures stay out until the school approves real ones. Every value, suffix and label is console-editable (`l.metrics.items.*`, section "Chiffres clés / Key numbers").
+
+The count-up is an enhancement, never a gate: final values render by default, a layout effect resets numeric values to zero before paint, and one IntersectionObserver (threshold 0.3, fires once) runs a 1500ms ease-out-expo count with a 130ms stagger, writing `textContent` directly — no per-frame React renders. Non-numeric operator values show as-is; reduced motion gets final values and full rules with no counting state; ≤720px the grid becomes 2×2.
 
 ### Motion
 Transitions run on four tokens: 150ms (press, focus), 200ms (hover, colour), 300ms (nav, disclosure), 500ms (reveal, card flip). Easing is exponential out (`--sw-ease-snappy`, `--sw-ease-reveal`) — no bounce. The hero's scroll-scrubbed line reveal and the 6.5s slide progress keep their own timeline because they are scrubbed, not transitioned. Every authored motion has a `prefers-reduced-motion` end state.

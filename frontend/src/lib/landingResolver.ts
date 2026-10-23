@@ -1,9 +1,13 @@
 import { useMemo } from 'react'
 import { content, heroImages, type Locale } from '../data/content'
+import { contactPageCopy } from '../data/contactPage'
 import { landingCopy } from '../data/landingCopy'
 import { heroSlides, type HeroBodyPart } from '../data/heroSlides'
 import { landingImageDefaults } from '../data/landingImages'
+import { courseInfoData, groupSchedulesData } from '../data/landingCourseDetails'
 import { phase4Copy } from '../data/phase4'
+import { studentStoriesHeaderData } from '../data/studentStories'
+import { placeholderVideoTestimonials, videoTestimonialsHeader } from '../data/videoTestimonials'
 import { isUsableImageLink } from './imageLink'
 import { resolveLandingField, useLandingContent } from '../store/landingContent'
 
@@ -38,14 +42,35 @@ function withOverrides<T>(base: T, overrides: OverrideMap, path: string): T {
 export function useLandingCopy(locale: Locale) {
   const overrides = useLandingContent((state) => state.overrides[locale])
 
-  return useMemo(
-    () => ({
-      l: withOverrides(landingCopy[locale], overrides, 'l'),
-      c: withOverrides(content[locale], overrides, 'c'),
-      p: withOverrides(phase4Copy[locale], overrides, 'p'),
-    }),
-    [locale, overrides],
-  )
+  return useMemo(() => {
+    const roots = copyRoots(locale)
+    return {
+      l: withOverrides(roots.l, overrides, 'l'),
+      c: withOverrides(roots.c, overrides, 'c'),
+      p: withOverrides(roots.p, overrides, 'p'),
+      k: withOverrides(roots.k, overrides, 'k'),
+      s: withOverrides(roots.s, overrides, 's'),
+      v: withOverrides(roots.v, overrides, 'v'),
+      q: withOverrides(roots.q, overrides, 'q'),
+    }
+  }, [locale, overrides])
+}
+
+/**
+ * The authored modules behind the override paths, grouped by namespace. New
+ * pages read their copy through `useLandingCopy` rather than importing a data
+ * module directly, so an operator edit reaches every page that shows it.
+ */
+export function copyRoots(locale: Locale) {
+  return {
+    l: landingCopy[locale],
+    c: content[locale],
+    p: phase4Copy[locale],
+    k: { courseInfo: courseInfoData[locale], schedules: groupSchedulesData[locale] },
+    s: { stories: studentStoriesHeaderData[locale] },
+    v: { header: videoTestimonialsHeader[locale], entries: placeholderVideoTestimonials },
+    q: { contact: contactPageCopy[locale] },
+  }
 }
 
 export type ResolvedHeroSlide = {
@@ -92,16 +117,6 @@ export function useHeroSlides(locale: Locale): ResolvedHeroSlide[] {
       }),
     [locale, overrides],
   )
-}
-
-/**
- * One image slot, resolved and safety-checked. An unusable stored link (a
- * `data:` URI, a relative path) falls back to the authored photo instead of
- * shipping a broken image to visitors.
- */
-export function useLandingImage(path: string, locale: Locale): string {
-  const overrides = useLandingContent((state) => state.overrides[locale])
-  return useMemo(() => resolveLandingImage(overrides, path, locale), [overrides, path, locale])
 }
 
 /** A resolver for every image slot a page renders, from one store subscription. */
@@ -152,7 +167,7 @@ export function landingPathExists(locale: Locale, path: string): boolean {
   }
   const segments = path.split('.')
   const leaf = segments.pop()
-  const roots: Record<string, unknown> = { l: landingCopy[locale], c: content[locale], p: phase4Copy[locale] }
+  const roots: Record<string, unknown> = copyRoots(locale)
   let node: unknown = roots[segments[0]]
   for (const key of segments.slice(1)) {
     if (node === null || typeof node !== 'object') return false
@@ -171,7 +186,7 @@ function readAuthored(locale: Locale, path: string): string {
     const value = slide[rest[1] as keyof typeof slide]
     return typeof value === 'string' ? value : ''
   }
-  const roots: Record<string, unknown> = { l: landingCopy[locale], c: content[locale], p: phase4Copy[locale] }
+  const roots: Record<string, unknown> = copyRoots(locale)
   let node: unknown = roots[namespace]
   for (const key of rest) {
     if (node === null || typeof node !== 'object') return ''
