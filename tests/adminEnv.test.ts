@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canUseDemoAdmin } from '../src/lib/adminEnv'
+import { canUseDemoAdmin } from '../frontend/src/lib/adminEnv'
 
 describe('canUseDemoAdmin', () => {
   it('enables demo access only when explicitly requested during development', () => {
