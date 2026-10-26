@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 // The SEO script is plain ESM outside the TypeScript projects (see tsconfig
 // `include` lists), so it is imported here only to guard its static path list
 // against drift from the app's real routes and seeded blog posts.
-import { createSitemapXml, normalizeSiteUrl, publicPaths } from '../scripts/generate-seo-assets.mjs'
-import { blogPosts } from '../src/data/phase4'
+import { createSitemapXml, normalizeSiteUrl, publicPaths } from '../frontend/scripts/generate-seo-assets.mjs'
+import { blogPosts } from '../frontend/src/data/phase4'
 
 describe('generate-seo-assets', () => {
   it('covers every public route', () => {

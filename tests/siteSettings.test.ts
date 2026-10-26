@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { useSiteSettings } from '../src/store/siteSettings'
+import { useSiteSettings } from '../frontend/src/store/siteSettings'
 
 afterEach(() => useSiteSettings.getState().resetAll())
 

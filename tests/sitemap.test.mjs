@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { afterEach, describe, expect, it } from 'vitest'
-import { createSitemapXml, generateSeoAssets, normalizeSiteUrl, publicPaths } from '../scripts/generate-seo-assets.mjs'
+import { createSitemapXml, generateSeoAssets, normalizeSiteUrl, publicPaths } from '../frontend/scripts/generate-seo-assets.mjs'
 
 const temporaryDirectories = []
 
