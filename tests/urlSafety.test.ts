@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { safeHttpsUrl, safeTelephoneHref } from '../src/lib/urlSafety'
+import { safeHttpsUrl, safeTelephoneHref } from '../frontend/src/lib/urlSafety'
 
 describe('safeHttpsUrl', () => {
   it('accepts secure absolute URLs', () => {
