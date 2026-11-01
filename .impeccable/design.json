@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-15T22:14:49Z",
+  "generatedAt": "2026-10-17T23:55:00Z",
   "title": "Design System: Omars Hoffnung Public",
   "extensions": {
     "colorMeta": {
@@ -36,7 +36,9 @@
     ],
     "motion": [
       { "name": "hero-line-reveal", "value": "850–950ms cubic-bezier(0.16, 1, 0.3, 1), staggered 60–340ms", "purpose": "One authored entrance for the three hero lines; all motion is removed when reduced motion is requested." },
-      { "name": "control-transition", "value": "150–220ms ease", "purpose": "Color, border, and 1px button hover response without shifting page layout." }
+      { "name": "control-transition", "value": "150–220ms ease", "purpose": "Color, border, and 1px button hover response without shifting page layout." },
+      { "name": "disclosure-panel-spring", "value": "spring visualDuration 400ms, bounce 0 (critically damped)", "purpose": "FAQ answer height never overshoots and a toggle mid-flight retargets from the current height; the content settles in from a 6px offset out of a 2px blur." },
+      { "name": "disclosure-toggle-spring", "value": "spring visualDuration 260ms, bounce 0.12", "purpose": "FAQs chevrons and small toggles settle fast with a hint of life." }
     ],
     "breakpoints": [
       { "name": "wide-layout", "value": "1080px" },
@@ -92,6 +94,38 @@
       "description": "A frosted factual label for the active classroom slide.",
       "html": "<span class=\"ds-slide-tag\"><span aria-hidden=\"true\"></span>01 / German course levels</span>",
       "css": ".ds-slide-tag { display: inline-flex; align-items: center; gap: 10px; padding: 7px 16px; border: 1px solid rgba(28,27,26,.08); border-radius: 9999px; background: rgba(247,241,232,.9); color: var(--sw-ink); font: 600 11px/1.4 Inter, sans-serif; letter-spacing: .1em; text-transform: uppercase; } .ds-slide-tag > span { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: var(--sw-sage); }"
+    },
+    {
+      "name": "FAQ Accordion",
+      "kind": "disclosure",
+      "refersTo": "faq-accordion",
+      "description": "A single-open, hairline-separated FAQ set under the shared bar-led 720px band heading: serif questions over warm rules with action-blue chevrons, spring-revealed answers, rotating chevron.",
+      "html": "<div class=\"ds-accordion\"><div class=\"ds-accordion__item\"><button class=\"ds-accordion__trigger\" type=\"button\" aria-expanded=\"true\"><span>Which course levels are available?</span><span class=\"ds-accordion__icon\" aria-hidden=\"true\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m6 9 6 6 6-6\"/></svg></span></button><div class=\"ds-accordion__panel\"><p>The school describes pathways from beginner level through B1/B2. Contact the team to confirm which groups are currently open.</p></div></div><div class=\"ds-accordion__item\"><button class=\"ds-accordion__trigger\" type=\"button\" aria-expanded=\"false\"><span>How can I find out about schedules and fees?</span><span class=\"ds-accordion__icon\" aria-hidden=\"true\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m6 9 6 6 6-6\"/></svg></span></button><div class=\"ds-accordion__panel\" hidden><p>Schedules, fees, and start dates can change. Contact Omars Hoffnung for current information.</p></div></div></div>",
+      "css": ".ds-accordion { border-top: 1px solid var(--sw-border); font-family: Inter, sans-serif; } .ds-accordion__item { border-bottom: 1px solid var(--sw-border); } .ds-accordion__trigger { display: flex; width: 100%; min-height: 64px; align-items: center; justify-content: space-between; gap: 24px; padding: 22px 0; border: 0; background: transparent; color: var(--sw-ink); font: 400 17.5px/1.35 Fraunces, Georgia, serif; letter-spacing: -0.01em; text-align: start; cursor: pointer; transition: color 200ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-accordion__trigger:hover { color: var(--sw-ink-mid); } .ds-accordion__trigger:hover .ds-accordion__icon { color: var(--sw-action-strong); } .ds-accordion__trigger:focus-visible { outline: 3px solid var(--sw-action); outline-offset: 3px; } .ds-accordion__icon { display: inline-flex; flex: 0 0 auto; color: var(--sw-action); transition: color 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1); } .ds-accordion__trigger[aria-expanded=\"true\"] .ds-accordion__icon { color: var(--sw-action-strong); transform: rotate(180deg); } .ds-accordion__panel { overflow: hidden; color: var(--sw-ink-mid); font: 400 14.5px/1.75 Inter, sans-serif; } .ds-accordion__panel p { max-width: 68ch; margin: 0; padding: 0 32px 24px 0; } .ds-accordion__panel[hidden] { display: none; }"
+    },
+    {
+      "name": "About Introduction",
+      "kind": "section",
+      "refersTo": "about-mission",
+      "description": "A centred introduction whose mission statement sits in a hairline card with four corner brackets — the school's one sanctioned above-heading kicker.",
+      "html": "<section class=\"ds-about\"><div class=\"ds-about__intro\"><span class=\"ds-about__eyebrow\"><span class=\"ds-about__rule\" aria-hidden=\"true\"></span><span>About us</span><span class=\"ds-about__rule\" aria-hidden=\"true\"></span></span><h2 class=\"ds-about__title\">A school connected to your goals.</h2><p class=\"ds-about__lead\">Learning a language can help you imagine what comes next — classes and guidance together in one place.</p></div><div class=\"ds-about__mission\"><span class=\"ds-about__corner ds-about__corner--tl\" aria-hidden=\"true\"></span><span class=\"ds-about__corner ds-about__corner--tr\" aria-hidden=\"true\"></span><span class=\"ds-about__corner ds-about__corner--bl\" aria-hidden=\"true\"></span><span class=\"ds-about__corner ds-about__corner--br\" aria-hidden=\"true\"></span><h3 class=\"ds-about__mission-title\">Learn to move forward.</h3><p class=\"ds-about__mission-body\">Every learner starts with a different goal. The centre pairs language learning with guidance for what comes next.</p></div></section>",
+      "css": ".ds-about { background: var(--sw-bg); padding: 96px 24px; } .ds-about__intro { display: flex; flex-direction: column; align-items: center; max-width: 680px; margin: 0 auto; text-align: center; } .ds-about__eyebrow { display: inline-flex; align-items: center; gap: 12px; color: var(--sw-action-strong); font: 600 11px/1.4 Inter, sans-serif; letter-spacing: .18em; text-transform: uppercase; } .ds-about__rule { width: 18px; height: 2px; border-radius: 2px; background: currentColor; } .ds-about__title { margin: 18px 0 0; color: var(--sw-ink); font: 300 clamp(34px, 4.4vw, 56px)/1.08 Fraunces, Georgia, serif; letter-spacing: -0.02em; } .ds-about__lead { max-width: 620px; margin: 16px 0 0; color: var(--sw-ink-mid); font: 400 16.5px/1.75 Inter, sans-serif; } .ds-about__mission { position: relative; max-width: 760px; margin: 96px auto 0; padding: 64px 56px; border: 1px solid var(--sw-action); border-radius: 16px; text-align: center; } .ds-about__corner { position: absolute; width: 28px; height: 28px; border: 3px solid var(--sw-action); } .ds-about__corner--tl { top: -2px; left: -2px; border-right: 0; border-bottom: 0; border-top-left-radius: 8px; } .ds-about__corner--tr { top: -2px; right: -2px; border-left: 0; border-bottom: 0; border-top-right-radius: 8px; } .ds-about__corner--bl { bottom: -2px; left: -2px; border-right: 0; border-top: 0; border-bottom-left-radius: 8px; } .ds-about__corner--br { bottom: -2px; right: -2px; border-left: 0; border-top: 0; border-bottom-right-radius: 8px; } .ds-about__mission-title { margin: 0; color: var(--sw-action); font: 400 clamp(26px, 3.2vw, 36px)/1.15 Fraunces, Georgia, serif; letter-spacing: -0.01em; } .ds-about__mission-body { max-width: 560px; margin: 16px auto 0; color: var(--sw-ink-mid); font: 400 16px/1.75 Inter, sans-serif; }"
+    },
+    {
+      "name": "Method Band",
+      "kind": "section",
+      "refersTo": "method-band",
+      "description": "A bar-led two-tone heading over the school's numbered process on warm paper — no eyebrow, no decoration beyond the steps themselves.",
+      "html": "<section class=\"ds-method\"><header class=\"ds-method__header\"><h2 class=\"ds-method__title\">How we <span class=\"ds-method__accent\">work</span></h2><p class=\"ds-method__desc\">A structured, transparent process from the first conversation to the right level.</p></header><ol class=\"ds-method__steps\"><li class=\"ds-method__step\"><span class=\"ds-method__num\">01</span><div class=\"ds-method__body\"><h3>Share your goal</h3><p>Tell the school what you are preparing for.</p></div></li><li class=\"ds-method__step\"><span class=\"ds-method__num\">02</span><div class=\"ds-method__body\"><h3>Talk about your level</h3><p>The team helps identify the level that fits your goal.</p></div></li></ol></section>",
+      "css": ".ds-method { padding: 96px 24px; background: var(--sw-bg); } .ds-method__header { max-width: 720px; margin: 0 auto 56px; padding-inline-start: 28px; border-inline-start: 3px solid var(--sw-action); } .ds-method__title { margin: 0; color: var(--sw-ink); font: 300 clamp(30px, 3.6vw, 44px)/1.12 Fraunces, Georgia, serif; letter-spacing: -0.02em; } .ds-method__accent { color: var(--sw-action); } .ds-method__desc { margin: 14px 0 0; color: var(--sw-ink-mid); font: 400 17px/1.7 Inter, sans-serif; } .ds-method__steps { max-width: 720px; margin: 0 auto; padding: 0; list-style: none; } .ds-method__step { display: grid; grid-template-columns: 64px minmax(0, 1fr); } .ds-method__num { padding-top: 29px; color: var(--sw-action-strong); font: 600 13px/1.4 Inter, sans-serif; font-variant-numeric: tabular-nums; } .ds-method__body { padding: 24px 0 28px; } .ds-method__step + .ds-method__step .ds-method__body { border-top: 1px solid var(--sw-border); } .ds-method__step:last-child .ds-method__body { border-bottom: 1px solid var(--sw-border); } .ds-method__body h3 { margin: 0 0 10px; color: var(--sw-ink); font: 400 24px/1.25 Fraunces, Georgia, serif; letter-spacing: -0.01em; } .ds-method__body p { max-width: 56ch; margin: 0; color: var(--sw-ink-mid); font: 400 16px/1.7 Inter, sans-serif; }"
+    },
+    {
+      "name": "Quote Deck",
+      "kind": "carousel",
+      "refersTo": "quote-card",
+      "description": "A hand-of-cards coverflow for published learner quotes: every card keeps one pastel tint, the active card trades its hairline for a soft shadow while tinted neighbours tilt and fade along a nearly flat band.",
+      "html": "<section class=\"ds-deck\" aria-label=\"Learner quotes\"><h2 class=\"ds-deck__title\">Every journey starts with a conversation.</h2><p class=\"ds-deck__sub\">Learner experiences deserve to be shared in their own words and with their permission.</p><div class=\"ds-deck__stage\"><article class=\"ds-deck__card ds-deck__card--active\" style=\"--ds-deck-tint: #f7ecc9;\"><p>A short, permitted quote stands here.</p><div class=\"ds-deck__author\"><span class=\"ds-deck__name\">Learner name</span><span class=\"ds-deck__role\">Course level</span></div></article><article class=\"ds-deck__card\" style=\"--ds-deck-tint: #f7e2cd; transform: translate(-131px, 2px) rotate(-7.5deg) scale(.87);\"><p>Another published quote.</p><div class=\"ds-deck__author\"><span class=\"ds-deck__name\">Learner name</span><span class=\"ds-deck__role\">Course level</span></div></article></div></section>",
+      "css": ".ds-deck { padding: 96px 24px; background: var(--sw-bg); text-align: center; } .ds-deck__title { max-width: 760px; margin: 0 auto; color: var(--sw-ink); font: 300 40px/1.1 Fraunces, Georgia, serif; letter-spacing: -0.02em; } .ds-deck__sub { max-width: 560px; margin: 14px auto 0; color: var(--sw-ink-mid); font: 400 16.5px/1.7 Inter, sans-serif; } .ds-deck__stage { position: relative; max-width: 1000px; height: 300px; margin: 32px auto 0; } .ds-deck__card { position: absolute; top: 0; left: 50%; width: min(350px, 78vw); height: 100%; margin-left: calc(min(350px, 78vw) / -2); padding: 28px 28px 24px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid var(--sw-border); border-radius: 12px; background: var(--ds-deck-tint, #fff); color: var(--sw-ink); text-align: start; } .ds-deck__card--active { border-color: transparent; box-shadow: 0 26px 48px -34px rgb(28 27 26 / 42%), 0 10px 22px -18px rgb(28 27 26 / 26%); } .ds-deck__card p { margin: 0; font: 400 15px/1.7 Inter, sans-serif; } .ds-deck__card p::before { content: '\\201C'; } .ds-deck__card p::after { content: '\\201D'; } .ds-deck__author::before { content: \"\"; display: block; width: 40px; height: 1px; margin-bottom: 12px; background: var(--sw-silver); } .ds-deck__name { display: block; font: 500 15px/1.4 Fraunces, Georgia, serif; } .ds-deck__role { display: block; margin-top: 2px; color: var(--sw-ink-mid); font: 400 12.5px/1.5 Inter, sans-serif; }"
     }
   ],
   "narrative": {
@@ -116,12 +150,13 @@
       "Do use blue for decisive actions and focus, and use the earth ramps for section materials and states.",
       "Do maintain at least 4.5:1 contrast for body and placeholder text; quiet text uses `quiet-ink`, not decorative mute.",
       "Do keep cards to a hairline or a soft shadow, and let surface contrast do most of the depth work.",
+      "Do keep the six deck tints (butter, peach, orange, sage, sky, blush) inside the quote deck; they decorate published quotes and never replace the action blue.",
       "Do use the Arabic Noto stacks, RTL-aware alignment, and zero tracking on Arabic text.",
       "Do respect reduced motion and preserve visible keyboard focus."
     ],
     "donts": [
       "Don't reintroduce the retired Perk lime palette, OTSono, or public dark mode.",
-      "Don't put a decorative eyebrow above a heading; place necessary labels beside or below it.",
+      "Don't put a decorative eyebrow above a heading outside the centred About introduction; elsewhere place necessary labels beside or below it.",
       "Don't combine a card border with a card shadow.",
       "Don't use mute gray for real text or introduce a second competing action color.",
       "Don't add invented figures, learner identities, or testimonials to visual states."

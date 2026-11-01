@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { AnimatePresence, m } from 'motion/react'
 import { ArrowUp } from 'lucide-react'
@@ -7,6 +7,8 @@ import { classroomImages, getContent } from '../../data/content'
 import { getPhase4Content } from '../../data/phase4'
 import { useAdminContent } from '../../store/adminContent'
 import { applyThemeSettings, useSiteSettings, type SeoRouteKey } from '../../store/siteSettings'
+import { getScrollRuntime, mountScrollRuntime } from '../../lib/scrollRuntime'
+import { mountShellBeats } from '../../lib/siteBeats'
 import { SwissNav } from './SwissNav'
 import { SwissFooter } from './SwissFooter'
 
@@ -14,6 +16,8 @@ const languages = ['fr', 'en', 'ar'] as const
 const seoRouteKeys: SeoRouteKey[] = ['/', '/about', '/courses', '/stories', '/team', '/testimonials', '/blog', '/contact']
 export function SiteLayout() {
   const [showBackToTop, setShowBackToTop] = useState(false)
+  const shellRef = useRef<HTMLDivElement>(null)
+  const mainRef = useRef<HTMLDivElement>(null)
   // Subscribing to i18n here is what makes the effect below re-run on a language
   // switch. Reading the module-level instance without subscribing left
   // <html lang/dir>, the title and the social meta tags on the first language.
@@ -34,6 +38,32 @@ export function SiteLayout() {
     // New page, top of page: instant so the transition never starts mid-scroll.
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
   }, [location.pathname])
+  useEffect(() => {
+    // One smooth-scroll runtime and one conductor for the whole public site.
+    const stopRuntime = mountScrollRuntime(shellRef.current)
+    const stopBeats = mountShellBeats()
+    return () => {
+      stopBeats()
+      stopRuntime()
+    }
+  }, [])
+  useEffect(() => {
+    // The route mounts twice: the shell renders first, then the lazy page lands
+    // inside it and the document grows. Re-measure the conductor and every beat
+    // after each burst of DOM, or the scroll ranges stay sized to an empty page.
+    const main = mainRef.current
+    if (!main) return
+    let timer = 0
+    const observer = new MutationObserver(() => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => getScrollRuntime()?.refresh(), 140)
+    })
+    observer.observe(main, { childList: true, subtree: true })
+    return () => {
+      observer.disconnect()
+      window.clearTimeout(timer)
+    }
+  }, [])
   useEffect(() => {
     const onScroll = () => {
       setShowBackToTop(window.scrollY > 600)
@@ -134,10 +164,14 @@ export function SiteLayout() {
     localStorage.setItem('oh-language', lang)
   }, [lang, location.pathname, content, copy.notFound, phase4, blogPosts, general, seo])
 
-  return <div className="site-shell sw-site-shell">
+  return <div className="site-shell sw-site-shell" ref={shellRef}>
     <a className="skip-link" href="#main">{copy.skip}</a>
+    {/* The conductor: one gold rail whose fill is the site's scroll progress. */}
+    <div className="sw-spine" aria-hidden="true">
+      <span className="sw-spine__fill" />
+    </div>
     <SwissNav />
-    <div id="main" tabIndex={-1}>
+    <div id="main" tabIndex={-1} ref={mainRef}>
       <AnimatePresence mode="wait" initial={false}>
         <m.div
           key={location.pathname}

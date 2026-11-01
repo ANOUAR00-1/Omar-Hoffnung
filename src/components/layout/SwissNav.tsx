@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Menu, X } from 'lucide-react'
 import { getContent } from '../../data/content'
 import { getLandingCopy } from '../../data/landingCopy'
+import { lockBodyScroll } from '../../lib/scrollLock'
 
 export function SwissNav() {
   const { i18n } = useTranslation()
@@ -51,15 +52,14 @@ export function SwissNav() {
   // Escape, and hand focus back to the toggle when it closes.
   useEffect(() => {
     if (!mobileOpen) return
-    const previous = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    const unlock = lockBodyScroll()
     closeRef.current?.focus()
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setMobileOpen(false)
     }
     document.addEventListener('keydown', onKeyDown)
     return () => {
-      document.body.style.overflow = previous
+      unlock()
       document.removeEventListener('keydown', onKeyDown)
       toggleRef.current?.focus()
     }

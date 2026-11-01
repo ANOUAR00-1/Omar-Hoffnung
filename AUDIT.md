@@ -101,6 +101,91 @@ Verification on 2026-10-15:
 - Root `DESIGN.md`, `.impeccable/design.json`, and this audit now describe the
   finished public system. Nothing was committed or pushed.
 
+## FAQ accordion, About introduction, Method band, and Quote deck (user-directed)
+
+Four user-directed additions build on the shared Oura world; all reuse the
+site's own copy and invent nothing.
+
+- **FAQ accordion.** The uiarc accordion registry was ported into
+  `src/components/ui/SwissAccordion.tsx` on Radix (single-open, collapsible):
+  the answer height springs without overshoot and retargets mid-flight, content
+  settles in from a 6px offset out of a 2px blur, and the chevron rotates on a
+  snappy spring; reduced motion applies the same end states in one step. It
+  replaced the homepage `<details>` list and the courses page's hand-rolled
+  accordion; the existing `copy.courses.faq` questions and answers serve both
+  in fr/en/ar. New: `@radix-ui/react-accordion` and `src/lib/motionTokens.ts`;
+  the component ships as its own chunk (≈10 kB gzip). A later reference pass
+  rebuilt the band: the eyebrow/tag and the standing contact CTA were retired
+  in favour of a bar-led heading over one full-width list on the shared 720px
+  measure, and the chevrons now carry the action blue (blue-strong on
+  hover/open).
+- **About introduction.** The homepage regained its About section between the
+  facts strip and the approach band: a centred "À propos" kicker between two
+  rules, the school's own statement and lead, and a mission card framed by a
+  1px action-blue hairline with 3px corner brackets straddling all four
+  corners. Copy is the existing `about` / `home.about` strings; Arabic drops
+  the kicker tracking via the shared RTL list; the section is static. The
+  "no eyebrow above a heading" guidance now names this centred introduction as
+  its one exception.
+- **Method band (reference-led).** The homepage's "how it works" band and the
+  courses page's method band were rebuilt to the supplied reference: a 3px
+  action-blue bar holds a two-tone Fraunces title — `SwissAccentTitle` accents
+  the final word, punctuation stays ink, single-word titles stay plain — with
+  the school's process description beneath, then the real steps as a numbered
+  `<ol>`: blue-strong tabular figures in a lead column, serif titles over quiet
+  descriptions capped near 56ch, and warm hairlines closing under the text
+  column after every step. The band moved from espresso to warm paper; the
+  section eyebrows were retired rather than replaced and their strings stay in
+  the data files.
+- **Quote deck (reference-led).** The testimonial band now renders published
+  learner quotes as a hand-of-cards coverflow: every card cycles one of six
+  soft deck tints (butter, peach, orange, sage, sky, blush); the active card
+  keeps its tint and trades its hairline for a soft shadow while neighbours
+  tilt 7.5° per step around a 1000px pivot, dip only a few pixels down a
+  nearly flat band, and fade with distance. Quotes wear curly quotation marks
+  in every language. Arrows wrap both directions, side cards are clickable,
+  and Arabic mirrors the fan, button order, and chevron glyphs. The deck
+  appears only when the school has published records — with none, the honest
+  "coming soon" state stays, now under the reference's centred title and
+  without its old eyebrow.
+
+Verification (2026-10-17):
+
+- `npm run typecheck`, `npm test` (5 files / 21 tests), and `npm run build`
+  pass; the build's SEO step still omits the sitemap without `SITE_URL`.
+- `impeccable detect` reports no findings.
+- FAQ browser QA (emulated 390/640/1440): single-open behaviour, keyboard
+  ArrowDown/Space open, closed panels leave the accessibility tree, and a
+  panel toggled mid-flight retargets without jumping.
+- About browser QA (1280px desktop and ~500px, below the 640px breakpoint):
+  the composition stays centred with no horizontal overflow, the brackets sit
+  on the frame's corners at both widths, and the console stays clean.
+- Method band browser QA (1280px, ~502px below the 640px breakpoint, and the
+  courses page): paper background, bar-led heading with the accent word, the
+  numbered steps with separators running under the text column only and a
+  closing rule after the last step; no horizontal overflow.
+- FAQ band browser QA (wide desktop and ~494px, below the 640px breakpoint):
+  the bar-led heading and the list
+  share the same 720px column, chevrons are action blue (blue-strong on
+  hover/open), the first row opens by default, and there is no horizontal
+  overflow.
+- Quote deck browser QA used temporary published records injected into the
+  browser store only — never in the repo, removed afterwards: six-card deck,
+  wrap on both arrows, side-card click activation, the active card keeping
+  its tinted background under a soft shadow, the flatter fan across six
+  tints, and quote marks in all three languages. With the records removed the
+  section shows the honest empty state (no deck, no subtitle) and the console
+  stays clean.
+- Arabic QA: `lang=ar` / `dir=rtl`, kicker untracked between the rules, card
+  mirrored and centred. English and French copy of both sections checked in
+  the browser and against `content.ts` / `landingCopy.ts`. The method band
+  mirrors its bar to the right and its numbers into the right-hand column with
+  the accent on the Arabic final word; the quote deck mirrors its fan, button
+  order, and chevron glyphs.
+- Reduced motion: FAQ end states apply in one step; the About and method bands
+  have no authored motion to gate; the deck's transforms are transition-free
+  under `prefers-reduced-motion`.
+
 ## Known limits (deliberate, documented, not silently ignored)
 
 1. **Locales are not in the URL.** One URL serves all three languages, so no

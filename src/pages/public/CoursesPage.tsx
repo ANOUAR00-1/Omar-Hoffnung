@@ -1,20 +1,24 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef } from 'react'
+import { pageBeats, usePageBeats } from '../../lib/pageBeats'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, ArrowUpRight, Check, Minus, Plus, MessageCircle } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, MessageCircle } from 'lucide-react'
+import { SwissAccordion } from '../../components/ui/SwissAccordion'
+import { SwissAccentTitle } from '../../components/ui/SwissAccentTitle'
 import { getContent, classroomImages, type Locale } from '../../data/content'
 import { getLandingCopy, whatsappHref } from '../../data/landingCopy'
 import { getLocalizedAdminText, useAdminContent } from '../../store/adminContent'
 import { useSiteSettings } from '../../store/siteSettings'
 
 export function CoursesPage() {
+  const rootRef = useRef<HTMLDivElement>(null)
+  usePageBeats(pageBeats.courses, rootRef)
   const { i18n } = useTranslation()
   const locale = (i18n.language.split('-')[0] || 'fr') as Locale
   const copy = getContent(locale)
   const c = copy.courses
   const l = getLandingCopy(locale)
   const general = useSiteSettings((state) => state.general)
-  const [openFaq, setOpenFaq] = useState<number | null>(0)
   const whatsapp = whatsappHref(general.phoneHref)
 
   // Levels come from the admin panel when published; the trilingual courses
@@ -38,7 +42,7 @@ export function CoursesPage() {
   }, [allCourses, locale, c.levels])
 
   return (
-    <div className="sw-landing">
+    <div className="sw-landing" ref={rootRef}>
       {/* ====================================================================
           PAGE HERO
           ==================================================================== */}
@@ -54,7 +58,7 @@ export function CoursesPage() {
 
           <p className="sw-page-hero__lead">{c.body}</p>
 
-          <div className="sw-page-hero__actions" style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
+          <div className="sw-page-hero__actions">
             <Link to="/contact" className="sw-btn--primary">
               <span>{l.courses.heroPrimary}</span>
               <ArrowRight size={16} />
@@ -105,7 +109,7 @@ export function CoursesPage() {
                   )}
                 </div>
 
-                <Link to="/contact" className="sw-btn--ghost" style={{ width: '100%', justifyContent: 'center' }}>
+                <Link to="/contact" className="sw-btn--ghost">
                   <span>{l.courses.levelCta}</span>
                   <ArrowUpRight size={16} />
                 </Link>
@@ -121,24 +125,23 @@ export function CoursesPage() {
       <section className="sw-process" aria-labelledby="method-heading">
         <div className="sw-container">
           <div className="sw-process__header">
-            <div>
-              <span className="sw-process__eyebrow">{l.courses.methodTag}</span>
-              <h2 id="method-heading" className="sw-process__title">
-                {l.courses.methodTitle}
-              </h2>
-            </div>
+            <h2 id="method-heading" className="sw-process__title">
+              <SwissAccentTitle text={l.courses.methodTitle} />
+            </h2>
             <p className="sw-process__desc">{c.methodBody}</p>
           </div>
 
-          <div className="sw-process__steps">
+          <ol className="sw-process__steps">
             {c.methods.map((method, i) => (
-              <div key={method.title} className="sw-process__step">
-                <span className="sw-process__step-num">0{i + 1}</span>
-                <h3 className="sw-process__step-title">{method.title}</h3>
-                <p className="sw-process__step-desc">{method.body}</p>
-              </div>
+              <li key={method.title} className="sw-process__step">
+                <span className="sw-process__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <div className="sw-process__step-body">
+                  <h3 className="sw-process__step-title">{method.title}</h3>
+                  <p className="sw-process__step-desc">{method.body}</p>
+                </div>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 
@@ -148,37 +151,12 @@ export function CoursesPage() {
       <section className="sw-faq" aria-labelledby="faq-title">
         <div className="sw-container sw-container--narrow">
           <div className="sw-faq__header">
-            <span className="sw-section-header__tag">{l.courses.faqTag}</span>
             <h2 id="faq-title" className="sw-faq__title">
               {l.courses.faqTitle}
             </h2>
           </div>
 
-          <div className="sw-faq__list" role="region" aria-label={l.courses.faqTitle}>
-            {c.faq.map((item, idx) => {
-              const isOpen = openFaq === idx
-              return (
-                <div key={item.q} className={`sw-faq__item ${isOpen ? 'sw-faq__item--open' : ''}`}>
-                  <button
-                    type="button"
-                    className="sw-faq__trigger"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenFaq(isOpen ? null : idx)}
-                  >
-                    <span>{item.q}</span>
-                    <span className="sw-faq__plus" aria-hidden="true">
-                      {isOpen ? <Minus size={18} /> : <Plus size={18} />}
-                    </span>
-                  </button>
-                  {isOpen && (
-                    <div className="sw-faq__body">
-                      <p>{item.a}</p>
-                    </div>
-                  )}
-                </div>
-              )
-            })}
-          </div>
+          <SwissAccordion size="lg" defaultOpen={-1} items={c.faq.map((item) => ({ title: item.q, content: item.a }))} />
         </div>
       </section>
 

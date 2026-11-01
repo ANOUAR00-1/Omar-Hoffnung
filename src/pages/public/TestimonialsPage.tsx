@@ -1,4 +1,5 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
+import { pageBeats, usePageBeats } from '../../lib/pageBeats'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, ArrowUpRight, Star, Instagram, MessageCircle } from 'lucide-react'
@@ -8,6 +9,8 @@ import { getLocalizedAdminText, useAdminContent } from '../../store/adminContent
 import { useSiteSettings } from '../../store/siteSettings'
 
 export function TestimonialsPage() {
+  const rootRef = useRef<HTMLDivElement>(null)
+  usePageBeats(pageBeats.testimonials, rootRef)
   const { i18n } = useTranslation()
   const locale = (i18n.language.split('-')[0] || 'fr') as Locale
   const copy = getContent(locale)
@@ -28,7 +31,7 @@ export function TestimonialsPage() {
   )
 
   return (
-    <div className="sw-landing">
+    <div className="sw-landing" ref={rootRef}>
       {/* ====================================================================
           PAGE HERO
           ==================================================================== */}
@@ -44,7 +47,7 @@ export function TestimonialsPage() {
 
           <p className="sw-page-hero__lead">{c.body}</p>
 
-          <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
+          <div className="sw-page-hero__actions">
             <Link to="/courses" className="sw-btn--primary">
               <span>{l.testimonials.heroPrimary}</span>
               <ArrowRight size={16} />
@@ -91,7 +94,7 @@ export function TestimonialsPage() {
                       <p className="sw-review-card__quote">{rev.summary || rev.body}</p>
                     </div>
 
-                    <div style={{ paddingTop: '16px', borderTop: '1px solid var(--sw-border)' }}>
+                    <div className="sw-card-footer">
                       <h3 className="sw-review-card__author">{rev.title}</h3>
                       <span className="sw-review-card__meta">{rev.label}</span>
                     </div>
@@ -100,30 +103,15 @@ export function TestimonialsPage() {
               </div>
             </>
           ) : (
-            <div style={{ maxWidth: 680, margin: '0 auto', textAlign: 'center' }}>
-              <div className="sw-section-header" style={{ textAlign: 'center' }}>
+            <div className="sw-empty-state">
+              <div className="sw-section-header sw-section-header--center">
                 <span className="sw-section-header__tag">{l.testimonials.listTag}</span>
                 <h2 id="reviews-grid-title" className="sw-section-header__title">
                   {c.honestTitle}
                 </h2>
               </div>
-              <p
-                style={{
-                  fontFamily: 'var(--sw-font-body)',
-                  fontSize: 'clamp(15px, 1.5vw, 18px)',
-                  lineHeight: 1.7,
-                  color: 'var(--sw-ink-mid)',
-                  margin: '0 0 28px',
-                }}
-              >
-                {c.honestBody}
-              </p>
-              <a
-                href={general.instagramUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="sw-btn--primary"
-              >
+              <p className="sw-empty-body">{c.honestBody}</p>
+              <a href={general.instagramUrl} target="_blank" rel="noreferrer" className="sw-btn--primary">
                 <Instagram size={16} aria-hidden="true" />
                 <span>{c.socialTitle}</span>
               </a>

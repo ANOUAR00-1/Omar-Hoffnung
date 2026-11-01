@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { pageBeats, usePageBeats } from '../../lib/pageBeats'
 import { Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Clock3, Search, CheckCircle } from 'lucide-react'
 import { z } from 'zod'
 import { useTranslation } from 'react-i18next'
-import { getContent, type Locale } from '../../data/content'
+import { type Locale } from '../../data/content'
 import { getPhase4Content, type BlogCategory } from '../../data/phase4'
 import { getLandingCopy } from '../../data/landingCopy'
 import { useAdminContent } from '../../store/adminContent'
@@ -45,20 +46,16 @@ function SwissNewsletter({ locale }: { locale: Locale }) {
   }
 
   return (
-    <div style={{ background: 'var(--sw-card-bg)', border: '1px solid var(--sw-border)', padding: 'clamp(36px, 6vw, 64px)', marginTop: '64px' }}>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '48px', alignItems: 'center' }}>
+    <div className="sw-newsletter">
+      <div className="sw-newsletter__grid">
         <div>
           <span className="sw-section-header__tag">{l.blog.newsTag}</span>
-          <h2 style={{ fontFamily: 'var(--sw-font-display)', fontSize: '32px', fontWeight: 400, margin: '0 0 12px', color: 'var(--sw-ink)' }}>
-            {copy.newsletterTitle}
-          </h2>
-          <p style={{ fontFamily: 'var(--sw-font-body)', fontSize: '15px', color: 'var(--sw-ink-mid)', margin: 0, lineHeight: 1.65 }}>
-            {copy.newsletterBody}
-          </p>
+          <h2 className="sw-newsletter__title">{copy.newsletterTitle}</h2>
+          <p className="sw-newsletter__body">{copy.newsletterBody}</p>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          <div style={{ display: 'flex', gap: '10px' }}>
+        <form className="sw-newsletter__form" onSubmit={handleSubmit(onSubmit)} noValidate>
+          <div className="sw-newsletter__row">
             <input
               id="newsletter-email"
               type="email"
@@ -67,7 +64,6 @@ function SwissNewsletter({ locale }: { locale: Locale }) {
               autoComplete="email"
               aria-label={copy.emailLabel}
               {...register('email')}
-              style={{ flex: 1 }}
             />
             <button type="submit" className="sw-btn--primary" disabled={isSubmitting}>
               <span>{copy.subscribe}</span>
@@ -75,18 +71,19 @@ function SwissNewsletter({ locale }: { locale: Locale }) {
           </div>
           {errors.email && <span className="sw-form-error">{errors.email.message}</span>}
 
-          <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '12px', color: 'var(--sw-ink-mid)', cursor: 'pointer' }}>
+          <label className="sw-newsletter__consent">
             <input type="checkbox" {...register('consent')} />
             <span>{copy.consent}</span>
           </label>
           {errors.consent && <span className="sw-form-error">{errors.consent.message}</span>}
 
           {result && (
-            <div className="sw-form-success" style={{ margin: 0, padding: '12px 16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <CheckCircle size={16} />
+            <div className="sw-form-success" role="status" aria-live="polite">
+              <CheckCircle size={16} aria-hidden="true" />
               <span>{result}</span>
             </div>
           )}
+          <p className="sw-newsletter__demo">{copy.newsletterDemo}</p>
         </form>
       </div>
     </div>
@@ -94,10 +91,11 @@ function SwissNewsletter({ locale }: { locale: Locale }) {
 }
 
 export function BlogPage() {
+  const rootRef = useRef<HTMLDivElement>(null)
+  usePageBeats(pageBeats.blog, rootRef)
   const { i18n } = useTranslation()
   const locale = (i18n.language.split('-')[0] || 'fr') as Locale
   const copy = getPhase4Content(locale).blog
-  const common = getContent(locale).common
   const allBlogPosts = useAdminContent((state) => state.blogPosts)
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<'all' | BlogCategory>('all')
@@ -138,7 +136,7 @@ export function BlogPage() {
   ]
 
   return (
-    <div className="sw-landing">
+    <div className="sw-landing" ref={rootRef}>
       {/* ====================================================================
           PAGE HERO
           ==================================================================== */}
@@ -164,20 +162,8 @@ export function BlogPage() {
       <section className="sw-section" aria-labelledby="articles-heading">
         <div className="sw-container">
           {/* Toolbar: Search & Category Pills */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '20px',
-              flexWrap: 'wrap',
-              marginBottom: '48px',
-              paddingBottom: '24px',
-              borderBottom: '1px solid var(--sw-border)',
-            }}
-          >
-            {/* Category Pills */}
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <div className="sw-blog-toolbar">
+            <div className="sw-blog-filters">
               {categoryOptions.map((opt) => {
                 const isActive = category === opt.key
                 return (
@@ -185,20 +171,7 @@ export function BlogPage() {
                     key={opt.key}
                     type="button"
                     onClick={() => setCategory(opt.key)}
-                    style={{
-                      background: isActive ? 'var(--sw-ink)' : 'transparent',
-                      color: isActive ? 'var(--sw-bg)' : 'var(--sw-ink)',
-                      border: '1px solid var(--sw-ink)',
-                      borderRadius: '9999px',
-                      padding: '8px 18px',
-                      fontFamily: 'var(--sw-font-body)',
-                      fontSize: '12px',
-                      fontWeight: 700,
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.08em',
-                      cursor: 'pointer',
-                      transition: 'all 150ms ease',
-                    }}
+                    className={isActive ? 'sw-blog-filter is-active' : 'sw-blog-filter'}
                   >
                     {opt.label}
                   </button>
@@ -206,19 +179,8 @@ export function BlogPage() {
               })}
             </div>
 
-            {/* Search Input */}
-            <div style={{ position: 'relative', width: 'min(320px, 100%)' }}>
-              <Search
-                size={16}
-                style={{
-                  position: 'absolute',
-                  insetInlineStart: '14px',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  color: 'var(--sw-ink-mid)',
-                  pointerEvents: 'none',
-                }}
-              />
+            <div className="sw-blog-search">
+              <Search size={16} aria-hidden="true" />
               <input
                 id="blog-search"
                 name="blog-search"
@@ -228,13 +190,12 @@ export function BlogPage() {
                 placeholder={copy.searchPlaceholder}
                 aria-label={copy.searchPlaceholder}
                 className="sw-form-input"
-                style={{ paddingInlineStart: '40px', borderRadius: '9999px', background: 'var(--sw-card-bg)' }}
               />
             </div>
           </div>
 
-          <h2 id="articles-heading" style={{ display: 'none' }}>
-            Articles
+          <h2 id="articles-heading" className="visually-hidden">
+            {copy.articlesTitle}
           </h2>
 
           {visiblePosts.length > 0 ? (
@@ -266,27 +227,14 @@ export function BlogPage() {
                       <h3 className="sw-blog-card__title">{article.title}</h3>
                       <p className="sw-blog-card__excerpt">{article.excerpt}</p>
 
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          marginTop: '24px',
-                          paddingTop: '16px',
-                          borderTop: '1px solid var(--sw-border)',
-                          fontFamily: 'var(--sw-font-body)',
-                          fontSize: '12px',
-                          fontWeight: 700,
-                          textTransform: 'uppercase',
-                        }}
-                      >
-                        <span style={{ color: 'var(--sw-ink-mid)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <Clock3 size={14} />
-                          {post.readMinutes} min
+                      <div className="sw-blog-card__footer">
+                        <span className="sw-blog-card__read">
+                          <Clock3 size={14} aria-hidden="true" />
+                          {post.readMinutes} {copy.readMinutes}
                         </span>
-                        <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--sw-ink)' }}>
-                          Lire l'article
-                          <ArrowUpRight size={15} />
+                        <span className="sw-blog-card__more">
+                          {copy.readArticle}
+                          <ArrowUpRight size={15} aria-hidden="true" />
                         </span>
                       </div>
                     </div>
@@ -295,20 +243,9 @@ export function BlogPage() {
               })}
             </div>
           ) : (
-            <div
-              style={{
-                textAlign: 'center',
-                padding: '80px 24px',
-                border: '1px solid var(--sw-border)',
-                background: 'var(--sw-card-bg)',
-              }}
-            >
-              <h3 style={{ fontFamily: 'var(--sw-font-display)', fontSize: '24px', margin: '0 0 12px' }}>
-                {copy.noResults}
-              </h3>
-              <p style={{ fontFamily: 'var(--sw-font-body)', color: 'var(--sw-ink-mid)', margin: '0 0 24px' }}>
-                {copy.noResultsBody}
-              </p>
+            <div className="sw-blog-empty">
+              <h3>{copy.noResults}</h3>
+              <p>{copy.noResultsBody}</p>
               <button
                 type="button"
                 className="sw-btn--primary"
@@ -317,41 +254,25 @@ export function BlogPage() {
                   setCategory('all')
                 }}
               >
-                <span>{common.discover || 'Réinitialiser la recherche'}</span>
+                <span>{copy.resetSearch}</span>
               </button>
             </div>
           )}
 
           {/* Pagination */}
           {pageCount > 1 && (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '16px',
-                marginTop: '60px',
-              }}
-            >
+            <div className="sw-blog-pagination">
               <button
                 type="button"
                 className="sw-btn--ghost"
                 disabled={currentPage <= 1}
                 onClick={() => setPage(currentPage - 1)}
-                style={{ padding: '10px 20px', opacity: currentPage <= 1 ? 0.4 : 1 }}
               >
                 <ArrowLeft size={16} />
                 <span>{copy.previous}</span>
               </button>
 
-              <span
-                style={{
-                  fontFamily: 'var(--sw-font-body)',
-                  fontSize: '13px',
-                  fontWeight: 700,
-                  letterSpacing: '0.08em',
-                }}
-              >
+              <span className="sw-blog-count">
                 {currentPage} / {pageCount}
               </span>
 
@@ -360,7 +281,6 @@ export function BlogPage() {
                 className="sw-btn--ghost"
                 disabled={currentPage >= pageCount}
                 onClick={() => setPage(currentPage + 1)}
-                style={{ padding: '10px 20px', opacity: currentPage >= pageCount ? 0.4 : 1 }}
               >
                 <span>{copy.next}</span>
                 <ArrowRight size={16} />

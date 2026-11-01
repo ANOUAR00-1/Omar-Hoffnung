@@ -1,4 +1,5 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
+import { pageBeats, usePageBeats } from '../../lib/pageBeats'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, ArrowUpRight, CheckCircle2, Instagram, MessageCircle } from 'lucide-react'
@@ -10,6 +11,8 @@ import { useSiteSettings } from '../../store/siteSettings'
 const goalImages = [classroomImages.lesson, classroomImages.group, classroomImages.students]
 
 export function StoriesPage() {
+  const rootRef = useRef<HTMLDivElement>(null)
+  usePageBeats(pageBeats.stories, rootRef)
   const { i18n } = useTranslation()
   const locale = (i18n.language.split('-')[0] || 'fr') as Locale
   const copy = getContent(locale)
@@ -30,7 +33,7 @@ export function StoriesPage() {
   )
 
   return (
-    <div className="sw-landing">
+    <div className="sw-landing" ref={rootRef}>
       {/* ====================================================================
           PAGE HERO
           ==================================================================== */}
@@ -46,7 +49,7 @@ export function StoriesPage() {
 
           <p className="sw-page-hero__lead">{c.body}</p>
 
-          <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
+          <div className="sw-page-hero__actions">
             <Link to="/courses" className="sw-btn--primary">
               <span>{l.stories.heroPrimary}</span>
               <ArrowRight size={16} />
@@ -88,16 +91,16 @@ export function StoriesPage() {
                       <div>
                         <h3 className="sw-story-card__name">{story.title}</h3>
                         {story.body && (
-                          <p className="sw-story-card__role">
-                            <CheckCircle2 size={14} style={{ display: 'inline', marginInlineEnd: '6px', color: 'var(--sw-ink)' }} aria-hidden="true" />
+                          <p className="sw-story-card__note">
+                            <CheckCircle2 size={14} aria-hidden="true" />
                             {story.body}
                           </p>
                         )}
                         <p className="sw-story-card__quote">{story.summary}</p>
                       </div>
 
-                      <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid var(--sw-border)' }}>
-                        <Link to="/contact" className="sw-btn--ghost" style={{ width: '100%', justifyContent: 'center' }}>
+                      <div className="sw-card-footer">
+                        <Link to="/contact" className="sw-btn--ghost">
                           <span>{l.stories.heroSecondary}</span>
                           <ArrowUpRight size={16} />
                         </Link>
@@ -117,8 +120,8 @@ export function StoriesPage() {
                         <p className="sw-story-card__quote">{goal.body}</p>
                       </div>
 
-                      <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid var(--sw-border)' }}>
-                        <Link to="/courses" className="sw-btn--ghost" style={{ width: '100%', justifyContent: 'center' }}>
+                      <div className="sw-card-footer">
+                        <Link to="/courses" className="sw-btn--ghost">
                           <span>{l.stories.heroPrimary}</span>
                           <ArrowRight size={16} />
                         </Link>
@@ -133,31 +136,23 @@ export function StoriesPage() {
       {/* ====================================================================
           INSTAGRAM — the school's own channel
           ==================================================================== */}
-      <section className="sw-section" style={{ background: 'var(--sw-card-bg)' }} aria-labelledby="community-title">
+      <section className="sw-section" aria-labelledby="community-title">
         <div className="sw-container">
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '56px', alignItems: 'center' }}>
+          <div className="sw-split">
             <div>
               <span className="sw-section-header__tag">{l.stories.socialTag}</span>
               <h2 id="community-title" className="sw-section-header__title">
                 {c.socialTitle}
               </h2>
-              <p style={{ fontFamily: 'var(--sw-font-body)', fontSize: '16px', lineHeight: 1.7, color: 'var(--sw-ink-mid)', marginBottom: '32px' }}>
-                {c.socialBody}
-              </p>
+              <p className="sw-section-body">{c.socialBody}</p>
 
-              <a
-                href={general.instagramUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="sw-btn--primary"
-                style={{ display: 'inline-flex' }}
-              >
+              <a href={general.instagramUrl} target="_blank" rel="noreferrer" className="sw-btn--primary">
                 <Instagram size={16} aria-hidden="true" />
                 <span>{l.stories.socialCta}</span>
               </a>
             </div>
 
-            <div className="sw-page-hero__frame" style={{ margin: 0 }}>
+            <div className="sw-media-card">
               <img src={classroomImages.students} alt={copy.common.studentsAlt} loading="lazy" />
             </div>
           </div>

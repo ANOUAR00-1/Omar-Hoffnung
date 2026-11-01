@@ -1,4 +1,5 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
+import { pageBeats, usePageBeats } from '../../lib/pageBeats'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, ArrowUpRight, GraduationCap, ShieldCheck, BookOpen, MessageCircle } from 'lucide-react'
@@ -10,6 +11,8 @@ import { useSiteSettings } from '../../store/siteSettings'
 const supportIcons = [GraduationCap, ShieldCheck, BookOpen]
 
 export function TeamPage() {
+  const rootRef = useRef<HTMLDivElement>(null)
+  usePageBeats(pageBeats.team, rootRef)
   const { i18n } = useTranslation()
   const locale = (i18n.language.split('-')[0] || 'fr') as Locale
   const copy = getContent(locale)
@@ -30,7 +33,7 @@ export function TeamPage() {
   )
 
   return (
-    <div className="sw-landing">
+    <div className="sw-landing" ref={rootRef}>
       {/* ====================================================================
           PAGE HERO
           ==================================================================== */}
@@ -46,7 +49,7 @@ export function TeamPage() {
 
           <p className="sw-page-hero__lead">{c.body}</p>
 
-          <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
+          <div className="sw-page-hero__actions">
             <Link to="/courses" className="sw-btn--primary">
               <span>{l.team.heroPrimary}</span>
               <ArrowRight size={16} />
@@ -84,21 +87,7 @@ export function TeamPage() {
                       {member.image ? (
                         <img src={member.image} alt={member.title} loading="lazy" />
                       ) : (
-                        <div
-                          style={{
-                            width: '100%',
-                            height: '100%',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            background: 'var(--sw-ink)',
-                            color: 'var(--sw-bg)',
-                            fontSize: '32px',
-                            fontFamily: 'var(--sw-font-display)',
-                          }}
-                        >
-                          {member.title.slice(0, 1)}
-                        </div>
+                        <div className="sw-team-card__avatar-fallback">{member.title.slice(0, 1)}</div>
                       )}
                     </div>
 
@@ -112,17 +101,7 @@ export function TeamPage() {
                   return (
                     <article key={support.title} className="sw-team-card">
                       <div className="sw-team-card__avatar">
-                        <div
-                          style={{
-                            width: '100%',
-                            height: '100%',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            background: 'var(--sw-lime)',
-                            color: 'var(--sw-ink)',
-                          }}
-                        >
+                        <div className="sw-team-card__avatar-fallback sw-team-card__avatar-fallback--support">
                           <Icon size={28} aria-hidden="true" />
                         </div>
                       </div>

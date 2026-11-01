@@ -128,6 +128,46 @@ function seedTestimonialRecords(): AdminRecord[] {
       classroomImages.students,
       5,
     ),
+    record(
+      'demo-testimonial-nadia',
+      {
+        fr: { title: 'Nadia · niveau B1', label: demoTestimonialLabel.fr, summary: '« Les cours m’ont aidée à parler avec plus d’assurance dans mes échanges quotidiens. »', body: 'Je comprenais beaucoup à l’écrit mais je manquais de pratique orale. Les exercices en classe m’ont donné des repères pour parler plus naturellement.' },
+        en: { title: 'Nadia · level B1', label: demoTestimonialLabel.en, summary: '“The classes helped me speak with more confidence in everyday conversations.”', body: 'I understood a lot in writing but lacked speaking practice. Classroom exercises gave me the footing to speak more naturally.' },
+        ar: { title: 'نادية · المستوى B1', label: demoTestimonialLabel.ar, summary: '«ساعدتني الدروس على التحدث بثقة أكبر في المحادثات اليومية.»', body: 'كنت أفهم الكثير في الكتابة لكنني افتقر إلى ممارسة التحدث. منحتني التمارين الصفية أساساً للتحدث بشكل أكثر طبيعية.' },
+      },
+      classroomImages.lesson,
+      5,
+    ),
+    record(
+      'demo-testimonial-youssef',
+      {
+        fr: { title: 'Youssef · niveau A1', label: demoTestimonialLabel.fr, summary: '« J’ai commencé sans connaître un mot et je peux maintenant me présenter. »', body: 'Les premières séances ont été progressives. Pouvoir réutiliser les mêmes phrases d’une semaine à l’autre m’a aidé à retenir les bases.' },
+        en: { title: 'Youssef · level A1', label: demoTestimonialLabel.en, summary: '“I started without knowing a word and can now introduce myself.”', body: 'The first sessions moved gradually. Reusing the same phrases from week to week helped the basics stick.' },
+        ar: { title: 'يوسف · المستوى A1', label: demoTestimonialLabel.ar, summary: '«بدأت دون أن أعرف كلمة واحدة وأستطيع الآن تقديم نفسي.»', body: 'تقدمت الجلسات الأولى تدريجياً. ساعدني تكرار العبارات نفسها من أسبوع لآخر على تثبيت الأساسيات.' },
+      },
+      classroomImages.group,
+      4,
+    ),
+    record(
+      'demo-testimonial-amina',
+      {
+        fr: { title: 'Amina · niveau A2', label: demoTestimonialLabel.fr, summary: '« Les petits groupes laissent le temps de poser des questions et de pratiquer. »', body: 'J’apprécie de pouvoir essayer sans avoir peur de ralentir le groupe. Les retours sur mes phrases m’aident à corriger mes erreurs au fur et à mesure.' },
+        en: { title: 'Amina · level A2', label: demoTestimonialLabel.en, summary: '“Small groups leave room to ask questions and actually practise.”', body: 'I appreciate being able to try without feeling I am slowing the group down. Feedback on my sentences helps me correct mistakes as I go.' },
+        ar: { title: 'أمينة · المستوى A2', label: demoTestimonialLabel.ar, summary: '«تتيح المجموعات الصغيرة وقتاً لطرح الأسئلة والتدرب فعلياً.»', body: 'أقدّر إمكانية المحاولة دون الخوف من إبطاء المجموعة. تساعدني الملاحظات على جملي في تصحيح أخطائي تدريجياً.' },
+      },
+      classroomImages.classroom,
+      4,
+    ),
+    record(
+      'demo-testimonial-rachid',
+      {
+        fr: { title: 'Rachid · niveau B1/B2', label: demoTestimonialLabel.fr, summary: '« Le suivi régulier m’aide à garder un rythme entre les cours. »', body: 'Les séances me donnent un cadre clair et des points à travailler à la maison. Revenir chaque semaine sur les mêmes objectifs rend la progression plus visible.' },
+        en: { title: 'Rachid · level B1/B2', label: demoTestimonialLabel.en, summary: '“Regular guidance helps me keep a rhythm between classes.”', body: 'The sessions give me a clear framework and points to work on at home. Returning to the same goals each week makes progress easier to see.' },
+        ar: { title: 'رشيد · المستوى B1/B2', label: demoTestimonialLabel.ar, summary: '«تساعدني المتابعة المنتظمة على الحفاظ على وتيرة بين الدروس.»', body: 'تمنحني الجلسات إطاراً واضحاً ونقاطاً للعمل عليها في المنزل. والعودة إلى الأهداف نفسها كل أسبوع تجعل التقدم أوضح.' },
+      },
+      classroomImages.students,
+      5,
+    ),
   ]
 }
 

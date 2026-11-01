@@ -1,19 +1,33 @@
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import gsap from 'gsap'
+import { useGSAP } from '@gsap/react'
+import { mountScrollWorld } from '../../lib/scrollWorld'
 import {
+  ArrowLeft,
   ArrowRight,
+  ArrowUpLeft,
   ArrowUpRight,
-  Award,
+  BookOpenCheck,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Clock3,
   GraduationCap,
+  HeartHandshake,
+  Languages,
+  MapPin,
   MessageCircle,
-  Users,
+  Phone,
 } from 'lucide-react'
-import { getContent, heroImages, type Locale } from '../../data/content'
+import { SwissAccordion } from '../../components/ui/SwissAccordion'
+import { SwissAccentTitle } from '../../components/ui/SwissAccentTitle'
+import { getContent, classroomImages, heroImages, type Locale } from '../../data/content'
+import { seedDemoRecords } from '../../data/demoRecords'
 import { heroSlides } from '../../data/heroSlides'
 import { getLandingCopy, whatsappHref } from '../../data/landingCopy'
+import { getPhase4Content } from '../../data/phase4'
 import { getLocalizedAdminText, useAdminContent } from '../../store/adminContent'
 import { useSiteSettings } from '../../store/siteSettings'
 
@@ -26,6 +40,20 @@ const IMG_STUDENTS =
   'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1200&q=85'
 const IMG_BOOKS =
   'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=900&q=85'
+
+const PROCESS_IMAGES = [classroomImages.group, classroomImages.lesson, classroomImages.classroom, IMG_BOOKS]
+
+const DIFFERENCE_ICONS = [MapPin, HeartHandshake, BookOpenCheck, MessageCircle]
+
+const DECK_TINTS = [
+  'var(--sw-deck-tint-1)',
+  'var(--sw-deck-tint-2)',
+  'var(--sw-deck-tint-3)',
+  'var(--sw-deck-tint-4)',
+  'var(--sw-deck-tint-5)',
+  'var(--sw-deck-tint-6)',
+  'var(--sw-deck-tint-7)',
+]
 
 /** Tracks the user's motion preference and keeps it in sync with the OS. */
 function usePrefersReducedMotion(): boolean {
@@ -41,21 +69,24 @@ function usePrefersReducedMotion(): boolean {
   return reduced
 }
 
+gsap.registerPlugin(useGSAP)
+
 export function HomePage() {
   const { i18n } = useTranslation()
   const locale = (i18n.language.split('-')[0] || 'fr') as Locale
   const copy = getContent(locale)
   const l = getLandingCopy(locale)
+  const contact = getPhase4Content(locale).contact
+  // Arabic mirrors the deck: the fan and its arrow glyphs flip with the page.
+  const isRtl = locale === 'ar'
   const general = useSiteSettings((state) => state.general)
+  const address = general.address[locale] || general.address.fr
   const heroOverrides = useAdminContent((state) => state.heroOverrides)
   const testimonialRecords = useAdminContent((state) => state.records.testimonials)
 
   const reducedMotion = usePrefersReducedMotion()
   const [currentSlide, setCurrentSlide] = useState(0)
   const [autoPlay, setAutoPlay] = useState(true)
-  const [zoomScale, setZoomScale] = useState(1)
-  const [scrollParallax, setScrollParallax] = useState(0)
-  const heroRef = useRef<HTMLElement>(null)
 
   // Hero copy comes from the trilingual heroSlides data; the admin "Content"
   // editor overrides the first slide so the panel is actually wired to the site.
@@ -69,35 +100,15 @@ export function HomePage() {
             ...slide,
             titleLead: override.titleLead || slide.titleLead,
             titleAccent: override.titleAccent || slide.titleAccent,
-            body: override.body ? [{ text: override.body }] : slide.body,
+            // Keep the authored highlight parts until the admin actually
+            // changes the copy; the seeded override repeats the same text.
+            body: override.body && override.body !== slide.body.map((part) => part.text).join('')
+              ? [{ text: override.body }]
+              : slide.body,
           }
         : slide,
     )
   }, [locale, heroOverrides])
-
-  // Scroll zoom + parallax on the hero backdrop. Skipped entirely when the
-  // visitor prefers reduced motion.
-  useEffect(() => {
-    if (reducedMotion) return
-    let rafId: number
-    const handleScroll = () => {
-      rafId = requestAnimationFrame(() => {
-        const scrollY = window.scrollY
-        const heroHeight = heroRef.current?.offsetHeight || 800
-        if (scrollY <= heroHeight * 1.5) {
-          const progress = Math.min(1.5, Math.max(0, scrollY / heroHeight))
-          setZoomScale(Number((1 + progress * 0.28).toFixed(4)))
-          setScrollParallax(Number((progress * 40).toFixed(1)))
-        }
-      })
-    }
-    handleScroll()
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => {
-      window.removeEventListener('scroll', handleScroll)
-      cancelAnimationFrame(rafId)
-    }
-  }, [reducedMotion])
 
   // Auto-advance stops for reduced motion and as soon as the visitor takes over.
   useEffect(() => {
@@ -124,18 +135,33 @@ export function HomePage() {
   }, [slides.length])
 
   const currentSlideData = slides[currentSlide]
-  const slideBodyText = currentSlideData.body.map((part) => part.text).join('')
 
   // Only confirmed learner reviews are published — see PRODUCT.md. Until the
   // school adds real ones, the section shows the honest "coming soon" state.
-  const testimonials = useMemo(
+  const publishedTestimonials = useMemo(
     () =>
       testimonialRecords
         .filter((record) => record.status === 'published')
         .map((record) => ({ id: record.id, rating: record.rating, ...getLocalizedAdminText(record, locale) })),
     [testimonialRecords, locale],
   )
+  // Local preview: the seeded examples let the deck design be inspected before
+  // the school publishes approved reviews. Production builds never take this
+  // branch, so no example quote can reach the live site.
+  const previewTestimonials = useMemo(() => {
+    if (!import.meta.env.DEV || publishedTestimonials.length > 0) return []
+    return seedDemoRecords().testimonials.map((record) => ({
+      id: record.id,
+      rating: record.rating,
+      ...getLocalizedAdminText(record, locale),
+    }))
+  }, [locale, publishedTestimonials.length])
+  const testimonials = publishedTestimonials.length > 0 ? publishedTestimonials : previewTestimonials
+  const isPreview = publishedTestimonials.length === 0 && testimonials.length > 0
   const [activeTestimonial, setActiveTestimonial] = useState(0)
+  useEffect(() => {
+    setActiveTestimonial(0)
+  }, [testimonials.length])
 
   const handlePrevTestimonial = useCallback(() => {
     setActiveTestimonial((prev) => (prev > 0 ? prev - 1 : testimonials.length - 1))
@@ -147,175 +173,214 @@ export function HomePage() {
 
   const whatsapp = whatsappHref(general.phoneHref)
 
+  // The reference sets the band title in two tones; the last word carries the metal.
+  const servicesTitleWords = l.home.servicesTitle.split(' ')
+  const servicesTitleLead = servicesTitleWords.slice(0, -1).join(' ')
+  const servicesTitleAccent = servicesTitleWords.at(-1) ?? ''
+
+  // The landing beats mount once per direction; the shell owns Lenis, the
+  // conductor and the footer payoff, so this only choreographs the route.
+  const landingRef = useRef<HTMLDivElement>(null)
+  useGSAP(() => mountScrollWorld(landingRef.current, { isRtl }), { scope: landingRef, dependencies: [isRtl] })
+
   return (
-    <div className="sw-landing">
+    <div className="sw-landing" ref={landingRef}>
       {/* ====================================================================
           HERO — trilingual slides from heroSlides, admin-overridable
           ==================================================================== */}
-      <section ref={heroRef} className="sw-hero" aria-labelledby="hero-heading">
-        <div className="sw-hero__bg-viewport" aria-hidden="true">
-          <div
-            className="sw-hero__bg-zoom-canvas"
-            style={{ transform: `scale(${zoomScale}) translateY(${scrollParallax}px)` }}
-          >
-            {slides.map((slide, index) => (
-              <div
-                key={`${locale}-${index}`}
-                className={`sw-hero__slide-bg ${index === currentSlide ? 'sw-hero__slide-bg--active' : ''}`}
-              >
-                <img src={heroImages[slide.image]} alt="" loading={index === 0 ? 'eager' : 'lazy'} />
+      <section className="sw-hero" aria-labelledby="hero-heading">
+        <div className="sw-container sw-hero__inner">
+          <div className="sw-hero__copy">
+            <div
+              key={currentSlide}
+              id="hero-panel"
+              role="tabpanel"
+              tabIndex={0}
+              aria-labelledby={`hero-tab-${currentSlide}`}
+              className="sw-hero__slide-content"
+            >
+              <h1 id="hero-heading" className="sw-hero__didone-title">
+                <span className="sw-didone-line-mask">
+                  <span className="sw-didone-line sw-didone-line--1">{currentSlideData.titleLead}</span>
+                </span>
+                <span className="sw-didone-line-mask">
+                  <span className="sw-didone-line sw-didone-line--italic">{currentSlideData.titleAccent}</span>
+                </span>
+              </h1>
+
+              <p className="sw-hero__desc">
+                {currentSlideData.body.map((part, index) =>
+                  part.highlight ? (
+                    <mark className="sw-hero__highlight" key={index}>{part.text}</mark>
+                  ) : (
+                    <span key={index}>{part.text}</span>
+                  ),
+                )}
+              </p>
+
+              <div className="sw-hero__actions">
+                <Link to={currentSlideData.primaryTo} className="sw-btn--primary" id={`hero-cta-primary-${currentSlide}`}>
+                  <span>{currentSlideData.primary}</span>
+                  {isRtl ? <ArrowLeft size={16} aria-hidden="true" /> : <ArrowRight size={16} aria-hidden="true" />}
+                </Link>
+                <Link to={currentSlideData.secondaryTo} className="sw-btn--ghost" id={`hero-cta-secondary-${currentSlide}`}>
+                  <span>{currentSlideData.secondary}</span>
+                  {isRtl ? <ArrowUpLeft size={16} aria-hidden="true" /> : <ArrowUpRight size={16} aria-hidden="true" />}
+                </Link>
               </div>
-            ))}
-          </div>
-          <div className="sw-hero__overlay" />
-          <div className="sw-hero__grain" />
-        </div>
-
-        <div className="sw-container sw-hero__content-wrap">
-          <div
-            key={currentSlide}
-            id="hero-panel"
-            role="tabpanel"
-            tabIndex={0}
-            aria-labelledby={`hero-tab-${currentSlide}`}
-            className="sw-hero__slide-content"
-          >
-            <div className="sw-hero__tag">
-              <span className="sw-hero__tag-dot" />
-              {/* Numeric-first string: isolate it LTR so bidi keeps "01" before the label. */}
-              <span dir="ltr">{`0${currentSlide + 1} / ${currentSlideData.photoLabel}`}</span>
             </div>
 
-            <h1 id="hero-heading" className="sw-hero__didone-title">
-              <span className="sw-didone-line-mask">
-                <span className="sw-didone-line sw-didone-line--1">{currentSlideData.titleLead}</span>
-              </span>
-              <span className="sw-didone-line-mask">
-                <span className="sw-didone-line sw-didone-line--italic">{currentSlideData.titleAccent}</span>
-              </span>
-              <span className="sw-didone-line-mask">
-                <span className="sw-didone-line sw-didone-line--3">{currentSlideData.note}</span>
-              </span>
-            </h1>
+            <div className="sw-hero__bottom-bar">
+              <div className="sw-hero__tabs" role="tablist" aria-label={l.home.heroTabsAria}>
+                {slides.map((slide, idx) => (
+                  <button
+                    key={`tab-${locale}-${idx}`}
+                    type="button"
+                    role="tab"
+                    id={`hero-tab-${idx}`}
+                    aria-selected={idx === currentSlide}
+                    aria-controls="hero-panel"
+                    onClick={() => goToSlide(idx)}
+                    className={`sw-hero__tab ${idx === currentSlide ? 'sw-hero__tab--active' : ''}`}
+                  >
+                    <span className="sw-hero__tab-header">
+                      <span className="sw-hero__tab-num">0{idx + 1}</span>
+                      <span className="visually-hidden">{slide.photoLabel}</span>
+                    </span>
+                    <div className="sw-hero__tab-progress-track" aria-hidden="true">
+                      <div
+                        key={`progress-${idx}-${currentSlide === idx && autoPlay && !reducedMotion ? 'active' : 'idle'}`}
+                        className="sw-hero__tab-progress-bar"
+                        style={{ width: idx < currentSlide ? '100%' : undefined }}
+                      />
+                    </div>
+                  </button>
+                ))}
+              </div>
 
-            <p className="sw-hero__desc">{slideBodyText}</p>
-
-            <div className="sw-hero__actions">
-              <Link to={currentSlideData.primaryTo} className="sw-btn--primary" id={`hero-cta-primary-${currentSlide}`}>
-                <span>{currentSlideData.primary}</span>
-                <ArrowRight size={16} />
-              </Link>
-              <Link to={currentSlideData.secondaryTo} className="sw-btn--ghost" id={`hero-cta-secondary-${currentSlide}`}>
-                <span>{currentSlideData.secondary}</span>
-                <ArrowUpRight size={16} />
-              </Link>
-            </div>
-          </div>
-
-          <div className="sw-hero__bottom-bar">
-            <div className="sw-hero__tabs" role="tablist" aria-label={l.home.heroTabsAria}>
-              {slides.map((slide, idx) => (
+              <div className="sw-hero__nav-controls">
+                <span className="sw-hero__counter" dir="ltr">
+                  <strong>0{currentSlide + 1}</strong> / 0{slides.length}
+                </span>
                 <button
-                  key={`tab-${locale}-${idx}`}
                   type="button"
-                  role="tab"
-                  id={`hero-tab-${idx}`}
-                  aria-selected={idx === currentSlide}
-                  aria-controls="hero-panel"
-                  onClick={() => goToSlide(idx)}
-                  className={`sw-hero__tab ${idx === currentSlide ? 'sw-hero__tab--active' : ''}`}
+                  onClick={handlePrevSlide}
+                  className="sw-hero__side-btn sw-hero__side-btn--prev"
+                  aria-label={l.home.prevSlide}
+                  id="hero-btn-prev"
                 >
-                  <span className="sw-hero__tab-header">
-                    <span className="sw-hero__tab-num">0{idx + 1}</span>
-                    <span>{slide.photoLabel}</span>
-                  </span>
-                  <div className="sw-hero__tab-progress-track">
-                    <div
-                      key={`progress-${idx}-${currentSlide === idx && autoPlay && !reducedMotion ? 'active' : 'idle'}`}
-                      className="sw-hero__tab-progress-bar"
-                      style={{ width: idx < currentSlide ? '100%' : undefined }}
-                    />
-                  </div>
+                  {isRtl ? <ChevronRight size={18} aria-hidden="true" /> : <ChevronLeft size={18} aria-hidden="true" />}
                 </button>
-              ))}
+                <button
+                  type="button"
+                  onClick={handleNextSlide}
+                  className="sw-hero__side-btn sw-hero__side-btn--next"
+                  aria-label={l.home.nextSlide}
+                  id="hero-btn-next"
+                >
+                  {isRtl ? <ChevronLeft size={18} aria-hidden="true" /> : <ChevronRight size={18} aria-hidden="true" />}
+                </button>
+              </div>
             </div>
+          </div>
 
-            <div className="sw-hero__nav-controls">
-              <span className="sw-hero__counter" dir="ltr">
-                <strong>0{currentSlide + 1}</strong> / 0{slides.length}
-              </span>
-              <button
-                type="button"
-                onClick={handlePrevSlide}
-                className="sw-hero__nav-btn"
-                aria-label={l.home.prevSlide}
-                id="hero-btn-prev"
-              >
-                <ChevronLeft size={18} />
-              </button>
-              <button
-                type="button"
-                onClick={handleNextSlide}
-                className="sw-hero__nav-btn"
-                aria-label={l.home.nextSlide}
-                id="hero-btn-next"
-              >
-                <ChevronRight size={18} />
-              </button>
+          <div className="sw-hero__visual">
+            <span className="sw-hero__visual-stack" aria-hidden="true" />
+            <div className="sw-hero__photo-card" aria-hidden="true">
+              {slides.map((slide, index) => (
+                <img
+                  key={`${locale}-${index}`}
+                  src={heroImages[slide.image]}
+                  alt=""
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                  className={index === currentSlide ? 'is-active' : ''}
+                />
+              ))}
             </div>
           </div>
         </div>
       </section>
 
       {/* ====================================================================
-          FACTS STRIP — verifiable facts only (no invented figures)
+          FACTS — verifiable facts only (no invented figures), overlapping
+          the hero fold like a set of record cards
           ==================================================================== */}
       <section className="pk-stats-strip" aria-label={l.stats.aria}>
-        <div className="pk-container">
+        <div className="sw-container">
           <div className="pk-stats-strip__grid">
-            <div className="pk-stats-strip__item">
-              <span className="pk-stats-strip__val">{l.stats.levels}</span>
-              <span className="pk-stats-strip__lbl">{l.stats.levelsLabel}</span>
+            <div className="pk-stat-card">
+              <GraduationCap size={24} aria-hidden="true" />
+              <span className="pk-stat-card__val">{l.stats.levels}</span>
+              <span className="pk-stat-card__lbl">{l.stats.levelsLabel}</span>
             </div>
-            <div className="pk-stats-strip__divider" />
-            <div className="pk-stats-strip__item">
-              <span className="pk-stats-strip__val">{general.city}</span>
-              <span className="pk-stats-strip__lbl">{l.stats.placeLabel}</span>
+            <div className="pk-stat-card">
+              <MapPin size={24} aria-hidden="true" />
+              <span className="pk-stat-card__val">{general.city}</span>
+              <span className="pk-stat-card__lbl">{l.stats.placeLabel}</span>
             </div>
-            <div className="pk-stats-strip__divider" />
-            <div className="pk-stats-strip__item">
-              <span className="pk-stats-strip__val">{l.stats.framework}</span>
-              <span className="pk-stats-strip__lbl">{l.stats.frameworkLabel}</span>
+            <div className="pk-stat-card">
+              <BookOpenCheck size={24} aria-hidden="true" />
+              <span className="pk-stat-card__val">{l.stats.framework}</span>
+              <span className="pk-stat-card__lbl">{l.stats.frameworkLabel}</span>
             </div>
-            <div className="pk-stats-strip__divider" />
-            <div className="pk-stats-strip__item">
-              <span className="pk-stats-strip__val">{l.stats.languages}</span>
-              <span className="pk-stats-strip__lbl">{l.stats.languagesLabel}</span>
+            <div className="pk-stat-card">
+              <Languages size={24} aria-hidden="true" />
+              <span className="pk-stat-card__val">{l.stats.languages}</span>
+              <span className="pk-stat-card__lbl">{l.stats.languagesLabel}</span>
             </div>
           </div>
         </div>
       </section>
 
       {/* ====================================================================
-          APPROACH — the school's three values, in its own words
+          ABOUT — mission panel and the Omars Hoffnung difference
           ==================================================================== */}
-      <section className="pk-philosophy" aria-labelledby="philosophy-heading">
-        <div className="pk-container">
-          <div className="pk-philosophy__inner">
-            <div className="pk-philosophy__left">
-              <span className="pk-eyebrow">{l.home.philosophyTag}</span>
-              <h2 id="philosophy-heading" className="pk-philosophy__headline">
-                {copy.about.title}
+      <section className="sw-about-omars" aria-labelledby="about-heading">
+        <div className="sw-container">
+          <div className="sw-about-omars__header">
+            <span className="sw-about-omars__bar" aria-hidden="true" />
+            <div>
+              <h2 id="about-heading" className="sw-about-omars__title">
+                {l.home.aboutSectionTitleLead}
+                {!l.home.aboutSectionTitleLead.endsWith('’') && !l.home.aboutSectionTitleLead.endsWith("'")
+                  ? ' '
+                  : null}
+                <span className="sw-about-omars__accent">{l.home.aboutSectionTitleAccent}</span>
               </h2>
+              <p className="sw-about-omars__subtitle">{l.home.aboutSectionSubtitle}</p>
             </div>
-            <div className="pk-philosophy__right">
-              {copy.about.values.map((value, index) => (
-                <div className="pk-philosophy__col" key={value.title}>
-                  <span className="pk-philosophy__num">0{index + 1}</span>
-                  <h3>{value.title}</h3>
-                  <p>{value.body}</p>
-                </div>
-              ))}
+          </div>
+
+          <div className="sw-about-omars__mission">
+            <h3>{l.home.missionTitle}</h3>
+            <p>{l.home.missionBody}</p>
+          </div>
+
+          <div className="sw-about-omars__difference">
+            <div className="sw-about-omars__difference-copy">
+              <h3 className="sw-about-omars__difference-title">
+                {l.home.differenceTitleLead}{' '}
+                <span className="sw-about-omars__accent">{l.home.differenceTitleAccent}</span>
+                {l.home.differenceTitleTail}
+              </h3>
+              <p className="sw-about-omars__difference-body">{l.home.differenceBody}</p>
+            </div>
+
+            <div className="sw-about-omars__cards">
+              {l.home.differenceItems.map((item, index) => {
+                const Icon = DIFFERENCE_ICONS[index] ?? MapPin
+                return (
+                  <article className="sw-about-omars__card" key={item.title}>
+                    <span className="sw-about-omars__icon" aria-hidden="true">
+                      <Icon size={18} />
+                    </span>
+                    <div>
+                      <h4 className="sw-about-omars__card-title">{item.title}</h4>
+                      <p className="sw-about-omars__card-body">{item.body}</p>
+                    </div>
+                  </article>
+                )
+              })}
             </div>
           </div>
         </div>
@@ -367,82 +432,170 @@ export function HomePage() {
           ==================================================================== */}
       <section className="pk-services" aria-labelledby="services-heading">
         <div className="pk-container">
-          <div className="pk-section-header pk-section-header--center">
-            <span className="pk-eyebrow">{l.home.servicesTag}</span>
-            <h2 className="pk-section-title" id="services-heading">{l.home.servicesTitle}</h2>
+          <div className="pk-services__header">
+            <h2 className="pk-section-title" id="services-heading">
+              {servicesTitleLead} <span className="pk-services__accent">{servicesTitleAccent}</span>
+            </h2>
+            <ChevronDown className="pk-services__mark" size={20} aria-hidden="true" />
           </div>
 
           <div className="pk-services__grid">
-            <div className="pk-service-card">
-              <div className="pk-service-card__icon" aria-hidden="true">
-                <Users size={22} />
-              </div>
-              <h3 className="pk-service-card__title">{l.home.service1Title}</h3>
-              <p className="pk-service-card__body">{l.home.service1Body}</p>
-              <Link to="/courses" className="pk-service-card__cta" id="service-cta-courses">
-                {l.home.service1Cta}
-                <ArrowRight size={14} />
-              </Link>
-            </div>
-
-            <div className="pk-service-card">
-              <div className="pk-service-card__icon" aria-hidden="true">
-                <Award size={22} />
-              </div>
-              <h3 className="pk-service-card__title">{l.home.service2Title}</h3>
-              <p className="pk-service-card__body">{l.home.service2Body}</p>
-              <Link to="/courses" className="pk-service-card__cta" id="service-cta-exams">
-                {l.home.service2Cta}
-                <ArrowRight size={14} />
-              </Link>
-            </div>
-
-            <div className="pk-service-card pk-service-card--lime">
-              <div className="pk-service-card__icon pk-service-card__icon--dark" aria-hidden="true">
-                <GraduationCap size={22} />
-              </div>
-              <h3 className="pk-service-card__title">{l.home.service3Title}</h3>
-              <p className="pk-service-card__body">{l.home.service3Body}</p>
-              <Link to="/contact" className="pk-service-card__cta pk-service-card__cta--dark" id="service-cta-guidance">
-                {l.home.service3Cta}
-                <ArrowUpRight size={14} />
-              </Link>
-            </div>
+            {[
+              {
+                id: 'service-cta-courses',
+                title: l.home.service1Title,
+                body: l.home.service1Body,
+                cta: l.home.service1Cta,
+                to: '/courses',
+              },
+              {
+                id: 'service-cta-exams',
+                title: l.home.service2Title,
+                body: l.home.service2Body,
+                cta: l.home.service2Cta,
+                to: '/courses',
+              },
+              {
+                id: 'service-cta-guidance',
+                title: l.home.service3Title,
+                body: l.home.service3Body,
+                cta: l.home.service3Cta,
+                to: '/contact',
+              },
+            ].map((service, index) => (
+              <article
+                key={service.id}
+                className={index === 2 ? 'pk-service-card pk-service-card--wide' : 'pk-service-card'}
+              >
+                <div className="pk-service-card__head">
+                  <h3 className="pk-service-card__title">{service.title}</h3>
+                  <span className="pk-service-card__num" dir="ltr" aria-hidden="true">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                </div>
+                <p className="pk-service-card__body">{service.body}</p>
+                <Link to={service.to} className="pk-service-card__cta" id={service.id}>
+                  {service.cta}
+                  {isRtl ? <ArrowLeft size={14} /> : <ArrowRight size={14} />}
+                </Link>
+              </article>
+            ))}
           </div>
         </div>
       </section>
 
       {/* ====================================================================
-          HOW IT WORKS — the real first steps, from the courses copy
+          WHY OMARS HOFFNUNG — split editorial manifesto
           ==================================================================== */}
-      <section className="pk-process" aria-labelledby="process-heading">
-        <div className="pk-container">
-          <div className="pk-process__header">
-            <div>
-              <span className="pk-eyebrow pk-eyebrow--dim">{l.home.processTag}</span>
-              <h2 className="pk-process__title" id="process-heading">
-                {l.home.processTitle.split('\n').map((line) => (
-                  <span key={line}>{line}<br /></span>
-                ))}
-              </h2>
+      <section className="sw-why" aria-labelledby="why-heading">
+        <div className="sw-container sw-why__inner">
+          <div className="sw-why__header">
+            <div className="sw-why__heading">
+              <span className="sw-why__heading-bar" aria-hidden="true" />
+              <div>
+                <h2 id="why-heading" className="sw-why__title">
+                  {l.home.whyTitleLead}{' '}
+                  <span className="sw-why__title-accent">{l.home.whyTitleAccent}</span>
+                </h2>
+                <p className="sw-why__subtitle">{l.home.whySubtitle}</p>
+              </div>
             </div>
-            <p className="pk-process__desc">{copy.courses.methodBody}</p>
+            <p className="sw-why__body">{l.home.whyBody}</p>
           </div>
 
-          <div className="pk-process__steps">
-            {copy.courses.methods.map((method, index) => (
-              <div className="pk-process__step" key={method.title}>
-                <span className="pk-process__num">0{index + 1}</span>
-                <h4>{method.title}</h4>
-                <p>{method.body}</p>
+          <div className="sw-why__layout">
+            <ol className="sw-why__list">
+              {l.home.whyItems.map((item, index) => (
+                <li className="sw-why__item" key={item.title}>
+                  <span className="sw-why__item-bar" aria-hidden="true" />
+                  <span className="sw-why__num" aria-hidden="true">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <div className="sw-why__item-copy">
+                    <h3 className="sw-why__item-title">{item.title}</h3>
+                    <p className="sw-why__item-body">{item.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+
+            <aside className="sw-why__panel" aria-label={l.home.whyPanelLabel}>
+              <div className="sw-why__panel-progress" aria-hidden="true">
+                <span className="sw-why__panel-progress-fill" />
               </div>
-            ))}
-            <div className="pk-process__step">
-              <span className="pk-process__num">04</span>
-              <h4>{l.home.processStep4Title}</h4>
-              <p>{l.home.processStep4Body}</p>
+              <p className="sw-why__panel-label">{l.home.whyPanelLabel}</p>
+
+              <dl className="sw-why__panel-list">
+                {l.home.whyPanelItems.map((item) => (
+                  <div className="sw-why__panel-row" key={item.label}>
+                    <dt>{item.label}</dt>
+                    <dd>{item.value}</dd>
+                  </div>
+                ))}
+              </dl>
+
+              <p className="sw-why__panel-foot">{l.home.whyPanelFoot}</p>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      {/* ====================================================================
+          YOUR JOURNEY — asymmetric editorial grid, then the four steps
+          ==================================================================== */}
+      <section className="pk-journey" aria-labelledby="process-heading">
+        <div className="pk-container">
+          <div className="pk-journey__intro">
+            <div className="pk-journey__copy">
+              <h2 className="pk-journey__title" id="process-heading">
+                <SwissAccentTitle text={l.home.processTitle} />
+              </h2>
+              <span className="pk-journey__tag">{l.home.processTag}</span>
+              <p className="pk-journey__desc">{copy.courses.methodBody}</p>
+              <Link to="/contact" className="sw-btn--primary pk-journey__cta">
+                <span>{l.cta.booking}</span>
+                <ArrowRight size={16} />
+              </Link>
+            </div>
+
+            <div className="pk-journey__media">
+              <img src={heroImages.students} alt={copy.common.studentsAlt} loading="lazy" />
             </div>
           </div>
+
+          <div className="pk-journey__list-head">
+            <h3 className="pk-journey__list-title">{l.home.processListTitle}</h3>
+          </div>
+
+          <ol className="pk-journey__rows">
+            {[...copy.courses.methods, { title: l.home.processStep4Title, body: l.home.processStep4Body }].map(
+              (step, index) => (
+                <li
+                  className={
+                    index % 2 === 1
+                      ? 'pk-journey__row pk-journey__row--reverse'
+                      : 'pk-journey__row'
+                  }
+                  key={step.title}
+                >
+                  <div className="pk-journey__row-copy">
+                    <span className="pk-journey__row-num" dir="ltr" aria-hidden="true">
+                      ({String(index + 1).padStart(2, '0')})
+                    </span>
+                    <span className="visually-hidden">
+                      {l.home.processStepLabel} {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <h3 className="pk-journey__row-title">{step.title}</h3>
+                    <p className="pk-journey__row-desc">{step.body}</p>
+                  </div>
+
+                  <div className="pk-journey__row-media">
+                    <img src={PROCESS_IMAGES[index]} alt="" loading="lazy" />
+                  </div>
+                </li>
+              ),
+            )}
+          </ol>
         </div>
       </section>
 
@@ -452,10 +605,11 @@ export function HomePage() {
       <section className="pk-testimonials" aria-labelledby="testimonials-heading">
         <div className="pk-container">
           <div className="pk-section-header pk-section-header--center">
-            <span className="pk-eyebrow">{l.home.testimonialsTag}</span>
             <h2 className="pk-section-title" id="testimonials-heading">
               {testimonials.length > 0 ? copy.testimonials.title : l.home.testimonialsTitle}
             </h2>
+            {testimonials.length > 0 && <p className="pk-testimonials__sub">{copy.testimonials.body}</p>}
+            {isPreview && <p className="pk-testimonials__preview">{l.home.testimonialsPreview}</p>}
           </div>
 
           {testimonials.length > 0 ? (
@@ -467,33 +621,40 @@ export function HomePage() {
                 aria-label={l.home.prevTestimonial}
                 id="testimonial-prev"
               >
-                <ChevronLeft size={20} />
+                {isRtl ? <ChevronRight size={20} aria-hidden="true" /> : <ChevronLeft size={20} aria-hidden="true" />}
               </button>
 
               <div className="sw-fan-stage" role="list" aria-label={l.home.testimonialsAria}>
                 {testimonials.map((item, index) => {
                   const total = testimonials.length
+                  // Shortest circular distance keeps the deck wrapping both ways.
                   let diff = index - activeTestimonial
                   if (diff > total / 2) diff -= total
                   if (diff < -total / 2) diff += total
 
-                  const isHidden = Math.abs(diff) > 2
-                  const translateX = diff * 170
-                  const rotateZ = diff * 4.5
-                  const scale = diff === 0 ? 1 : 1 - Math.abs(diff) * 0.1
-                  const zIndex = 10 - Math.abs(diff) * 2
-                  const opacity = isHidden ? 0 : diff === 0 ? 1 : Math.abs(diff) === 1 ? 0.7 : 0.35
+                  const isActive = diff === 0
+                  const isHidden = Math.abs(diff) > 3
+                  // Hand of cards: neighbours step sideways with a little more
+                  // tilt and overlap than the flat Hims fan, so seven cards
+                  // read as one layered deck around the active peach card.
+                  const angle = diff * 5.5 * (isRtl ? -1 : 1)
+                  const x = diff * 118 * (isRtl ? -1 : 1)
+                  const y = Math.abs(diff) * 6
+                  const scale = isActive ? 1 : Math.max(0.82, 1 - Math.abs(diff) * 0.06)
+                  const zIndex = 10 - Math.abs(diff)
+                  const opacity = isHidden ? 0 : isActive ? 1 : Math.abs(diff) === 1 ? 0.78 : Math.abs(diff) === 2 ? 0.48 : 0.26
 
                   return (
                     <div
                       key={item.id}
                       role="listitem"
-                      className="pk-fan-card"
+                      className={isActive ? 'pk-fan-card pk-fan-card--active' : 'pk-fan-card'}
                       style={{
-                        transform: `translateX(${translateX}px) rotateZ(${rotateZ}deg) scale(${scale})`,
+                        transform: `translate(${x}px, ${y}px) rotate(${angle}deg) scale(${scale})`,
                         zIndex,
                         opacity,
                         pointerEvents: isHidden ? 'none' : 'auto',
+                        background: isActive ? 'var(--sw-deck-active)' : DECK_TINTS[index % DECK_TINTS.length],
                       }}
                       onClick={() => setActiveTestimonial(index)}
                     >
@@ -514,27 +675,17 @@ export function HomePage() {
                 aria-label={l.home.nextTestimonial}
                 id="testimonial-next"
               >
-                <ChevronRight size={20} />
+                {isRtl ? <ChevronLeft size={20} aria-hidden="true" /> : <ChevronRight size={20} aria-hidden="true" />}
               </button>
             </div>
           ) : (
-            <div style={{ maxWidth: 620, margin: '0 auto', textAlign: 'center' }}>
-              <p
-                style={{
-                  fontFamily: 'var(--sw-font-body)',
-                  fontSize: 'clamp(15px, 1.5vw, 18px)',
-                  lineHeight: 1.7,
-                  color: 'var(--sw-ink-mid)',
-                  margin: '0 0 28px',
-                }}
-              >
-                {copy.testimonials.honestBody}
-              </p>
+            <div className="sw-empty-state">
+              <p className="sw-empty-body">{copy.testimonials.honestBody}</p>
               <a
                 href={general.instagramUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="pk-btn--lime"
+                className="sw-btn--primary"
                 id="testimonials-instagram"
               >
                 <MessageCircle size={16} />
@@ -546,33 +697,89 @@ export function HomePage() {
       </section>
 
       {/* ====================================================================
+          VISIT — real address, phone, hours notice and WhatsApp
+          ==================================================================== */}
+      <section className="sw-visit" aria-labelledby="visit-heading">
+        <div className="sw-container">
+          <div className="sw-visit__layout">
+            <div className="sw-visit__intro">
+              <span className="sw-section-header__tag">{l.about.locationTag}</span>
+              <h2 className="sw-visit__title" id="visit-heading">{copy.about.locationTitle}</h2>
+              <p className="sw-visit__body">{copy.about.locationBody}</p>
+              <div className="sw-visit__actions">
+                <Link to="/contact" className="sw-btn--primary" id="visit-cta-contact">
+                  <span>{l.about.visitCta}</span>
+                  {isRtl ? <ArrowLeft size={16} aria-hidden="true" /> : <ArrowRight size={16} aria-hidden="true" />}
+                </Link>
+                <a
+                  href={general.mapsQuery}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="sw-btn--ghost"
+                  id="visit-cta-map"
+                >
+                  <span>{l.about.mapCta}</span>
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+
+            <div className="sw-visit__card">
+              <div className="sw-visit__card-head">
+                <span className="sw-visit__card-icon"><MapPin size={20} aria-hidden="true" /></span>
+                <div>
+                  <span className="sw-visit__eyebrow">{l.footer.campusTitle}</span>
+                  <p className="sw-visit__address">{address}</p>
+                </div>
+              </div>
+
+              <div className="sw-visit__row">
+                <Phone size={17} aria-hidden="true" />
+                <div>
+                  <span className="sw-visit__row-label">{contact.phoneTitle}</span>
+                  <p className="sw-visit__row-value">
+                    <a href={general.phoneHref} dir="ltr">{general.phoneDisplay}</a>
+                  </p>
+                </div>
+              </div>
+
+              <div className="sw-visit__row">
+                <Clock3 size={17} aria-hidden="true" />
+                <div>
+                  <span className="sw-visit__row-label">{contact.hoursTitle}</span>
+                  <p className="sw-visit__row-value">{contact.hoursBody}</p>
+                </div>
+              </div>
+
+              <div className="sw-visit__row">
+                <MessageCircle size={17} aria-hidden="true" />
+                <div>
+                  <span className="sw-visit__row-label">WhatsApp</span>
+                  <p className="sw-visit__row-value">
+                    <a href={whatsapp} target="_blank" rel="noreferrer">{l.contact.whatsappCta}</a>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ====================================================================
           FAQ — the school's own questions and answers
           ==================================================================== */}
       <section className="pk-faq" aria-labelledby="faq-heading">
         <div className="pk-container">
-          <div className="pk-faq__layout">
-            <div className="pk-faq__left">
-              <span className="pk-eyebrow">{l.home.faqTag}</span>
-              <h2 className="pk-section-title" id="faq-heading">
-                {l.home.faqTitle}
-              </h2>
-              <Link to="/contact" className="pk-btn--lime" id="faq-cta" style={{ marginTop: '32px' }}>
-                {l.home.faqCta}
-                <ArrowRight size={15} />
-              </Link>
-            </div>
-            <div className="pk-faq__list">
-              {copy.courses.faq.map((item, index) => (
-                <details className="pk-faq__item" key={item.q} open={index === 0}>
-                  <summary>
-                    <span>{item.q}</span>
-                    <span className="pk-faq__plus" aria-hidden="true" />
-                  </summary>
-                  <div className="pk-faq__answer">{item.a}</div>
-                </details>
-              ))}
-            </div>
+          <div className="pk-faq__header">
+            <h2 className="pk-faq__title" id="faq-heading">
+              {l.home.faqTitle}
+            </h2>
           </div>
+          <SwissAccordion
+            size="lg"
+            defaultOpen={-1}
+            items={copy.courses.faq.map((item) => ({ title: item.q, content: item.a }))}
+          />
         </div>
       </section>
 

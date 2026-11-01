@@ -14,6 +14,7 @@ import './styles/route-loading.css'
 import './styles/form-fixes.css'
 import './styles/admin.css'
 import './styles/swiss-brutalist.css'
+import './styles/scroll-world.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
