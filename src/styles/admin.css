@@ -22,9 +22,11 @@
   --oa-stone:       #5c5c58; /* secondary text — 6.7:1 on white */
   --oa-mute:        #8b8b86; /* icon strokes only, never text */
 
-  /* Two golds: deep gold for anything you read, bright metal for ornament. */
-  --oa-accent:        #8a6508; /* text, links, focus, active — 5.3:1 */
-  --oa-accent-strong: #6d4f06; /* 7.6:1, for the 11px uppercase labels */
+  /* Two golds: deep gold for anything you read, bright metal for ornament.
+     The accent follows the Theme tab: --color-primary is the design system's
+     gold by default and whatever the operator picks otherwise. */
+  --oa-accent:        var(--color-primary); /* text, links, focus, active */
+  --oa-accent-strong: var(--color-primary-strong);
   --oa-gold:          #d4af37; /* decorative metal: rules, dots, borders */
   --oa-gold-line:     rgba(212, 175, 55, 0.4); /* gold hairline on paper */
 
@@ -214,7 +216,6 @@ html[lang^='ar'] .admin-login-page * {
   top: 10px;
   bottom: 10px;
   width: 2px;
-  border-radius: 2px;
   background: var(--oa-accent);
 }
 
