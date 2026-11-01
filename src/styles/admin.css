@@ -1,61 +1,63 @@
 /* =========================================================================
-   OMARS HOFFNUNG — ADMIN DESIGN SYSTEM (“the record room”)
-   Oura world: warm paper, hairline sheets, thin serif titles, one action
-   blue, earth-tone record states. See DESIGN.admin.md for the full spec.
-   Everything here is scoped to .admin-shell / .admin-login-page so the
-   public Perk world in swiss-brutalist.css is untouched.
+   OMARS HOFFNUNG — ADMIN CONSOLE ("the Axiora console")
+   The visitor site's contract, tuned for a dense workspace: Satoshi, ink on
+   paper, graphite hairlines, and gold used only as accent and state. See
+   DESIGN.admin.md for the full spec.
+   Everything here is scoped to .admin-shell / .admin-login-page so the public
+   scroll world is untouched. The theme arrives by re-pointing the --oa-*
+   VALUES below, never by renaming them: the dashboard chart reads six of these
+   names from JS inline styles.
    ========================================================================= */
 
 /* ── 1. Tokens (scoped: override the shared semantic tokens in-place) ── */
 .admin-shell,
 .admin-login-page {
-  /* Oura palette */
-  --oa-canvas:      #f7f1e8; /* warm paper ground */
+  /* Axiora graphite ramp */
+  --oa-canvas:      #f7f7f6; /* graphite-1 page ground */
   --oa-surface:     #ffffff; /* sheets, fields */
-  --oa-silver:      #cccac7; /* silver world / selected borders */
-  --oa-sunk:        #ececec; /* image wells on the silver stage */
-  --oa-hairline:    #e1dcd3; /* warm 1px divider on paper */
-  --oa-ink:         #1c1b1a; /* headings and body text */
-  --oa-stone:       #4a4741; /* secondary text, wordmark, outlines */
-  --oa-mute:        #a8a5a0; /* icon strokes and quietest captions */
-  --oa-blue:        #2a72de; /* the single decisive CTA color */
-  --oa-blue-strong: #1f5ec2;
-  --oa-forest:      #224228;
-  --oa-olive:       #5c6f5d;
-  --oa-sage:        #849671; /* published / created states */
-  --oa-sage-pale:   #ced4b8;
-  --oa-gold:        #af751b;
-  --oa-ochre:       #bc924c; /* updated states, chart ink */
-  --oa-gold-pale:   #ddbe78; /* honesty notices */
-  --oa-gold-deep:   #684d07; /* honesty label ink */
+  --oa-silver:      #c9c9c5; /* graphite-4 selected borders */
+  --oa-sunk:        #efefed; /* image wells on the graphite stage */
+  --oa-hairline:    #e2e2df; /* graphite-3 1px divider */
+  --oa-ink:         #0a0a0a; /* headings and body text */
+  --oa-stone:       #5c5c58; /* secondary text — 6.7:1 on white */
+  --oa-mute:        #8b8b86; /* icon strokes only, never text */
+
+  /* Two golds: deep gold for anything you read, bright metal for ornament. */
+  --oa-accent:        #8a6508; /* text, links, focus, active — 5.3:1 */
+  --oa-accent-strong: #6d4f06; /* 7.6:1, for the 11px uppercase labels */
+  --oa-gold:          #d4af37; /* decorative metal: rules, dots, borders */
+  --oa-gold-line:     rgba(212, 175, 55, 0.4); /* gold hairline on paper */
+
+  --oa-forest:      #2a2410; /* ink on gold paper — 13:1 */
+  --oa-sage:        #a8801c; /* published / created state fill */
+  --oa-sage-pale:   #f6f3ea; /* gold paper */
+  --oa-ochre:       #a8801c; /* updated states */
+  --oa-gold-deep:   #6d4f06; /* honesty label ink */
   --oa-clay:        #6b443d; /* destructive confirm, pending alerts */
   --oa-espresso:    #39221e;
-  --oa-error:       #e33a22; /* validation borders */
-  --oa-error-ink:   #b93215; /* validation text (AA on surface) */
-  --oa-ink-band:    #19191c;
+  --oa-error:       #a32c12; /* validation borders — 7.2:1, was 4.3:1 */
+  --oa-error-ink:   #7a2a11; /* validation text */
 
-  --oa-font-ui:      'Inter', 'Noto Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --oa-font-display: 'Fraunces', 'Noto Serif Arabic', Georgia, 'Times New Roman', serif;
+  --oa-font-ui:      'Satoshi', 'Noto Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --oa-font-display: var(--oa-font-ui);
 
-  --oa-radius-lg:   24px;
-  --oa-radius-md:   12px;
-  --oa-radius-sm:   8px;
-  --oa-shadow-sheet: 0 32px 64px -48px rgb(28 27 26 / 55%), 0 12px 28px -22px rgb(28 27 26 / 35%);
-  --oa-shadow-overlay: 0 40px 80px -48px rgb(25 25 28 / 65%), 0 16px 40px -28px rgb(25 25 28 / 40%);
+  --oa-radius-lg:   8px;
+  --oa-radius-md:   6px;
+  --oa-radius-sm:   4px;
+  --oa-shadow-sheet: var(--sw-shadow-1);
+  --oa-shadow-overlay: var(--sw-shadow-2);
   --oa-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* Bridge into the shared semantic tokens: every generic .button, input
-     and focus ring inside the admin re-skins to the Oura world. */
-  --color-primary: var(--oa-blue);
-  --color-primary-strong: var(--oa-blue-strong);
-  --color-accent: var(--oa-sage);
+  /* Bridge into the shared semantic tokens, so every generic .button, input,
+     Modal and the Tiptap editor re-skin with the console. The three tokens the
+     Theme tab writes (--color-primary, --color-accent, --radius-*) are
+     deliberately NOT shadowed here: they inherit from :root, which now defaults
+     to Axiora gold, so the tab still does what it says on both surfaces. */
   --color-bg: var(--oa-canvas);
   --color-surface: var(--oa-surface);
   --color-ink: var(--oa-ink);
   --color-muted: var(--oa-stone);
   --color-line: var(--oa-hairline);
-  --radius-card: var(--oa-radius-lg);
-  --radius-button: 999px;
   --shadow-soft: var(--oa-shadow-sheet);
 
   /* The admin is a fixed warm-paper workspace: never the site's dark theme. */
@@ -84,9 +86,9 @@ html[lang^='ar'] .admin-login-page * {
 
 .admin-shell,
 .admin-login-page {
-  caret-color: var(--oa-blue);
+  caret-color: var(--oa-accent);
   scrollbar-width: thin;
-  scrollbar-color: #cfc8ba transparent;
+  scrollbar-color: var(--oa-silver) transparent;
 }
 
 .admin-shell ::-webkit-scrollbar,
@@ -99,7 +101,7 @@ html[lang^='ar'] .admin-login-page * {
 .admin-login-page ::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
   border-radius: 999px;
-  background: #cfc8ba;
+  background: var(--oa-silver);
   background-clip: content-box;
 }
 
@@ -181,7 +183,7 @@ html[lang^='ar'] .admin-login-page * {
 
 .admin-sidebar nav a:hover,
 .admin-back:hover {
-  background: #f0eadd;
+  background: var(--oa-sunk);
   color: var(--oa-ink);
 }
 
@@ -329,9 +331,9 @@ html[lang^='ar'] .admin-login-page * {
 .admin-notice {
   margin: 0 0 22px;
   padding: 12px 16px;
-  border: 1px solid #ecdbb5;
+  border: 1px solid var(--oa-gold-line);
   border-radius: var(--oa-radius-md);
-  background: #f8f0e2;
+  background: var(--oa-sage-pale);
   color: var(--oa-stone);
   font-size: 13px;
   line-height: 1.6;
@@ -576,7 +578,7 @@ html[lang^='ar'] .admin-login-page * {
   padding: 44px 20px;
   border: 1px solid var(--oa-hairline);
   border-radius: var(--oa-radius-md);
-  background: #fbf7f0;
+  background: var(--oa-sage-pale);
   color: var(--oa-stone);
   font-size: 13.5px;
   text-align: center;
@@ -605,7 +607,7 @@ html[lang^='ar'] .admin-login-page * {
 
 .admin-search:focus-within {
   border-color: var(--oa-silver);
-  box-shadow: 0 0 0 2px var(--oa-blue);
+  box-shadow: 0 0 0 2px var(--oa-accent);
 }
 
 .admin-search svg {
@@ -625,7 +627,7 @@ html[lang^='ar'] .admin-login-page * {
 }
 
 .admin-search input::placeholder {
-  color: #6a6660;
+  color: var(--oa-stone);
 }
 
 .admin-folder-filter {
@@ -673,7 +675,7 @@ html[lang^='ar'] .admin-login-page * {
 }
 
 .admin-table tbody tr:hover {
-  background: #faf6ee;
+  background: var(--oa-sunk);
 }
 
 .admin-table tbody tr:last-child td {
@@ -747,31 +749,34 @@ html[lang^='ar'] .admin-login-page * {
   transform: none;
 }
 
+/* Pill actions follow the visitor site exactly: ink fill, gold fill on hover,
+   and ink text once the surface turns gold. */
 .admin-shell .button-primary,
 .admin-login-page .button-primary {
-  border-color: var(--oa-blue);
-  background: var(--oa-blue);
+  border-color: var(--oa-ink);
+  background: var(--oa-ink);
   color: #fff;
 }
 
 .admin-shell .button-primary:hover,
 .admin-login-page .button-primary:hover {
-  border-color: var(--oa-blue-strong);
-  background: var(--oa-blue-strong);
+  border-color: var(--oa-sage);
+  background: var(--oa-sage);
+  color: var(--oa-ink);
 }
 
 .admin-shell .button-outline,
 .admin-login-page .button-outline {
-  border-color: var(--oa-stone);
+  border-color: var(--oa-gold-line);
   background: var(--oa-surface);
-  color: var(--oa-stone);
+  color: var(--oa-accent);
 }
 
 .admin-shell .button-outline:hover,
 .admin-login-page .button-outline:hover {
-  border-color: var(--oa-ink);
-  background: var(--oa-canvas);
-  color: var(--oa-ink);
+  border-color: var(--oa-accent);
+  background: var(--oa-sage-pale);
+  color: var(--oa-accent-strong);
 }
 
 .admin-shell .button-danger,
@@ -812,7 +817,7 @@ html[lang^='ar'] .admin-login-page * {
 
 .admin-shell :focus-visible,
 .admin-login-page :focus-visible {
-  outline: 2px solid var(--oa-blue);
+  outline: 2px solid var(--oa-accent);
   outline-offset: 2px;
 }
 
@@ -891,7 +896,7 @@ html[lang^='ar'] .admin-login-page * {
   width: 100%;
   min-height: 44px;
   padding: 10px 14px;
-  border: 1px solid #dcd6ca;
+  border: 1px solid var(--oa-hairline);
   border-radius: var(--oa-radius-md);
   background: var(--oa-surface);
   color: var(--oa-ink);
@@ -907,16 +912,16 @@ html[lang^='ar'] .admin-login-page * {
 
 .admin-form-field input::placeholder,
 .admin-form-field textarea::placeholder {
-  color: #6a6660;
+  color: var(--oa-stone);
 }
 
 .admin-form-field input:focus-visible,
 .admin-form-field select:focus-visible,
 .admin-form-field textarea:focus-visible,
 .admin-folder-filter select:focus-visible {
-  border-color: var(--oa-blue);
+  border-color: var(--oa-accent);
   outline: none;
-  box-shadow: 0 0 0 2px var(--oa-blue);
+  box-shadow: 0 0 0 2px var(--oa-accent);
 }
 
 .admin-shell [aria-invalid='true'] {
@@ -952,7 +957,7 @@ html[lang^='ar'] .admin-login-page * {
 }
 
 .admin-language-tabs button:hover {
-  background: #f0eadd;
+  background: var(--oa-sunk);
   color: var(--oa-ink);
 }
 
@@ -1005,7 +1010,7 @@ html[lang^='ar'] .admin-login-page * {
 .admin-login-page input[type='checkbox'] {
   width: 18px;
   height: 18px;
-  accent-color: var(--oa-blue);
+  accent-color: var(--oa-accent);
 }
 
 .locale-toggle-list {
@@ -1023,7 +1028,7 @@ html[lang^='ar'] .admin-login-page * {
   width: 54px;
   height: 44px;
   padding: 3px;
-  border: 1px solid #dcd6ca;
+  border: 1px solid var(--oa-hairline);
   border-radius: var(--oa-radius-md);
   background: var(--oa-surface);
   cursor: pointer;
@@ -1051,7 +1056,7 @@ html[lang^='ar'] .admin-login-page * {
 
 /* Rich text editor rides the same field language. */
 .admin-shell .ui-rich-text {
-  border: 1px solid #dcd6ca;
+  border: 1px solid var(--oa-hairline);
   border-radius: var(--oa-radius-md);
   background: var(--oa-surface);
 }
@@ -1073,7 +1078,7 @@ html[lang^='ar'] .admin-login-page * {
 }
 
 .admin-shell .ui-rich-text-toolbar button:hover {
-  background: #f0eadd;
+  background: var(--oa-sunk);
   color: var(--oa-ink);
 }
 
@@ -1353,9 +1358,9 @@ html[lang^='ar'] .admin-login-page * {
 .admin-login-demo {
   margin-top: 18px !important;
   padding: 10px 14px;
-  border: 1px solid #ecdbb5;
+  border: 1px solid var(--oa-gold-line);
   border-radius: var(--oa-radius-md);
-  background: #f8f0e2;
+  background: var(--oa-sage-pale);
   color: var(--oa-gold-deep) !important;
   font-size: 12.5px;
   font-weight: 600;
@@ -1384,7 +1389,7 @@ html[lang^='ar'] .admin-login-page * {
   min-height: 46px;
   margin-top: 7px;
   padding: 10px 14px;
-  border: 1px solid #dcd6ca;
+  border: 1px solid var(--oa-hairline);
   border-radius: var(--oa-radius-md);
   background: var(--oa-surface);
   color: var(--oa-ink);
@@ -1392,9 +1397,9 @@ html[lang^='ar'] .admin-login-page * {
 }
 
 .admin-login-card input:not([type='checkbox']):focus-visible {
-  border-color: var(--oa-blue);
+  border-color: var(--oa-accent);
   outline: none;
-  box-shadow: 0 0 0 2px var(--oa-blue);
+  box-shadow: 0 0 0 2px var(--oa-accent);
 }
 
 .admin-login-card .checkbox-label {
