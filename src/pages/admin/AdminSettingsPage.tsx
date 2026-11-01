@@ -310,7 +310,7 @@ export function AdminSettingsPage() {
                 <input
                   id="theme-primary"
                   type="color"
-                  value={theme.primary || '#b2347a'}
+                  value={theme.primary || '#8a6508'}
                   onChange={(event) => {
                     setThemeText({ ...themeText, primary: event.target.value })
                     updateTheme({ primary: event.target.value })
@@ -321,7 +321,7 @@ export function AdminSettingsPage() {
                   aria-label={settings.theme.primary}
                   aria-invalid={!isValidCssColor(themeText.primary)}
                   value={themeText.primary}
-                  placeholder="#b2347a"
+                  placeholder="#8a6508"
                   onChange={(event) => {
                     const value = event.target.value
                     setThemeText({ ...themeText, primary: value })
@@ -341,7 +341,7 @@ export function AdminSettingsPage() {
                 <input
                   id="theme-accent"
                   type="color"
-                  value={theme.accent || '#b98a2f'}
+                  value={theme.accent || '#a8801c'}
                   onChange={(event) => {
                     setThemeText({ ...themeText, accent: event.target.value })
                     updateTheme({ accent: event.target.value })
@@ -352,7 +352,7 @@ export function AdminSettingsPage() {
                   aria-label={settings.theme.accent}
                   aria-invalid={!isValidCssColor(themeText.accent)}
                   value={themeText.accent}
-                  placeholder="#b98a2f"
+                  placeholder="#a8801c"
                   onChange={(event) => {
                     const value = event.target.value
                     setThemeText({ ...themeText, accent: value })

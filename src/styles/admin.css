@@ -327,7 +327,7 @@ html[lang^='ar'] .admin-login-page * {
   max-width: 62ch;
   margin: 9px 0 0;
   color: var(--oa-stone);
-  font-size: 14.5px;
+  font-size: 14px;
 }
 
 .admin-page-actions {
@@ -477,7 +477,7 @@ html[lang^='ar'] .admin-login-page * {
 .admin-chart-sample {
   margin: 12px 0 0;
   color: var(--oa-gold-deep);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -503,7 +503,7 @@ html[lang^='ar'] .admin-login-page * {
   align-items: flex-start;
   gap: 12px;
   padding: 13px 2px;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .admin-activity + .admin-activity {
@@ -558,7 +558,7 @@ html[lang^='ar'] .admin-login-page * {
 
 .admin-panel-heading h2 {
   margin: 0;
-  font: 600 15.5px/1.4 var(--oa-font-ui);
+  font: 600 16px/1.4 var(--oa-font-ui);
   letter-spacing: -0.005em;
   color: var(--oa-ink);
 }
@@ -576,7 +576,7 @@ html[lang^='ar'] .admin-login-page * {
 .admin-pending p {
   margin: 0 0 8px;
   color: var(--oa-stone);
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .admin-pending .text-link {
@@ -590,7 +590,7 @@ html[lang^='ar'] .admin-login-page * {
   border-radius: var(--oa-radius-md);
   background: var(--oa-sage-pale);
   color: var(--oa-stone);
-  font-size: 13.5px;
+  font-size: 14px;
   text-align: center;
 }
 
@@ -658,6 +658,7 @@ html[lang^='ar'] .admin-login-page * {
 .admin-table {
   width: 100%;
   min-width: 680px;
+  font-variant-numeric: tabular-nums;
   border-collapse: collapse;
   text-align: start;
 }
@@ -673,7 +674,7 @@ html[lang^='ar'] .admin-login-page * {
 .admin-table th {
   padding-top: 2px;
   color: var(--oa-stone);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -693,7 +694,7 @@ html[lang^='ar'] .admin-login-page * {
 }
 
 .admin-table td {
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .admin-table-title {
@@ -716,12 +717,14 @@ html[lang^='ar'] .admin-login-page * {
 
 .admin-table-actions .button,
 .media-card-actions .button {
-  min-height: 34px;
+  min-height: 40px;
   padding: 0 14px;
-  font-size: 12.5px;
+  font-size: 13px;
+  white-space: nowrap;
 }
 
-/* Record states are ink stamps on paper, drawn from the earth ramps. */
+/* Status states are ink stamps on paper: one gold family for live states,
+   clay and espresso reserved for destructive so gold never means "danger". */
 .admin-status {
   display: inline-flex;
   align-items: center;
@@ -730,7 +733,7 @@ html[lang^='ar'] .admin-login-page * {
   border-radius: 999px;
   background: var(--oa-canvas);
   color: var(--oa-stone);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -750,7 +753,7 @@ html[lang^='ar'] .admin-login-page * {
   padding: 0 20px;
   gap: 8px;
   border-radius: 999px;
-  font: 600 13.5px/1 var(--oa-font-ui);
+  font: 600 14px/1 var(--oa-font-ui);
   transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 
@@ -810,8 +813,8 @@ html[lang^='ar'] .admin-login-page * {
 
 .admin-shell .icon-button,
 .admin-login-page .icon-button {
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   border: 1px solid var(--oa-hairline);
   border-radius: 50%;
   background: var(--oa-surface);
@@ -959,7 +962,7 @@ html[lang^='ar'] .admin-login-page * {
   border-radius: 999px;
   background: transparent;
   color: var(--oa-stone);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
   cursor: pointer;
@@ -989,7 +992,7 @@ html[lang^='ar'] .admin-login-page * {
 .field-error {
   margin: 4px 0 0;
   color: var(--oa-error-ink);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -1002,7 +1005,7 @@ html[lang^='ar'] .admin-login-page * {
   border-radius: 999px;
   background: var(--oa-sage-pale);
   color: var(--oa-forest);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -1012,7 +1015,7 @@ html[lang^='ar'] .admin-login-page * {
   align-items: center;
   gap: 10px;
   color: var(--oa-stone);
-  font-size: 13.5px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -1100,7 +1103,7 @@ html[lang^='ar'] .admin-login-page * {
 .admin-shell .ui-rich-text-content {
   min-height: 190px;
   padding: 16px 18px;
-  font-size: 14.5px;
+  font-size: 14px;
   line-height: 1.7;
 }
 
@@ -1169,11 +1172,12 @@ html[lang^='ar'] .admin-login-page * {
 }
 
 .media-card-copy .admin-table-title {
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .media-card-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: center;
   margin-top: 4px;
@@ -1226,7 +1230,7 @@ html[lang^='ar'] .admin-login-page * {
 }
 
 .admin-message-row strong {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -1276,7 +1280,7 @@ html[lang^='ar'] .admin-login-page * {
   margin: 14px 0 0;
   white-space: pre-wrap;
   color: var(--oa-stone);
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.65;
 }
 
@@ -1284,7 +1288,7 @@ html[lang^='ar'] .admin-login-page * {
   display: block;
   margin-bottom: 3px;
   color: var(--oa-stone);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -1306,7 +1310,7 @@ html[lang^='ar'] .admin-login-page * {
   align-items: center;
   gap: 14px;
   padding-block: 12px;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .admin-subscribers-list li + li {
@@ -1372,7 +1376,7 @@ html[lang^='ar'] .admin-login-page * {
   border-radius: var(--oa-radius-md);
   background: var(--oa-sage-pale);
   color: var(--oa-gold-deep) !important;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -1427,13 +1431,13 @@ html[lang^='ar'] .admin-login-page * {
   padding-top: 16px;
   border-top: 1px solid var(--oa-hairline);
   color: var(--oa-stone);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .demo-credentials summary {
   cursor: pointer;
   color: var(--oa-ink);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
 }
 
