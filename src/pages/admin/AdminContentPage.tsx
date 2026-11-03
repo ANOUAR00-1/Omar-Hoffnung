@@ -20,8 +20,14 @@ export function AdminContentPage() {
     setTitleLead(override.titleLead)
     setTitleAccent(override.titleAccent)
     setBody(override.body)
-    setSaved(false)
   }, [locale, override.titleLead, override.titleAccent, override.body])
+
+  // Kept separate from the field re-sync: saving changes the override, and
+  // clearing the flag in the same effect unmounted the confirmation before it
+  // ever painted.
+  useEffect(() => {
+    setSaved(false)
+  }, [locale])
 
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()

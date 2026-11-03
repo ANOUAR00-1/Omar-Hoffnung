@@ -1611,3 +1611,235 @@ html[lang^='ar'] .admin-login-page * {
     padding: 28px 22px 24px;
   }
 }
+
+/* ── 13. Wizard dialog — the stepped record editor ─────────────────────── */
+.admin-shell .ui-dialog.admin-wizard {
+  width: min(760px, calc(100vw - 40px));
+}
+
+.admin-shell .ui-dialog .ui-modal.admin-wizard__sheet {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  overflow: hidden;
+}
+
+.admin-wizard__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 22px 26px 0;
+}
+
+.admin-wizard__tile {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  border: 1px solid var(--oa-hairline);
+  border-radius: var(--oa-radius-md);
+  background: var(--oa-canvas);
+  color: var(--oa-accent);
+}
+
+.admin-wizard__titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-wizard__titles h2 {
+  margin: 0;
+  font: 600 18px/1.35 var(--oa-font-ui);
+  letter-spacing: -0.01em;
+  color: var(--oa-ink);
+}
+
+.admin-wizard__titles p {
+  margin: 3px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--oa-stone);
+}
+
+.admin-wizard__close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border: 1px solid var(--oa-hairline);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--oa-stone);
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.admin-wizard__close:hover {
+  border-color: var(--oa-silver);
+  background: var(--oa-sunk);
+  color: var(--oa-ink);
+}
+
+/* Numbered discs joined by a hairline: the console's reading of the reference's
+   progress rail. Every step is a button, so nobody is trapped by the wizard. */
+.admin-wizard__rail {
+  padding: 18px 26px 0;
+}
+
+.admin-wizard__rail ol {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-wizard__rail li {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-wizard__step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--oa-radius-sm);
+  background: transparent;
+  color: var(--oa-stone);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+
+.admin-wizard__step:hover {
+  color: var(--oa-ink);
+}
+
+.admin-wizard__num {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  border: 1px solid var(--oa-silver);
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--oa-stone);
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.admin-wizard__step.is-current {
+  color: var(--oa-ink);
+  font-weight: 600;
+}
+
+.admin-wizard__step.is-current .admin-wizard__num {
+  border-color: var(--oa-ink);
+  background: var(--oa-ink);
+  color: var(--oa-canvas);
+}
+
+.admin-wizard__step.is-done .admin-wizard__num {
+  border-color: var(--oa-accent);
+  color: var(--oa-accent);
+}
+
+.admin-wizard__step.is-problem .admin-wizard__num {
+  border-color: var(--oa-clay);
+  background: var(--oa-clay);
+  color: #fff;
+}
+
+.admin-wizard__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 26px 10px;
+}
+
+/* The form wraps body and footer so the save button is a real submit inside
+   it, and "Suivant" can never inherit that default action. */
+.admin-wizard__form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.admin-wizard__step-title {
+  margin: 0 0 16px;
+  font: 600 11px/1.4 var(--oa-font-ui);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--oa-accent);
+}
+
+.admin-wizard__step-title:focus,
+.admin-wizard__step-title:focus-visible {
+  outline: none;
+}
+
+.admin-wizard__foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 26px 20px;
+  border-top: 1px solid var(--oa-hairline);
+  background: var(--oa-canvas);
+}
+
+.admin-wizard__foot .admin-wizard__note {
+  margin: 0;
+  margin-inline-end: auto;
+  max-width: 46ch;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--oa-error-ink);
+}
+
+.admin-form-hint {
+  margin-block-start: 4px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--oa-stone);
+}
+
+@media (max-width: 640px) {
+  .admin-wizard__head,
+  .admin-wizard__rail,
+  .admin-wizard__body,
+  .admin-wizard__foot {
+    padding-inline: 18px;
+  }
+
+  .admin-wizard__step {
+    font-size: 12px;
+  }
+
+  .admin-wizard__rail ol {
+    gap: 2px;
+  }
+
+  .admin-wizard__foot {
+    flex-wrap: wrap;
+  }
+
+  .admin-wizard__foot .admin-wizard__note {
+    flex-basis: 100%;
+    order: -1;
+    margin-inline-end: 0;
+  }
+}

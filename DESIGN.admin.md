@@ -70,7 +70,12 @@ Radii 8 / 6 / 4 px, plus the pill for actions and the language switch. Shadows a
 - **Tables** — hairline row rules, uppercase 11 px headers, `tr:last-child td` loses its bottom border, hover fills `--oa-sunk`.
 - **Status stamps** — ink on gold paper for live states, clay/espresso for destructive. They are labels, not badges with glow.
 - **Dashboard** — the chart's colours come from CSS tokens read in JS. Change a value, never a name.
-- **Modal** — in-place `<dialog>`, so it inherits the console's tokens by ancestry; Escape and backdrop click both close it.
+- **Modal** — in-place `<dialog>`, so it inherits the console's tokens by ancestry; Escape and backdrop click both close it. Used for destructive confirmations only.
+- **Wizard dialog** — `AdminWizardDialog.tsx` is how every record is created or edited. Header: icon tile, title, one-line instruction, circular close. Then a numbered step rail, then one step's fields, then a footer of Annuler / Retour / Suivant / Enregistrer. Steps are real domains, never padding: collections get Texte · Image et publication; blog gets Texte · Contenu · Publication; media gets Image · Classement.
+  - The rail is **navigation, not a gate**. Every step is a button and Suivant never blocks. A step turns clay with a `!` only when it holds something that will actually stop the save, so the mark is a promise about Enregistrer, not a judgement about completeness.
+  - The form wraps the body **and** the footer. That is deliberate: if "Suivant" and "Enregistrer" share one DOM node, React swaps the attributes in place and the browser runs the click's default action *after* the node has become a submit — so advancing a step silently saved the record. Distinct `key`s plus a real `<form>` ancestor prevent it.
+  - Validation is app-level, never native. Forms carry `noValidate`; the console renders its own `.field-error` and footer note. A malformed image link or a `data:` URI is refused with an explanation, and an out-of-range rating is clamped rather than dropped — the clamp in `AdminCollectionPage` was unreachable while native validation blocked the submit.
+  - Inside the dialog: focus moves to the step title on change so screen readers announce the new step; Escape closes and cancels; the body scrolls while the header, rail and footer stay put.
 - **Login** — outside the shell but inside the same token scope; the honesty notice ("local demo, not secured for production") stays in the layout, never a banner.
 - **Theme tab** — its colour swatches fall back to the design-system gold they stand for, and its intro says the settings apply to the public pages *and* this console.
 
