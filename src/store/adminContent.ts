@@ -1,8 +1,9 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { content, classroomImages, type Locale } from '../data/content'
+import { type Locale } from '../data/content'
 import { blogPosts as seedBlogPosts, type BlogPost } from '../data/phase4'
 import { seedDemoRecords } from '../data/demoRecords'
+import { seedCourseRecords } from '../data/seedRecords'
 import { newId } from '../lib/id'
 
 export type AdminCollection = 'courses' | 'stories' | 'team' | 'testimonials'
@@ -18,22 +19,6 @@ export type AdminRecord = {
 }
 export type ManagedBlogPost = BlogPost & { status: PublishState }
 export type AdminActivity = { id: string; action: 'created' | 'updated' | 'deleted'; item: string; at: string }
-
-const locales: Locale[] = ['fr', 'en', 'ar']
-
-function seedCourseRecords(): AdminRecord[] {
-  return content.fr.courses.levels.map((course, index) => ({
-    id: `course-${course.code.toLowerCase().replace('/', '-')}`,
-    translations: Object.fromEntries(locales.map((locale) => {
-      const level = content[locale].courses.levels[index]
-      return [locale, { title: level.name, label: level.code, summary: level.focus, body: level.body }]
-    })) as Record<Locale, LocalizedAdminText>,
-    imageUrl: classroomImages.lesson,
-    status: 'published',
-    rating: 0,
-    updatedAt: new Date().toISOString(),
-  }))
-}
 
 function createActivity(action: AdminActivity['action'], item: string): AdminActivity {
   return { id: newId(), action, item, at: new Date().toISOString() }

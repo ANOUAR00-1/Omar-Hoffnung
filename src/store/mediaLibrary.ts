@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { classroomImages } from '../data/content'
+import { seedMediaEntries } from '../data/seedRecords'
 import { newId } from '../lib/id'
 
 export type MediaEntry = {
@@ -18,12 +18,7 @@ type MediaLibraryState = {
   deleteEntry: (id: string) => void
 }
 
-const seedEntries: MediaEntry[] = [
-  { id: 'seed-classroom', url: classroomImages.classroom, alt: 'Learners talking together in a bright classroom', folder: 'classrooms', createdAt: new Date(0).toISOString() },
-  { id: 'seed-lesson', url: classroomImages.lesson, alt: 'A classroom prepared for learning together', folder: 'classrooms', createdAt: new Date(0).toISOString() },
-  { id: 'seed-students', url: classroomImages.students, alt: 'Learners working together in a classroom', folder: 'students', createdAt: new Date(0).toISOString() },
-  { id: 'seed-group', url: classroomImages.group, alt: 'Learners sharing ideas around a table', folder: 'students', createdAt: new Date(0).toISOString() },
-]
+const seedEntries = seedMediaEntries()
 
 function isStoredEntry(value: unknown): value is MediaEntry {
   if (typeof value !== 'object' || value === null) return false
