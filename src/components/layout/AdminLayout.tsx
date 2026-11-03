@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet } from 'react-router-dom'
-import { BookOpenText, ChartNoAxesCombined, ClipboardList, FileText, GraduationCap, Images, LogOut, MessageSquare, Settings, Users, UsersRound } from 'lucide-react'
+import { BookOpenText, ChartNoAxesCombined, FileText, GraduationCap, Images, LayoutTemplate, LogOut, MessageSquare, Settings, Users, UsersRound } from 'lucide-react'
 import { getAdminCopy } from '../../data/adminCopy'
 import { useAdminLocaleValue } from '../../store/adminLocale'
 import { useAdminSession } from '../../store/adminSession'
@@ -11,7 +11,7 @@ export function AdminLayout() {
   const logout = useAdminSession((state) => state.logout)
   const nav = [
     { to:'/admin', label:copy.dashboard, icon:ChartNoAxesCombined, end:true },
-    { to:'/admin/content', label:copy.content, icon:ClipboardList },
+    { to:'/admin/landing', label:copy.landing.title, icon:LayoutTemplate },
     { to:'/admin/courses', label:copy.collections.courses, icon:GraduationCap },
     { to:'/admin/stories', label:copy.collections.stories, icon:BookOpenText },
     { to:'/admin/team', label:copy.collections.team, icon:UsersRound },

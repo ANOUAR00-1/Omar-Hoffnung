@@ -16,7 +16,7 @@ const ContactPage = lazy(() => import('./pages/public/ContactPage').then((module
 const NotFoundPage = lazy(() => import('./pages/public/NotFoundPage').then((module) => ({ default: module.NotFoundPage })))
 const AdminLoginPage = lazy(() => import('./pages/admin/AdminLoginPage').then((module) => ({ default: module.AdminLoginPage })))
 const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage').then((module) => ({ default: module.AdminDashboardPage })))
-const AdminContentPage = lazy(() => import('./pages/admin/AdminContentPage').then((module) => ({ default: module.AdminContentPage })))
+const AdminLandingPage = lazy(() => import('./pages/admin/AdminLandingPage').then((module) => ({ default: module.AdminLandingPage })))
 const AdminCollectionPage = lazy(() => import('./pages/admin/AdminCollectionPage').then((module) => ({ default: module.AdminCollectionPage })))
 const AdminBlogPage = lazy(() => import('./pages/admin/AdminBlogPage').then((module) => ({ default: module.AdminBlogPage })))
 const AdminMessagesPage = lazy(() => import('./pages/admin/AdminMessagesPage').then((module) => ({ default: module.AdminMessagesPage })))
@@ -52,7 +52,7 @@ export function App() {
       <Route element={<RequireAdmin />}>
         <Route element={<AdminLayout />}>
           <Route index element={<LazyPage><AdminDashboardPage /></LazyPage>} />
-          <Route path="content" element={<LazyPage><AdminContentPage /></LazyPage>} />
+          <Route path="landing" element={<LazyPage><AdminLandingPage /></LazyPage>} />
           <Route path="courses" element={<LazyPage><AdminCollectionPage collection="courses" /></LazyPage>} />
           <Route path="stories" element={<LazyPage><AdminCollectionPage collection="stories" /></LazyPage>} />
           <Route path="team" element={<LazyPage><AdminCollectionPage collection="team" /></LazyPage>} />

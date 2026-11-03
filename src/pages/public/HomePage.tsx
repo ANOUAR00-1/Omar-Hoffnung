@@ -23,25 +23,12 @@ import {
 } from 'lucide-react'
 import { SwissAccordion } from '../../components/ui/SwissAccordion'
 import { SwissAccentTitle } from '../../components/ui/SwissAccentTitle'
-import { getContent, classroomImages, heroImages, type Locale } from '../../data/content'
+import { type Locale } from '../../data/content'
 import { seedDemoRecords } from '../../data/demoRecords'
-import { heroSlides } from '../../data/heroSlides'
-import { getLandingCopy, whatsappHref } from '../../data/landingCopy'
-import { getPhase4Content } from '../../data/phase4'
+import { whatsappHref } from '../../data/landingCopy'
 import { getLocalizedAdminText, useAdminContent } from '../../store/adminContent'
 import { useSiteSettings } from '../../store/siteSettings'
-
-/* Showcase imagery — swap for real school photography when available. */
-const IMG_CLASSROOM =
-  'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1600&q=85'
-const IMG_STUDY_DESK =
-  'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=1200&q=85'
-const IMG_STUDENTS =
-  'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1200&q=85'
-const IMG_BOOKS =
-  'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=900&q=85'
-
-const PROCESS_IMAGES = [classroomImages.group, classroomImages.lesson, classroomImages.classroom, IMG_BOOKS]
+import { useHeroSlides, useLandingCopy, useLandingImages } from '../../lib/landingResolver'
 
 const DIFFERENCE_ICONS = [MapPin, HeartHandshake, BookOpenCheck, MessageCircle]
 
@@ -74,41 +61,24 @@ gsap.registerPlugin(useGSAP)
 export function HomePage() {
   const { i18n } = useTranslation()
   const locale = (i18n.language.split('-')[0] || 'fr') as Locale
-  const copy = getContent(locale)
-  const l = getLandingCopy(locale)
-  const contact = getPhase4Content(locale).contact
+  // `l`, `copy` and `contact` carry the console's overrides over the authored
+  // modules; reading an untouched path returns the text still in source.
+  const { l, c: copy, p } = useLandingCopy(locale)
+  const contact = p.contact
+  const image = useLandingImages(locale)
   // Arabic mirrors the deck: the fan and its arrow glyphs flip with the page.
   const isRtl = locale === 'ar'
   const general = useSiteSettings((state) => state.general)
   const address = general.address[locale] || general.address.fr
-  const heroOverrides = useAdminContent((state) => state.heroOverrides)
   const testimonialRecords = useAdminContent((state) => state.records.testimonials)
 
   const reducedMotion = usePrefersReducedMotion()
   const [currentSlide, setCurrentSlide] = useState(0)
   const [autoPlay, setAutoPlay] = useState(true)
 
-  // Hero copy comes from the trilingual heroSlides data; the admin "Content"
-  // editor overrides the first slide so the panel is actually wired to the site.
-  const slides = useMemo(() => {
-    const base = heroSlides[locale]
-    const override = heroOverrides[locale]
-    if (!override) return base
-    return base.map((slide, index) =>
-      index === 0
-        ? {
-            ...slide,
-            titleLead: override.titleLead || slide.titleLead,
-            titleAccent: override.titleAccent || slide.titleAccent,
-            // Keep the authored highlight parts until the admin actually
-            // changes the copy; the seeded override repeats the same text.
-            body: override.body && override.body !== slide.body.map((part) => part.text).join('')
-              ? [{ text: override.body }]
-              : slide.body,
-          }
-        : slide,
-    )
-  }, [locale, heroOverrides])
+  // Every hero slide is editable from the console; the resolver falls back to
+  // the authored trilingual copy for the fields nobody touched.
+  const slides = useHeroSlides(locale)
 
   // Auto-advance stops for reduced motion and as soon as the visitor takes over.
   useEffect(() => {
@@ -290,7 +260,7 @@ export function HomePage() {
               {slides.map((slide, index) => (
                 <img
                   key={`${locale}-${index}`}
-                  src={heroImages[slide.image]}
+                  src={slide.imageUrl}
                   alt=""
                   loading={index === 0 ? 'eager' : 'lazy'}
                   className={index === currentSlide ? 'is-active' : ''}
@@ -406,21 +376,21 @@ export function HomePage() {
 
           <div className="pk-showcase__grid">
             <div className="pk-img-card pk-img-card--rect-lg" tabIndex={0} aria-label={l.home.showcaseImg1}>
-              <img src={IMG_CLASSROOM} alt={l.home.showcaseImg1Alt} loading="lazy" />
+              <img src={image('img.showcase.0')} alt={l.home.showcaseImg1Alt} loading="lazy" />
               <span className="pk-img-card__label">{l.home.showcaseImg1}</span>
             </div>
 
             <div className="pk-img-card pk-img-card--pill" tabIndex={0} aria-label={l.home.showcaseImg2Badge}>
-              <img src={IMG_STUDY_DESK} alt={l.home.showcaseImg2Alt} loading="lazy" />
+              <img src={image('img.showcase.1')} alt={l.home.showcaseImg2Alt} loading="lazy" />
               <div className="pk-pill-badge" aria-hidden="true">{l.home.showcaseImg2Badge}</div>
             </div>
 
             <div className="pk-img-card pk-img-card--circle" tabIndex={0} aria-label={copy.common.studentsAlt}>
-              <img src={IMG_STUDENTS} alt={l.home.showcaseImg3Alt} loading="lazy" />
+              <img src={image('img.showcase.2')} alt={l.home.showcaseImg3Alt} loading="lazy" />
             </div>
 
             <div className="pk-img-card pk-img-card--rect-wide" tabIndex={0} aria-label={l.home.showcaseImg4}>
-              <img src={IMG_BOOKS} alt={l.home.showcaseImg4Alt} loading="lazy" />
+              <img src={image('img.showcase.3')} alt={l.home.showcaseImg4Alt} loading="lazy" />
               <span className="pk-img-card__label">{l.home.showcaseImg4}</span>
             </div>
           </div>
@@ -559,7 +529,7 @@ export function HomePage() {
             </div>
 
             <div className="pk-journey__media">
-              <img src={heroImages.students} alt={copy.common.studentsAlt} loading="lazy" />
+              <img src={image('img.journey.main')} alt={copy.common.studentsAlt} loading="lazy" />
             </div>
           </div>
 
@@ -590,7 +560,7 @@ export function HomePage() {
                   </div>
 
                   <div className="pk-journey__row-media">
-                    <img src={PROCESS_IMAGES[index]} alt="" loading="lazy" />
+                    <img src={image(`img.journey.${index}`)} alt="" loading="lazy" />
                   </div>
                 </li>
               ),

@@ -71,16 +71,16 @@ describe('admin content persistence', () => {
 
   it('repairs a stored payload that is missing collections', async () => {
     stubStorage({
-      'oh-admin-content': JSON.stringify({ state: { records: {}, blogPosts: [], activities: [] }, version: 5 }),
+      // v3-era payloads also carried `heroOverrides`; the home page copy moved
+      // to the landing store, so a stale key must be dropped, not merged.
+      'oh-admin-content': JSON.stringify({ state: { records: {}, blogPosts: [], activities: [], heroOverrides: { fr: { titleLead: 'X', titleAccent: 'Y', body: 'Z' } } }, version: 5 }),
     })
     const useAdminContent = await loadAdminContent()
     const state = useAdminContent.getState()
     for (const collection of ['courses', 'stories', 'team', 'testimonials'] as const) {
       expect(Array.isArray(state.records[collection])).toBe(true)
     }
-    expect(state.heroOverrides.fr.titleLead).toBeTruthy()
-    expect(state.heroOverrides.en.titleLead).toBeTruthy()
-    expect(state.heroOverrides.ar.titleLead).toBeTruthy()
+    expect('heroOverrides' in state).toBe(false)
   })
 
   it('demotes stored example records instead of publishing them', async () => {

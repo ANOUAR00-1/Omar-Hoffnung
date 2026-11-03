@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { Phone, X, MessageCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { getContent, type Locale } from '../../data/content'
-import { getPhase4Content } from '../../data/phase4'
-import { getLandingCopy, whatsappHref } from '../../data/landingCopy'
+import { type Locale } from '../../data/content'
+import { whatsappHref } from '../../data/landingCopy'
+import { useLandingCopy } from '../../lib/landingResolver'
 import { lockBodyScroll } from '../../lib/scrollLock'
 import { useSiteSettings } from '../../store/siteSettings'
 import { ContactForm } from './ContactForm'
@@ -16,9 +16,8 @@ interface ContactDrawerProps {
 export function ContactDrawer({ open, onClose }: ContactDrawerProps) {
   const { i18n } = useTranslation()
   const locale = (i18n.language.split('-')[0] || 'fr') as Locale
-  const site = getContent(locale)
-  const copy = getPhase4Content(locale).contact
-  const l = getLandingCopy(locale)
+  const { l, c: site, p } = useLandingCopy(locale)
+  const copy = p.contact
   const general = useSiteSettings((state) => state.general)
   const whatsapp = whatsappHref(general.phoneHref)
   const closeRef = useRef<HTMLButtonElement>(null)

@@ -2,9 +2,9 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ArrowUpLeft, ArrowUpRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { classroomImages, getContent, type Locale } from '../../data/content'
-import { getPhase4Content } from '../../data/phase4'
-import { getLandingCopy, whatsappHref } from '../../data/landingCopy'
+import { type Locale } from '../../data/content'
+import { whatsappHref } from '../../data/landingCopy'
+import { useLandingCopy, useLandingImages } from '../../lib/landingResolver'
 import { useSiteSettings } from '../../store/siteSettings'
 import { useSubmissions } from '../../store/submissions'
 import { ContactDrawer } from '../ui/ContactDrawer'
@@ -13,10 +13,10 @@ export function SwissFooter() {
   const { i18n } = useTranslation()
   const locale = (i18n.language.split('-')[0] || 'fr') as Locale
   const isRtl = locale === 'ar'
-  const copy = getContent(locale)
-  const blog = getPhase4Content(locale).blog
-  const contact = getPhase4Content(locale).contact
-  const l = getLandingCopy(locale)
+  const { l, c: copy, p } = useLandingCopy(locale)
+  const blog = p.blog
+  const contact = p.contact
+  const image = useLandingImages(locale)
   const general = useSiteSettings((state) => state.general)
   const subscribe = useSubmissions((state) => state.subscribe)
 
@@ -71,7 +71,7 @@ export function SwissFooter() {
           <Link to="/" className="sw-footer__wordmark" aria-label={l.nav.brandAria}>
             {brandHead}
           </Link>
-          <img className="sw-footer__plate" src={classroomImages.classroom} alt="" loading="lazy" />
+          <img className="sw-footer__plate" src={image('img.footer.plate')} alt="" loading="lazy" />
           <nav className="sw-footer__rail" aria-label={l.nav.aria}>
             {rail.map((item) => (
               <Link key={item.label} to={item.to}>{item.label}</Link>

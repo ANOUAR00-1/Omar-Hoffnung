@@ -2,7 +2,6 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { content, classroomImages, type Locale } from '../data/content'
 import { blogPosts as seedBlogPosts, type BlogPost } from '../data/phase4'
-import { heroSlides } from '../data/heroSlides'
 import { seedDemoRecords } from '../data/demoRecords'
 import { newId } from '../lib/id'
 
@@ -19,7 +18,6 @@ export type AdminRecord = {
 }
 export type ManagedBlogPost = BlogPost & { status: PublishState }
 export type AdminActivity = { id: string; action: 'created' | 'updated' | 'deleted'; item: string; at: string }
-export type HeroOverride = { titleLead: string; titleAccent: string; body: string }
 
 const locales: Locale[] = ['fr', 'en', 'ar']
 
@@ -35,13 +33,6 @@ function seedCourseRecords(): AdminRecord[] {
     rating: 0,
     updatedAt: new Date().toISOString(),
   }))
-}
-
-function seedHeroOverrides(): Record<Locale, HeroOverride> {
-  return Object.fromEntries(locales.map((locale) => {
-    const firstSlide = heroSlides[locale][0]
-    return [locale, { titleLead: firstSlide.titleLead, titleAccent: firstSlide.titleAccent, body: firstSlide.body.map((part) => part.text).join('') }]
-  })) as Record<Locale, HeroOverride>
 }
 
 function createActivity(action: AdminActivity['action'], item: string): AdminActivity {
@@ -80,10 +71,8 @@ function sanitizePersistedAdminContent(persisted: unknown) {
   const state = (typeof persisted === 'object' && persisted !== null ? persisted : {}) as Partial<{
     records: Record<AdminCollection, AdminRecord[]>
     blogPosts: ManagedBlogPost[]
-    heroOverrides: Record<Locale, HeroOverride>
     activities: AdminActivity[]
   }>
-  const seeds = seedHeroOverrides()
   const starterRecords = seedDemoRecords()
   const collections = ['courses', 'stories', 'team', 'testimonials'] as AdminCollection[]
   const records = Object.fromEntries(collections.map((collection) => {
@@ -106,20 +95,6 @@ function sanitizePersistedAdminContent(persisted: unknown) {
   return {
     records,
     blogPosts: Array.isArray(state.blogPosts) ? state.blogPosts.filter(isStoredBlogPost) : [],
-    heroOverrides: Object.fromEntries(locales.map((locale) => {
-      const stored = state.heroOverrides?.[locale] as (Partial<HeroOverride> & { title?: string }) | undefined
-      const seed = seeds[locale]
-      // v3 stored a single `title`; carry a custom value onto the accent line
-      // so an existing admin edit survives the migration.
-      const storedAccent = typeof stored?.titleAccent === 'string' && stored.titleAccent
-        ? stored.titleAccent
-        : typeof stored?.title === 'string' && stored.title ? stored.title : seed.titleAccent
-      return [locale, {
-        titleLead: typeof stored?.titleLead === 'string' && stored.titleLead ? stored.titleLead : seed.titleLead,
-        titleAccent: storedAccent,
-        body: typeof stored?.body === 'string' && stored.body ? stored.body : seed.body,
-      }]
-    })) as Record<Locale, HeroOverride>,
     activities: Array.isArray(state.activities) ? state.activities.slice(0, 12) : [],
   }
 }
@@ -127,19 +102,16 @@ function sanitizePersistedAdminContent(persisted: unknown) {
 type AdminContentState = {
   records: Record<AdminCollection, AdminRecord[]>
   blogPosts: ManagedBlogPost[]
-  heroOverrides: Record<Locale, HeroOverride>
   activities: AdminActivity[]
   saveRecord: (collection: AdminCollection, record: AdminRecord) => void
   deleteRecord: (collection: AdminCollection, id: string) => void
   saveBlogPost: (post: ManagedBlogPost) => void
   deleteBlogPost: (slug: string) => void
-  saveHeroOverride: (locale: Locale, override: HeroOverride) => void
 }
 
 export const useAdminContent = create<AdminContentState>()(persist((set) => ({
   records: { courses: seedCourseRecords(), ...seedDemoRecords() },
   blogPosts: seedBlogPosts.map((post) => ({ ...post, status: 'published' })),
-  heroOverrides: seedHeroOverrides(),
   activities: [],
   saveRecord: (collection, record) => set((state) => {
     const exists = state.records[collection].some((item) => item.id === record.id)
@@ -180,10 +152,6 @@ export const useAdminContent = create<AdminContentState>()(persist((set) => ({
       activities: [createActivity('deleted', title), ...state.activities].slice(0, 12),
     }
   }),
-  saveHeroOverride: (locale, override) => set((state) => ({
-    heroOverrides: { ...state.heroOverrides, [locale]: override },
-    activities: [createActivity('updated', 'Accueil · Hero'), ...state.activities].slice(0, 12),
-  })),
 }), {
   name: 'oh-admin-content',
   version: 5,

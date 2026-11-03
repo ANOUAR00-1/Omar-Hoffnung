@@ -2,20 +2,20 @@ import { useState, useEffect, useRef } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Menu, X } from 'lucide-react'
-import { getContent } from '../../data/content'
-import { getLandingCopy } from '../../data/landingCopy'
+import { type Locale } from '../../data/content'
+import { useLandingCopy } from '../../lib/landingResolver'
 import { lockBodyScroll } from '../../lib/scrollLock'
 
 export function SwissNav() {
   const { i18n } = useTranslation()
+  const locale = (i18n.language.split('-')[0] || 'fr') as Locale
   const location = useLocation()
   const [isScrolled, setIsScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
 
-  const copy = getContent(i18n.language)
-  const l = getLandingCopy(i18n.language)
+  const { l, c: copy } = useLandingCopy(locale)
   const navLinks = [
     { to: '/', label: copy.common.home },
     { to: '/courses', label: copy.common.courses },
