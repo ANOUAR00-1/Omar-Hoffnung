@@ -8,6 +8,7 @@ export function AdminLayout() {
   const locale = useAdminLocaleValue()
   const copy = getAdminCopy(locale)
   const email = useAdminSession((state) => state.email)
+  const mode = useAdminSession((state) => state.mode)
   const signOut = useAdminSession((state) => state.signOut)
   const nav = [
     { to:'/admin', label:copy.dashboard, icon:ChartNoAxesCombined, end:true },
@@ -29,7 +30,7 @@ export function AdminLayout() {
       <Link className="admin-back" to="/"><LogOut size={17} aria-hidden="true" />{copy.backToSite}</Link>
     </aside>
     <section className="admin-content">
-      <header className="admin-topbar"><span className="admin-mode-label">{copy.login.demoBadge}</span><span className="admin-user-email">{email}</span><button className="button button-outline admin-logout" type="button" onClick={() => void signOut()}><LogOut size={16} />{copy.logout}</button></header>
+      <header className="admin-topbar"><span className="admin-mode-label">{mode === 'server' ? copy.login.serverBadge : copy.login.demoBadge}</span><span className="admin-user-email">{email}</span><button className="button button-outline admin-logout" type="button" onClick={() => void signOut()}><LogOut size={16} />{copy.logout}</button></header>
       <Outlet />
     </section>
   </div>
