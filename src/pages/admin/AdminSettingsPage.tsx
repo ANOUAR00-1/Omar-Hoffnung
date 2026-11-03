@@ -5,10 +5,13 @@ import { useAdminLocale, useAdminLocaleValue } from '../../store/adminLocale'
 import { type Locale } from '../../data/content'
 import { useSiteSettings, type EmailSettings, type GeneralSettings, type SeoRouteKey } from '../../store/siteSettings'
 import { demoAdminCredentials } from '../../store/adminSession'
+import { publishLocal, pullServer, sessionStatus, type PublishOutcome } from '../../lib/contentClient'
 import { Modal } from '../../components/ui'
 import { AdminPageHeader } from '../../components/admin/AdminPrimitives'
 
-type SettingsTab = 'general' | 'seo' | 'theme' | 'languages' | 'users' | 'email'
+type SettingsTab = 'general' | 'seo' | 'theme' | 'languages' | 'publish' | 'users' | 'email'
+
+type ServerState = 'unknown' | 'online' | 'signed-out' | 'offline'
 
 const seoRoutes: { key: SeoRouteKey; navKey: string }[] = [
   { key: '/', navKey: 'nav.home' },
@@ -42,6 +45,44 @@ export function AdminSettingsPage() {
   const [tab, setTab] = useState<SettingsTab>('general')
   const [saved, setSaved] = useState('')
   const [confirmReset, setConfirmReset] = useState(false)
+  const [server, setServer] = useState<ServerState>('unknown')
+  const [serverEmail, setServerEmail] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [outcome, setOutcome] = useState('')
+
+  const checkServer = async () => {
+    setBusy(true)
+    const status = await sessionStatus()
+    setServer(status.state === 'online' ? 'online' : status.state)
+    setServerEmail(status.email)
+    setBusy(false)
+  }
+
+  // Opening the tab is the moment an operator wants the truth about the
+  // connection, so the probe runs on entry rather than behind a button only.
+  useEffect(() => {
+    if (tab === 'publish') void checkServer()
+  }, [tab])
+
+  const runPublish = async (action: 'publish' | 'pull') => {
+    setBusy(true)
+    setOutcome(settings.publish.busy)
+    const result: PublishOutcome = action === 'publish' ? await publishLocal() : await pullServer()
+    setOutcome(
+      result.ok
+        ? action === 'publish'
+          ? settings.publish.published
+          : settings.publish.pulled
+        : result.reason === 'conflict'
+          ? settings.publish.conflict
+          : result.reason === 'rejected'
+            ? settings.publish.rejected
+            : result.reason === 'unauthorized'
+              ? settings.publish.unauthorized
+              : settings.publish.offline,
+    )
+    setBusy(false)
+  }
 
   const general = useSiteSettings((state) => state.general)
   const theme = useSiteSettings((state) => state.theme)
@@ -111,6 +152,7 @@ export function AdminSettingsPage() {
     { key: 'seo', label: settings.tabs.seo },
     { key: 'theme', label: settings.tabs.theme },
     { key: 'languages', label: settings.tabs.languages },
+    { key: 'publish', label: settings.tabs.publish },
     { key: 'users', label: settings.tabs.users },
     { key: 'email', label: settings.tabs.email },
   ]
@@ -446,6 +488,34 @@ export function AdminSettingsPage() {
             </select>
             <p className="admin-form-hint">{settings.languages.consoleNote}</p>
           </div>
+        </section>
+      )}
+
+      {tab === 'publish' && (
+        <section className="admin-panel" aria-label={settings.tabs.publish}>
+          <div className="admin-panel-heading">
+            <h2>{settings.publish.title}</h2>
+            <span className={`admin-status ${server === 'online' ? 'is-published' : ''}`}>
+              {server === 'unknown' ? settings.publish.check : server === 'online' ? settings.publish.online : server === 'signed-out' ? settings.publish.signedOut : settings.publish.offline}
+            </span>
+          </div>
+          <p className="admin-notice">{settings.publish.intro}</p>
+          {serverEmail && <p className="admin-form-hint">{serverEmail}</p>}
+
+          <div className="admin-publish-actions">
+            <button type="button" className="button button-primary" disabled={busy} onClick={() => void runPublish('publish')}>
+              {settings.publish.publish}
+            </button>
+            <button type="button" className="button button-outline" disabled={busy} onClick={() => void runPublish('pull')}>
+              {settings.publish.pull}
+            </button>
+            <button type="button" className="button button-outline" disabled={busy} onClick={() => void checkServer()}>
+              {settings.publish.check}
+            </button>
+          </div>
+
+          <p className="admin-publish-status" role="status" aria-live="polite">{outcome}</p>
+          <p className="admin-notice">{settings.publish.privacy}</p>
         </section>
       )}
 

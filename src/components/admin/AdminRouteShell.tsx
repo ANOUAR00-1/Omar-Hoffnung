@@ -1,8 +1,10 @@
 import { useEffect } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useAdminLocaleValue } from '../../store/adminLocale'
 import { useAdminSession } from '../../store/adminSession'
 import { isDemoAdminEnabled } from '../../lib/adminEnv'
+import { sessionStatus } from '../../lib/contentClient'
 import { applyThemeSettings, useSiteSettings } from '../../store/siteSettings'
 
 export function AdminLocaleShell() {
@@ -30,10 +32,37 @@ export function AdminLocaleShell() {
 }
 
 export function RequireAdmin() {
+  const { t } = useTranslation()
   const authenticated = useAdminSession((state) => state.authenticated)
+  const mode = useAdminSession((state) => state.mode)
+  const ready = useAdminSession((state) => state.ready)
+  const adopt = useAdminSession((state) => state.adopt)
+  const checked = useAdminSession((state) => state.checked)
   const location = useLocation()
-  // Defense in depth: even a forged session flag can't enter /admin when the
-  // demo build flag is off. Production needs real backend auth here.
-  if (!isDemoAdminEnabled || !authenticated) return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />
+
+  // The session cookie is the truth on a reload; the flag in memory is not.
+  // One probe per mount, and the guard waits for it instead of bouncing a
+  // signed-in operator back to the login screen.
+  useEffect(() => {
+    if (ready) return
+    let cancelled = false
+    void sessionStatus().then((status) => {
+      if (cancelled) return
+      if (status.state === 'online' && status.email) adopt(status.email)
+      else checked()
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [ready, adopt, checked])
+
+  if (!ready) return <main className="route-loading" role="status" aria-live="polite">{t('ui.loading')}</main>
+
+  // Defense in depth: a demo flag forged into the store still cannot open
+  // /admin in a build where the demo is switched off. Real sessions are judged
+  // by the server, which is what answered for them.
+  if (!authenticated || (mode === 'demo' && !isDemoAdminEnabled)) {
+    return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />
+  }
   return <Outlet />
 }

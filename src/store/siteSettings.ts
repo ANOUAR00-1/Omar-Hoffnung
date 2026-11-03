@@ -35,6 +35,7 @@ type SiteSettingsState = {
   updateSeoRoute: (route: SeoRouteKey, patch: { title: string; description: string }) => void
   updateSeoDefaults: (patch: { defaultTitle: string; defaultDescription: string; keywords: string }) => void
   updateEmail: (patch: Partial<EmailSettings>) => void
+  applyRemote: (settings: unknown) => void
   resetAll: () => void
 }
 
@@ -161,6 +162,9 @@ export const useSiteSettings = create<SiteSettingsState>()(
       updateSeoRoute: (route, patch) => set((state) => ({ seo: { ...state.seo, [route]: patch } })),
       updateSeoDefaults: (patch) => set((state) => ({ seo: { ...state.seo, ...patch } })),
       updateEmail: (patch) => set((state) => ({ email: { ...state.email, ...patch } })),
+      // The same sanitizer that guards a hand-edited localStorage payload
+      // guards a server response, so neither can arrive half-shaped.
+      applyRemote: (settings) => set(sanitizeSettings(settings)),
       resetAll: () =>
         set({
           general: createInitialGeneral(),

@@ -23,34 +23,76 @@ sitemap is deliberately omitted instead of publishing placeholder URLs;
 
 ## Where the data lives
 
-Everything the school edits in the admin panel is stored in the browser that
-made the edit:
+The console edits a **local working copy** and publishing is an explicit act.
+Two layers exist, and it matters which one a given edit landed in:
 
-| Key | Contents |
-|---|---|
-| `oh-admin-content` | Courses, student stories, team, testimonials, blog posts, hero override, activity log |
-| `oh-site-settings` | Contact details, theme, enabled locales, per-route SEO, email settings |
-| `oh-demo-submissions` | Contact-form messages and newsletter subscribers |
-| `oh-media-library` | Media entries |
-| `oh-language`, `oh-preferences` | Visitor language and theme |
+| Layer | Holds | Reaches visitors |
+|---|---|---|
+| `localStorage` (`oh-landing-content`, `oh-admin-content`, `oh-site-settings`, `oh-media-library`, `oh-demo-submissions`, `oh-language`, `oh-preferences`) | Every edit the moment it is made, plus the activity log and the console's own language | Only on that device |
+| Postgres `content_document` (namespaces `landing`, `records.*`, `blog`, `media`, `settings`) | What somebody pressed **Publication → Publier les modifications** with | Yes — published content is read by every visitor |
+
+Publishing is deliberately not automatic. A background push would turn a
+half-written headline into a live page. Revisions are tracked per namespace, so
+a publish that arrives after someone else saved is refused with a 409 and the
+console says to load the server version first.
+
+Two things never leave the browser, and that is a privacy decision rather than
+unfinished work:
+
+- **Inbox messages and newsletter subscribers.** The public form still stores
+  locally. Before the site is presented as accepting enquiries, replace
+  `useSubmissions().saveMessage`/`subscribe` with a real endpoint and say so in
+  the form's own copy — today the form tells people their message stays on
+  their device, and that sentence must stay true.
+- **SMTP credentials** (`EmailSettings`). The settings document sent to the
+  server contains general, theme, locales and SEO only.
 
 Consequences to plan for:
 
-- An edit is visible on that device only; it is not shared with other
-  computers, phones, or visitors.
-- Clearing site data resets the admin content to the seeded state (seeded
-  example records are drafts and never publish).
-- The contact form and newsletter do not deliver anything. Replace
-  `useSubmissions().saveMessage`/`subscribe` with a real endpoint before the
-  site is presented as accepting enquiries.
+- Clearing site data resets the local copy; published content is unaffected and
+  is re-read from the server on the next visit.
+- Seeded example learner records are written as **drafts** on the server too, so
+  unapproved names and quotes cannot reach a live site through a seed script.
+- A namespace the server has never stored arrives as `null` and falls back to
+  the copy in source. A fresh deployment therefore still renders the site as
+  written, not an empty page.
+
+## Running the content server
+
+```bash
+docker run -d --name oh-pg -e POSTGRES_PASSWORD=… -e POSTGRES_DB=oh_console -p 55432:5432 postgres:17-alpine
+export DATABASE_URL='postgres://postgres:…@localhost:55432/oh_console'
+
+npm run db:migrate      # additive, idempotent
+npm run db:seed         # writes the authored content; skips namespaces already stored
+npm run db:seed -- --force
+OPERATOR_EMAIL=… OPERATOR_PASSWORD=… npm run db:operator   # ≥14 characters, env only
+npm run api:dev         # http://localhost:8787, proxied at /api by `npm run dev`
+```
+
+There is no default operator password in this repository and none will be
+invented. `DATABASE_URL` (or Vercel's `POSTGRES_URL`) is what turns the API on;
+without it every endpoint answers `503 content-api-not-configured` and the
+console quietly stays in local mode.
+
+On Vercel, `api/` deploys as Node functions against the same handlers, and the
+schema is applied on the first request so a new database works without a
+separate release step.
 
 ## Demo admin gate
 
-- The demo login only works when `VITE_DEMO_ADMIN === 'true'` **and** the build
-  is a dev build. Production builds refuse every credential, so `/admin` stays
-  unreachable until a backend with real authentication replaces it.
+- With a reachable content server, `/admin` signs in against it: scrypt-hashed
+  password, httpOnly `SameSite=Lax` session cookie, and the server answers for
+  every write. The session probe runs before the guard decides, so reloading a
+  signed-in console does not bounce the operator.
+- The demo login only works when `VITE_DEMO_ADMIN === 'true'`, the build is a
+  dev build, **and** the server could not be reached. It is a way to open the
+  interface, not a way to publish: the write endpoints refuse it.
 - Keep the flag in local `.env` only (it is git-ignored; `.env.example`
   documents it).
+- Repeated failed passwords are throttled per account for 15 minutes. Successful
+  sign-ins never count toward it. The counter lives in the function instance,
+  so a real deployment should put rate limiting at the edge as well.
 
 ## Hosting requirements
 

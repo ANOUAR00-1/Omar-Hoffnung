@@ -200,19 +200,24 @@ const publishedOnly = <T extends { status: 'draft' | 'published' }>(items: T[]) 
  * What an anonymous visitor is allowed to see: published records and posts only,
  * no inbox, no subscribers, no drafts. The console reads the full documents;
  * the public site reads this projection.
+ *
+ * A namespace that has never been stored comes back as null rather than empty,
+ * so a fresh deployment cannot be mistaken for "the operator deleted
+ * everything" and blank the site.
  */
+const published = (value: unknown) =>
+  Array.isArray(value) ? publishedOnly(value as { status: 'draft' | 'published' }[]) : null
+
 export function projectPublic(docs: Partial<Record<DocumentKey, unknown>>) {
   return {
-    landing: docs.landing ?? {},
+    landing: docs.landing ?? null,
     settings: docs.settings ?? null,
     records: {
-      courses: publishedOnly((docs['records.courses'] as { status: 'draft' | 'published' }[]) ?? []),
-      stories: publishedOnly((docs['records.stories'] as { status: 'draft' | 'published' }[]) ?? []),
-      team: publishedOnly((docs['records.team'] as { status: 'draft' | 'published' }[]) ?? []),
-      testimonials: publishedOnly(
-        (docs['records.testimonials'] as { status: 'draft' | 'published' }[]) ?? [],
-      ),
+      courses: published(docs['records.courses']),
+      stories: published(docs['records.stories']),
+      team: published(docs['records.team']),
+      testimonials: published(docs['records.testimonials']),
     },
-    blog: publishedOnly((docs.blog as { status: 'draft' | 'published' }[]) ?? []),
+    blog: published(docs.blog),
   }
 }

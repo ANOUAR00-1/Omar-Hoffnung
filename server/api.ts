@@ -46,17 +46,23 @@ type ApiOptions = {
 }
 
 export function createApi({ store, accounts, secureCookies = true }: ApiOptions) {
-  const attempts = new Map<string, { count: number; first: number }>()
+  const failures = new Map<string, { count: number; first: number }>()
 
-  const throttled = (key: string) => {
+  /**
+   * Only failed attempts count. A lockout that also punishes successful
+   * sign-ins would lock the school's own operator out of their console on an
+   * ordinary busy day.
+   */
+  const blocked = (key: string) => {
+    const entry = failures.get(key)
+    return !!entry && entry.count >= MAX_ATTEMPTS && Date.now() - entry.first < WINDOW_MS
+  }
+
+  const recordFailure = (key: string) => {
     const now = Date.now()
-    const entry = attempts.get(key)
-    if (!entry || now - entry.first > WINDOW_MS) {
-      attempts.set(key, { count: 1, first: now })
-      return false
-    }
-    entry.count += 1
-    return entry.count > MAX_ATTEMPTS
+    const entry = failures.get(key)
+    if (!entry || now - entry.first > WINDOW_MS) failures.set(key, { count: 1, first: now })
+    else entry.count += 1
   }
 
   const operator = async (headers: Record<string, string>): Promise<Session | null> => {
@@ -88,13 +94,16 @@ export function createApi({ store, accounts, secureCookies = true }: ApiOptions)
       const email = typeof body === 'object' && body !== null ? String((body as any).email ?? '') : ''
       const password = typeof body === 'object' && body !== null ? String((body as any).password ?? '') : ''
       if (!email || !password) return respond(400, { error: 'email and password are required' })
-      if (throttled(`login:${email.toLowerCase()}`)) return respond(429, { error: 'Trop de tentatives. Réessayez dans quelques minutes.' })
+      const key = `login:${email.toLowerCase()}`
+      if (blocked(key)) return respond(429, { error: 'Trop de tentatives. Réessayez dans quelques minutes.' })
 
       const stored = await accounts.authenticate(email, password)
       if (!stored) {
+        recordFailure(key)
         await verifyPassword(password, DUMMY_HASH).catch(() => false)
         return respond(401, { error: 'Identifiants incorrects.' })
       }
+      failures.delete(key)
       const session = await accounts.createSession(email)
       return respond(200, { email: email.toLowerCase() }, { 'set-cookie': sessionCookie(session.token, cookieFlags) })
     }

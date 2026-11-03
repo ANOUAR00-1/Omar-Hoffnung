@@ -1816,6 +1816,22 @@ html[lang^='ar'] .admin-login-page * {
   }
 }
 
+/* ── 17. Publishing panel ─────────────────────────────────────────────── */
+.admin-publish-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-block-start: 18px;
+}
+
+.admin-publish-status {
+  min-height: 20px;
+  margin: 14px 0 0;
+  color: var(--oa-accent-strong);
+  font-size: 13px;
+  font-weight: 600;
+}
+
 /* ── 15. Landing content editor — the home page, field by field ─────────
    One long sheet of sections in landing order. Fields inherit the .admin-form-field
    recipe; an edited field gets gold paper, so the eye lands on what changed. */

@@ -7,6 +7,7 @@ import { classroomImages, getContent } from '../../data/content'
 import { getPhase4Content } from '../../data/phase4'
 import { useAdminContent } from '../../store/adminContent'
 import { applyThemeSettings, useSiteSettings, type SeoRouteKey } from '../../store/siteSettings'
+import { loadPublicContentOnce } from '../../lib/contentClient'
 import { getScrollRuntime, mountScrollRuntime } from '../../lib/scrollRuntime'
 import { mountShellBeats } from '../../lib/siteBeats'
 import { SwissNav } from './SwissNav'
@@ -34,6 +35,11 @@ export function SiteLayout() {
   useEffect(() => {
     applyThemeSettings(themeSettings)
   }, [themeSettings])
+  useEffect(() => {
+    // Published content from the server, once. When there is no server the
+    // request fails quietly and the authored copy in source is what renders.
+    void loadPublicContentOnce()
+  }, [])
   useEffect(() => {
     // New page, top of page: instant so the transition never starts mid-scroll.
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' })

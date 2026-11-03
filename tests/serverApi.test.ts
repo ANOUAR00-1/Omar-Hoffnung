@@ -172,6 +172,18 @@ describe('content api', () => {
     }
     expect(last?.status).toBe(429)
   })
+
+  it('never locks out an operator who keeps signing in correctly', async () => {
+    const accounts = new MemoryAccounts()
+    await accounts.ensureOperator(EMAIL, PASSWORD)
+    const handle = createApi({ store: new MemoryStore(), accounts, secureCookies: false })
+    for (let attempt = 0; attempt < 12; attempt += 1) {
+      expect((await handle({ method: 'POST', path: '/api/auth/login', headers: json(), body: { email: EMAIL, password: PASSWORD } })).status).toBe(200)
+    }
+    // Failures from an earlier burst must not carry over once a login succeeds.
+    await handle({ method: 'POST', path: '/api/auth/login', headers: json(), body: { email: EMAIL, password: 'nope' } })
+    expect((await handle({ method: 'POST', path: '/api/auth/login', headers: json(), body: { email: EMAIL, password: PASSWORD } })).status).toBe(200)
+  })
 })
 
 const databaseUrl = process.env.TEST_DATABASE_URL

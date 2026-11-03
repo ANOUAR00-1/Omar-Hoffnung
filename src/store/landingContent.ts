@@ -73,6 +73,7 @@ type LandingContentState = {
   setField: (locale: Locale, path: string, value: string) => void
   clearField: (locale: Locale, path: string) => void
   clearPaths: (locale: Locale, paths: readonly string[]) => void
+  applyRemote: (overrides: unknown) => void
 }
 
 export const useLandingContent = create<LandingContentState>()(persist((set) => ({
@@ -101,6 +102,7 @@ export const useLandingContent = create<LandingContentState>()(persist((set) => 
     }
     return changed ? { overrides: { ...state.overrides, [locale]: next } } : state
   }),
+  applyRemote: (overrides) => set(sanitizeLandingState({ overrides })),
 }), {
   name: 'oh-landing-content',
   version: 1,

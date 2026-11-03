@@ -16,6 +16,7 @@ type MediaLibraryState = {
   addEntry: (entry: Omit<MediaEntry, 'id' | 'createdAt'>) => void
   updateEntry: (id: string, patch: Partial<Omit<MediaEntry, 'id' | 'createdAt'>>) => void
   deleteEntry: (id: string) => void
+  applyRemote: (entries: unknown) => void
 }
 
 const seedEntries = seedMediaEntries()
@@ -47,6 +48,7 @@ export const useMediaLibrary = create<MediaLibraryState>()(
       updateEntry: (id, patch) =>
         set((state) => ({ entries: state.entries.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry)) })),
       deleteEntry: (id) => set((state) => ({ entries: state.entries.filter((entry) => entry.id !== id) })),
+      applyRemote: (entries) => set(sanitizePersistedMedia({ entries })),
     }),
     {
       name: 'oh-media-library',

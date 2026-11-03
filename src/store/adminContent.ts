@@ -92,6 +92,8 @@ type AdminContentState = {
   deleteRecord: (collection: AdminCollection, id: string) => void
   saveBlogPost: (post: ManagedBlogPost) => void
   deleteBlogPost: (slug: string) => void
+  /** Replaces a collection with what the server holds, through the same sanitizer. */
+  applyRemote: (body: { records?: unknown; blogPosts?: unknown }) => void
 }
 
 export const useAdminContent = create<AdminContentState>()(persist((set) => ({
@@ -136,6 +138,12 @@ export const useAdminContent = create<AdminContentState>()(persist((set) => ({
       blogPosts: state.blogPosts.filter((item) => item.slug !== slug),
       activities: [createActivity('deleted', title), ...state.activities].slice(0, 12),
     }
+  }),
+  // Only the content columns are replaced; the activity log stays local, since
+  // it records what *this* browser did.
+  applyRemote: (body) => set((state) => {
+    const next = sanitizePersistedAdminContent(body)
+    return { records: next.records, blogPosts: next.blogPosts, activities: state.activities }
   }),
 }), {
   name: 'oh-admin-content',
