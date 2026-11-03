@@ -27,6 +27,15 @@ type AdminLocaleState = {
   setLocale: (locale: Locale) => void
 }
 
+/**
+ * A stored locale is data, not a promise: an edited or stale payload must never
+ * put an unsupported code into documentElement.lang or into a copy lookup.
+ */
+function sanitizeAdminLocale(persisted: unknown): { locale: Locale } {
+  const state = (typeof persisted === 'object' && persisted !== null ? persisted : {}) as Partial<AdminLocaleState>
+  return { locale: supported.includes(state.locale as Locale) ? state.locale as Locale : initialLocale() }
+}
+
 export const useAdminLocale = create<AdminLocaleState>()(persist(
   (set) => ({
     locale: initialLocale(),
@@ -35,10 +44,13 @@ export const useAdminLocale = create<AdminLocaleState>()(persist(
   {
     name: 'oh-admin-language',
     version: 1,
-    migrate: (persisted) => {
-      const state = (persisted ?? {}) as Partial<AdminLocaleState>
-      return { locale: supported.includes(state.locale as Locale) ? state.locale as Locale : initialLocale(), setLocale: () => {} }
-    },
+    // Migrate handles version bumps; merge re-runs the same sanitizer for any
+    // stored payload, so a hand-edited or future-shaped one can't reach the
+    // layout with a locale the console has no copy for.
+    migrate: (persisted) => sanitizeAdminLocale(persisted),
+    merge: (persisted, current) => (typeof persisted === 'object' && persisted !== null
+      ? { ...current, ...sanitizeAdminLocale(persisted) }
+      : current),
   },
 ))
 

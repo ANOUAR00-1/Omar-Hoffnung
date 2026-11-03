@@ -27,6 +27,38 @@ async function loadAdminContent() {
   return useAdminContent
 }
 
+async function loadAdminLocale() {
+  vi.resetModules()
+  const { useAdminLocale } = await import('../src/store/adminLocale')
+  await settle()
+  return useAdminLocale
+}
+
+describe('console language persistence', () => {
+  it('keeps a stored console locale', async () => {
+    stubStorage({ 'oh-admin-language': JSON.stringify({ state: { locale: 'ar' }, version: 1 }) })
+    const useAdminLocale = await loadAdminLocale()
+    expect(useAdminLocale.getState().locale).toBe('ar')
+  })
+
+  // zustand skips `migrate` when the stored version already matches the store's,
+  // so an edited payload only meets the sanitizer in `merge`.
+  it('rejects an unsupported locale at the matching version', async () => {
+    stubStorage({
+      'oh-language': 'en',
+      'oh-admin-language': JSON.stringify({ state: { locale: 'de' }, version: 1 }),
+    })
+    const useAdminLocale = await loadAdminLocale()
+    expect(['fr', 'en', 'ar']).toContain(useAdminLocale.getState().locale)
+  })
+
+  it('rejects a payload that is not an object', async () => {
+    stubStorage({ 'oh-admin-language': '[1,2,3]' })
+    const useAdminLocale = await loadAdminLocale()
+    expect(['fr', 'en', 'ar']).toContain(useAdminLocale.getState().locale)
+  })
+})
+
 describe('admin content persistence', () => {
   it('keeps seeded courses and blog posts when nothing is stored', async () => {
     stubStorage({})
