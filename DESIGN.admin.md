@@ -7,6 +7,16 @@ The admin is the same design system as the public site — Satoshi, `#0a0a0a` in
 
 Implementation lives in `src/styles/admin.css` (1597 L), scoped to `.admin-shell` and `.admin-login-page`. The public system stays in `swiss-brutalist.css`. Nothing in the console uses `.sw-*` classes; the two surfaces share only the `:root` base layer in `globals.css`.
 
+## Language: two keys, deliberately separate
+
+The console has its own language, chosen once in **Settings → Langues → Langue de la console** and stored in `oh-admin-language`. The visitor site keeps `oh-language`. Nothing in the admin chrome switches language any more — the FR/EN/AR pills are gone from the topbar, because that control changed both sites at once.
+
+- `AdminRouteShell` sets `documentElement.lang` and `dir` from the console locale and **never writes `oh-language`**. `SiteLayout` owns the site key.
+- Every admin surface reads `useAdminLocaleValue()` instead of `i18n.language` — copy, `getPhase4Content` labels, and `Intl` date formatting. Settings is the one file that still needs `useTranslation`, for translated route headings, and it calls `t(key, { lng: locale })` so those follow the console rather than the site.
+- The console choice is offered in all three languages regardless of which are enabled for visitors: it is the operator's own setting, not something the public can see. Each option is written in its own script — *Français / English / العربية* — so someone lost in a language they cannot read can still leave it.
+- The FR/EN/AR tabs **inside** the record wizard are not a language switch. They choose which language of a course or article is being edited, and they stay.
+- First run inherits the site language, so the split changes nothing underneath an existing browser.
+
 ## How the theme is wired — read this before editing
 
 1. **Token names are frozen.** Every rule in the console resolves through `--oa-*`. Six of those names (`--oa-sage`, `--oa-hairline`, `--oa-stone`, `--oa-surface`, `--oa-ink`, `--oa-silver`) are read from **JS inline styles** in `AdminDashboardPage.tsx` for the recharts area fill, so renaming one greys the chart with no console error. Re-point values; do not rename. (`--oa-blue` → `--oa-accent` was the one exception, made because the console has no blue any more and it has zero JS exposure.)

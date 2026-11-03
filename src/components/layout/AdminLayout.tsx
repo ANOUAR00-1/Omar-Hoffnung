@@ -1,12 +1,12 @@
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { BookOpenText, ChartNoAxesCombined, ClipboardList, FileText, GraduationCap, Images, LogOut, MessageSquare, Settings, Users, UsersRound } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
 import { getAdminCopy } from '../../data/adminCopy'
+import { useAdminLocaleValue } from '../../store/adminLocale'
 import { useAdminSession } from '../../store/adminSession'
 
 export function AdminLayout() {
-  const { i18n } = useTranslation()
-  const copy = getAdminCopy(i18n.language)
+  const locale = useAdminLocaleValue()
+  const copy = getAdminCopy(locale)
   const email = useAdminSession((state) => state.email)
   const logout = useAdminSession((state) => state.logout)
   const nav = [
@@ -29,7 +29,7 @@ export function AdminLayout() {
       <Link className="admin-back" to="/"><LogOut size={17} aria-hidden="true" />{copy.backToSite}</Link>
     </aside>
     <section className="admin-content">
-      <header className="admin-topbar"><span className="admin-mode-label">{copy.login.demoBadge}</span><span className="admin-user-email">{email}</span><div className="language-switch admin-language-switch" role="group" aria-label={copy.languageLabel}>{(['fr','en','ar'] as const).map((language) => <button key={language} type="button" aria-pressed={i18n.language.split('-')[0] === language} className={i18n.language.split('-')[0] === language ? 'active' : ''} onClick={() => void i18n.changeLanguage(language)}>{language.toUpperCase()}</button>)}</div><button className="button button-outline admin-logout" type="button" onClick={logout}><LogOut size={16} />{copy.logout}</button></header>
+      <header className="admin-topbar"><span className="admin-mode-label">{copy.login.demoBadge}</span><span className="admin-user-email">{email}</span><button className="button button-outline admin-logout" type="button" onClick={logout}><LogOut size={16} />{copy.logout}</button></header>
       <Outlet />
     </section>
   </div>

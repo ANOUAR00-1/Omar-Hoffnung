@@ -270,36 +270,8 @@ html[lang^='ar'] .admin-login-page * {
   font-size: 13px;
 }
 
-/* Language switch — a paper pill group, selected chip inked. */
-.admin-shell .language-switch {
-  gap: 2px;
-  padding: 3px;
-  border: 1px solid var(--oa-hairline);
-  border-radius: 999px;
-  background: var(--oa-surface);
-}
-
-.admin-shell .language-switch button {
-  min-width: 38px;
-  min-height: 30px;
-  padding: 4px 9px;
-  border-radius: 999px;
-  color: var(--oa-stone);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  transition: background-color 0.18s ease, color 0.18s ease;
-}
-
-.admin-shell .language-switch button:hover {
-  background: var(--oa-canvas);
-  color: var(--oa-ink);
-}
-
-.admin-shell .language-switch button.active {
-  background: var(--oa-ink);
-  color: var(--oa-canvas);
-}
+/* The console no longer carries a language toggle: the operator picks its
+   language once in Settings → Langues, and the visitor site keeps its own. */
 
 /* ── 4. Page frame & headings ── */
 .admin-page {

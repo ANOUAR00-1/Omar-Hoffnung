@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react'
-import { useTranslation } from 'react-i18next'
 import { getAdminCopy } from '../../data/adminCopy'
-import { type Locale } from '../../data/content'
+import { useAdminLocaleValue } from '../../store/adminLocale'
 import { useAdminContent } from '../../store/adminContent'
 import { AdminPageHeader } from '../../components/admin/AdminPrimitives'
 
 export function AdminContentPage() {
-  const { i18n } = useTranslation()
-  const locale = i18n.language.split('-')[0] as Locale
+  const locale = useAdminLocaleValue()
   const copy = getAdminCopy(locale)
   const override = useAdminContent((state) => state.heroOverrides[locale])
   const saveHeroOverride = useAdminContent((state) => state.saveHeroOverride)

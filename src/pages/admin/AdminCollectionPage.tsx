@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { FileText, Plus, Search } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
 import { getAdminCopy } from '../../data/adminCopy'
+import { useAdminLocaleValue } from '../../store/adminLocale'
 import { type Locale } from '../../data/content'
 import { getLocalizedAdminText, type AdminCollection, type AdminRecord, useAdminContent } from '../../store/adminContent'
 import { Modal } from '../../components/ui'
@@ -18,8 +18,7 @@ function emptyRecord(): AdminRecord {
 }
 
 export function AdminCollectionPage({ collection }: { collection: AdminCollection }) {
-  const { i18n } = useTranslation()
-  const locale = i18n.language.split('-')[0] as Locale
+  const locale = useAdminLocaleValue()
   const copy = getAdminCopy(locale)
   const records = useAdminContent((state) => state.records[collection])
   const saveRecord = useAdminContent((state) => state.saveRecord)
@@ -95,6 +94,7 @@ export function AdminCollectionPage({ collection }: { collection: AdminCollectio
       onStepChange={setStep}
       onClose={() => setDraft(null)}
       onSubmit={submit}
+      closeLabel={copy.manager.close}
       problemSteps={problemSteps}
       footer={<>
         {error && <p className="admin-wizard__note" role="alert">{error}</p>}

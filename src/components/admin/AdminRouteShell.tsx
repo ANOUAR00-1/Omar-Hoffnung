@@ -1,21 +1,21 @@
 import { useEffect } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
+import { useAdminLocaleValue } from '../../store/adminLocale'
 import { useAdminSession } from '../../store/adminSession'
 import { isDemoAdminEnabled } from '../../lib/adminEnv'
 import { applyThemeSettings, useSiteSettings } from '../../store/siteSettings'
 
 export function AdminLocaleShell() {
-  const { i18n } = useTranslation()
+  const locale = useAdminLocaleValue()
   const location = useLocation()
   const themeSettings = useSiteSettings((state) => state.theme)
   useEffect(() => {
-    const locale = i18n.language.split('-')[0]
     document.documentElement.lang = locale
     document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr'
     applyThemeSettings(themeSettings)
-    localStorage.setItem('oh-language', locale)
-  }, [i18n.language, themeSettings])
+    // Deliberately does not touch oh-language: that key is the visitor site's.
+    // The console keeps its own choice in oh-admin-language.
+  }, [locale, themeSettings])
   useEffect(() => {
     let robotsTag = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]')
     if (!robotsTag) {

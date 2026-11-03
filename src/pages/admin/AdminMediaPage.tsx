@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Check, Copy, Images, Pencil, Plus, Search, Trash2 } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
 import { getAdminCopy } from '../../data/adminCopy'
-import { type Locale } from '../../data/content'
+import { useAdminLocaleValue } from '../../store/adminLocale'
 import { useMediaLibrary, type MediaEntry } from '../../store/mediaLibrary'
 import { Modal } from '../../components/ui'
 import { AdminEmptyState, AdminPageHeader } from '../../components/admin/AdminPrimitives'
@@ -16,8 +15,7 @@ function emptyDraft(): MediaDraft {
 }
 
 export function AdminMediaPage() {
-  const { i18n } = useTranslation()
-  const locale = i18n.language.split('-')[0] as Locale
+  const locale = useAdminLocaleValue()
   const adminCopy = getAdminCopy(locale)
   const copy = adminCopy.mediaLibrary
   const entries = useMediaLibrary((state) => state.entries)
@@ -188,6 +186,7 @@ export function AdminMediaPage() {
           onStepChange={setStep}
           onClose={() => setDraft(null)}
           onSubmit={submit}
+          closeLabel={adminCopy.manager.close}
           problemSteps={problemSteps}
           footer={<>
             {error && <p className="admin-wizard__note" role="alert">{error}</p>}

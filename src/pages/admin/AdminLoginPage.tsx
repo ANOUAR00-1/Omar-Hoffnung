@@ -4,15 +4,15 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { GraduationCap, LockKeyhole } from 'lucide-react'
 import { z } from 'zod'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
 import { getAdminCopy } from '../../data/adminCopy'
+import { useAdminLocaleValue } from '../../store/adminLocale'
 import { isDemoAdminEnabled } from '../../lib/adminEnv'
 import { demoAdminCredentials, useAdminSession } from '../../store/adminSession'
 
 type LoginValues = { email: string; password: string; remember: boolean }
 export function AdminLoginPage() {
-  const { i18n } = useTranslation()
-  const copy = getAdminCopy(i18n.language).login
+  const locale = useAdminLocaleValue()
+  const copy = getAdminCopy(locale).login
   const login = useAdminSession((state) => state.login)
   const navigate = useNavigate()
   const location = useLocation()

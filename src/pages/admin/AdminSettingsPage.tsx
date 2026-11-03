@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getAdminCopy } from '../../data/adminCopy'
+import { useAdminLocale, useAdminLocaleValue } from '../../store/adminLocale'
 import { type Locale } from '../../data/content'
 import { useSiteSettings, type EmailSettings, type GeneralSettings, type SeoRouteKey } from '../../store/siteSettings'
 import { demoAdminCredentials } from '../../store/adminSession'
@@ -22,11 +23,20 @@ const seoRoutes: { key: SeoRouteKey; navKey: string }[] = [
 
 const adminLocales: Locale[] = ['fr', 'en', 'ar']
 
+// Each language is written in its own script, so an operator who cannot read
+// the current console language can still leave it.
+const consoleLocales: { code: Locale; name: string }[] = [
+  { code: 'fr', name: 'Français' },
+  { code: 'en', name: 'English' },
+  { code: 'ar', name: 'العربية' },
+]
+
 const isValidCssColor = (value: string) => value.trim() === '' || (typeof CSS !== 'undefined' && CSS.supports('color', value.trim()))
 
 export function AdminSettingsPage() {
-  const { t, i18n } = useTranslation()
-  const locale = i18n.language.split('-')[0] as Locale
+  const { t } = useTranslation()
+  const locale = useAdminLocaleValue()
+  const setConsoleLocale = useAdminLocale((state) => state.setLocale)
   const copy = getAdminCopy(locale)
   const settings = copy.siteSettings
   const [tab, setTab] = useState<SettingsTab>('general')
@@ -265,7 +275,7 @@ export function AdminSettingsPage() {
               </div>
               {seoRoutes.map(({ key, navKey }) => (
                 <div className="admin-form-field is-full seo-route-row" key={key}>
-                  <h3>{t(navKey)}</h3>
+                  <h3>{t(navKey, { lng: locale })}</h3>
                   <label htmlFor={`seo-title-${key}`}>{settings.seo.routeTitle}</label>
                   <input
                     id={`seo-title-${key}`}
@@ -422,6 +432,19 @@ export function AdminSettingsPage() {
                 </option>
               ))}
             </select>
+          </div>
+          {/* Offered in every locale, not only the enabled ones: the console
+              language is the operator's own choice, not what visitors can see. */}
+          <div className="admin-form-field">
+            <label htmlFor="admin-locale">{settings.languages.console}</label>
+            <select id="admin-locale" value={locale} onChange={(event) => setConsoleLocale(event.target.value as Locale)}>
+              {consoleLocales.map((item) => (
+                <option key={item.code} value={item.code}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+            <p className="admin-form-hint">{settings.languages.consoleNote}</p>
           </div>
         </section>
       )}

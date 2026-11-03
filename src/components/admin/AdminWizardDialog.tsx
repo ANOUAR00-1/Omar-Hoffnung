@@ -15,6 +15,8 @@ interface AdminWizardDialogProps {
   activeStep: number
   onStepChange: (index: number) => void
   onClose: () => void
+  /** The close control needs a label in the console's own language. */
+  closeLabel: string
   /** When present the body and footer are wrapped in a real form, so the save
       button is a plain submit inside it. Keeping them in one tree matters: if
       "Suivant" and "Enregistrer" share a DOM node, the browser runs the click's
@@ -44,6 +46,7 @@ export function AdminWizardDialog({
   activeStep,
   onStepChange,
   onClose,
+  closeLabel,
   onSubmit,
   problemSteps = [],
   children,
@@ -79,7 +82,7 @@ export function AdminWizardDialog({
           <h2 id={titleId}>{title}</h2>
           {description && <p id={descriptionId}>{description}</p>}
         </div>
-        <button type="button" className="admin-wizard__close" onClick={onClose} aria-label="Fermer">
+        <button type="button" className="admin-wizard__close" onClick={onClose} aria-label={closeLabel}>
           <X size={18} aria-hidden="true" />
         </button>
       </header>

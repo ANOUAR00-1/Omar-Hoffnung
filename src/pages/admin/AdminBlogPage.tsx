@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { FileText, Plus, Search } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
 import { getAdminCopy } from '../../data/adminCopy'
+import { useAdminLocaleValue } from '../../store/adminLocale'
 import { type Locale } from '../../data/content'
 import { getPhase4Content, type BlogCategory } from '../../data/phase4'
 import DOMPurify from 'dompurify'
@@ -40,8 +40,7 @@ const hasIntroduction = (value: string) => DOMPurify.sanitize(value, { ALLOWED_T
 const missingStepFor = (translation: ManagedBlogPost['translations']['fr']) => (!translation.title.trim() || !translation.excerpt.trim() ? 0 : 1)
 
 export function AdminBlogPage() {
-  const { i18n } = useTranslation()
-  const locale = i18n.language.split('-')[0] as Locale
+  const locale = useAdminLocaleValue()
   const admin = getAdminCopy(locale)
   const languageCopy = getPhase4Content(locale).blog
   const posts = useAdminContent((state) => state.blogPosts)
@@ -142,6 +141,7 @@ export function AdminBlogPage() {
       onStepChange={setStep}
       onClose={() => setDraft(null)}
       onSubmit={submit}
+      closeLabel={admin.manager.close}
       problemSteps={problemSteps}
       footer={<>
         {error && <p className="admin-wizard__note" role="alert">{error}</p>}
