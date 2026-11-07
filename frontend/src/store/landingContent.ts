@@ -17,6 +17,31 @@ const locales: Locale[] = ['fr', 'en', 'ar']
 
 const emptyOverrides = (): LandingOverrides => ({ fr: {}, en: {}, ar: {} })
 
+const cloneOverrides = (overrides: LandingOverrides): LandingOverrides => ({
+  fr: { ...overrides.fr },
+  en: { ...overrides.en },
+  ar: { ...overrides.ar },
+})
+
+function sameOverrides(a: LandingOverrides, b: LandingOverrides): boolean {
+  return locales.every((locale) => {
+    const left = a[locale] ?? {}
+    const right = b[locale] ?? {}
+    const keys = Object.keys(left)
+    if (keys.length !== Object.keys(right).length) return false
+    return keys.every((key) => left[key] === right[key])
+  })
+}
+
+/**
+ * `dirty` is what the console reports as unpublished work: the working copy
+ * differs from what the server was last given. Reverting an edit made since
+ * the last publish leaves nothing to send, but restoring a field that was
+ * already published is still a change the public site has to receive.
+ */
+const differsFromPublished = (overrides: LandingOverrides, baseline: LandingOverrides) =>
+  !sameOverrides(overrides, baseline)
+
 function isFilledText(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0
 }
@@ -29,16 +54,27 @@ function sanitizeOverrideMap(value: unknown): Record<string, string> {
 }
 
 // Returns a state patch, not the map itself: persist spreads this over the
-// current state, so the shape has to be `{ overrides }`.
-function sanitizeLandingState(persisted: unknown): { overrides: LandingOverrides } {
+// current state, so the shape has to be `{ overrides, dirty }`.
+function sanitizeLandingState(persisted: unknown): {
+  overrides: LandingOverrides
+  baseline: LandingOverrides
+  dirty: boolean
+} {
   const state = (typeof persisted === 'object' && persisted !== null ? persisted : {}) as Partial<{
     overrides: Record<string, unknown>
+    baseline: Record<string, unknown> | null
+    dirty: unknown
   }>
   const next = emptyOverrides()
+  const baseline = emptyOverrides()
   for (const locale of locales) {
     next[locale] = sanitizeOverrideMap(state.overrides?.[locale])
+    baseline[locale] = sanitizeOverrideMap(state.baseline?.[locale])
   }
-  return { overrides: next }
+  // A payload written before the baseline existed still carries its `dirty`
+  // flag; keep it so unpublished work is never silently reported as published.
+  const dirty = state.dirty === true || differsFromPublished(next, baseline)
+  return { overrides: next, baseline, dirty }
 }
 
 /**
@@ -70,26 +106,38 @@ function inheritLegacyHeroOverrides(): LandingOverrides {
 
 type LandingContentState = {
   overrides: LandingOverrides
+  /** The overrides the server holds: the last published or pulled copy. */
+  baseline: LandingOverrides
+  /** Unpublished local edits; protects them from a public `applyRemote`. */
+  dirty: boolean
   setField: (locale: Locale, path: string, value: string) => void
   clearField: (locale: Locale, path: string) => void
   clearPaths: (locale: Locale, paths: readonly string[]) => void
+  clearDirty: () => void
   applyRemote: (overrides: unknown) => void
 }
 
 export const useLandingContent = create<LandingContentState>()(persist((set) => ({
   overrides: inheritLegacyHeroOverrides(),
+  baseline: emptyOverrides(),
+  dirty: false,
+  // Called once a publish reached the server: what is stored now is what the
+  // public site shows, so it becomes the reference for later edits.
+  clearDirty: () => set((state) => ({ dirty: false, baseline: cloneOverrides(state.overrides) })),
   setField: (locale, path, value) => set((state) => {
     const next = { ...state.overrides[locale] }
     // Blank input = revert to the authored copy, never a blank heading on the site.
     if (value.trim().length === 0) delete next[path]
     else next[path] = value.trim()
-    return { overrides: { ...state.overrides, [locale]: next } }
+    const overrides = { ...state.overrides, [locale]: next }
+    return { overrides, dirty: differsFromPublished(overrides, state.baseline) }
   }),
   clearField: (locale, path) => set((state) => {
     if (!(path in state.overrides[locale])) return state
     const next = { ...state.overrides[locale] }
     delete next[path]
-    return { overrides: { ...state.overrides, [locale]: next } }
+    const overrides = { ...state.overrides, [locale]: next }
+    return { overrides, dirty: differsFromPublished(overrides, state.baseline) }
   }),
   clearPaths: (locale, paths) => set((state) => {
     const next = { ...state.overrides[locale] }
@@ -100,9 +148,14 @@ export const useLandingContent = create<LandingContentState>()(persist((set) => 
         changed = true
       }
     }
-    return changed ? { overrides: { ...state.overrides, [locale]: next } } : state
+    if (!changed) return state
+    const overrides = { ...state.overrides, [locale]: next }
+    return { overrides, dirty: differsFromPublished(overrides, state.baseline) }
   }),
-  applyRemote: (overrides) => set(sanitizeLandingState({ overrides })),
+  applyRemote: (overrides) => {
+    const sanitized = sanitizeLandingState({ overrides })
+    set({ overrides: sanitized.overrides, baseline: cloneOverrides(sanitized.overrides), dirty: false })
+  },
 }), {
   name: 'oh-landing-content',
   version: 1,
