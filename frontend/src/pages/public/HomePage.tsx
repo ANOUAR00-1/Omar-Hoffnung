@@ -1,7 +1,8 @@
-import { useState, useMemo, useCallback, useEffect, useRef } from 'react'
+import { useState, useMemo, useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import { mountScrollWorld } from '../../lib/scrollWorld'
 import {
@@ -10,36 +11,50 @@ import {
   ArrowUpLeft,
   ArrowUpRight,
   BookOpenCheck,
+  Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock3,
   GraduationCap,
   HeartHandshake,
-  Languages,
   MapPin,
   MessageCircle,
   Phone,
+  Plus,
+  Star,
+  X,
 } from 'lucide-react'
 import { SwissAccordion } from '../../components/ui/SwissAccordion'
-import { SwissAccentTitle } from '../../components/ui/SwissAccentTitle'
+import { ScribbleCircle } from '@/components/ui/scribble'
+import { TextEffect } from '@/components/core/text-effect'
+import { AnimatedNumber } from '@/components/core/animated-number'
 import { type Locale } from '../../data/content'
 import { seedDemoRecords } from '../../data/demoRecords'
 import { whatsappHref } from '../../data/landingCopy'
+import { playableVideos, type VideoTestimonial } from '../../data/videoTestimonials'
 import { getLocalizedAdminText, useAdminContent } from '../../store/adminContent'
 import { useSiteSettings } from '../../store/siteSettings'
 import { useHeroSlides, useLandingCopy, useLandingImages } from '../../lib/landingResolver'
+import { youtubeVideoId } from '../../lib/youtube'
+import { PageSection, PageSections } from '../../components/layout/PageSections'
 
 const DIFFERENCE_ICONS = [MapPin, HeartHandshake, BookOpenCheck, MessageCircle]
 
+/**
+ * Pastel tints matching the design reference for the card fan:
+ * Soft sky blue (#a5d2f6), warm peachy terracotta (#f6c49e),
+ * soft sage/mint (#cae5d7), pale yellow/sand (#f5eedb),
+ * gentle blush peach (#fadad1), and soft glacier mist (#ddeaf6).
+ */
 const DECK_TINTS = [
-  'var(--sw-deck-tint-1)',
-  'var(--sw-deck-tint-2)',
-  'var(--sw-deck-tint-3)',
-  'var(--sw-deck-tint-4)',
-  'var(--sw-deck-tint-5)',
-  'var(--sw-deck-tint-6)',
-  'var(--sw-deck-tint-7)',
+  '#a5d2f6', // soft sky blue (like Omar S. card in reference)
+  '#f6c49e', // warm peachy terracotta (like Karim T. card in reference)
+  '#cae5d7', // soft mint / sage (like Nadia B. card in reference)
+  '#fadad1', // gentle blush peach / rose
+  '#f5eedb', // warm sand / pale parchment
+  '#ddeaf6', // pale glacier blue
+  '#e5dfed', // soft lavender mist
 ]
 
 /** Tracks the user's motion preference and keeps it in sync with the OS. */
@@ -56,14 +71,150 @@ function usePrefersReducedMotion(): boolean {
   return reduced
 }
 
-gsap.registerPlugin(useGSAP)
+/**
+ * The fan has to fit the stage it sits in. On a narrow screen the outer cards
+ * would be pushed past the viewport, so the deck closes in rather than
+ * overflowing.
+ */
+function useNarrowDeck(): boolean {
+  const [narrow, setNarrow] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 720px)').matches,
+  )
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 720px)')
+    const onChange = () => setNarrow(query.matches)
+    query.addEventListener('change', onChange)
+    return () => query.removeEventListener('change', onChange)
+  }, [])
+  return narrow
+}
+
+gsap.registerPlugin(useGSAP, ScrollTrigger)
+
+type MetricItem = { value: string; suffix: string; label: string }
+
+function MetricCard({
+  item,
+  index,
+}: {
+  item: MetricItem
+  index: number
+}) {
+  const parsed = parseFloat(item.value.trim())
+  const isNumeric = !isNaN(parsed) && isFinite(parsed)
+  const isFloat = item.value.includes('.')
+  const decimals = isFloat ? item.value.split('.')[1].length : 0
+
+  const formatNumber = useCallback(
+    (val: number) => {
+      if (isFloat) return val.toFixed(decimals)
+      return Math.round(val).toLocaleString()
+    },
+    [isFloat, decimals],
+  )
+
+  const targetValue = isNumeric ? parsed : 0
+
+  return (
+    <div className="sw-metric is-counting">
+      <span className="sw-metric__figure">
+        {isNumeric ? (
+          <span className="sw-metric__value">
+            <AnimatedNumber
+              value={targetValue}
+              duration={1.8}
+              delay={index * 0.1}
+              scrollStart="top 88%"
+              format={formatNumber}
+            />
+          </span>
+        ) : (
+          <span className="sw-metric__value">{item.value}</span>
+        )}
+        {item.suffix && <span className="sw-metric__suffix">{item.suffix}</span>}
+      </span>
+      <span className="sw-metric__rule" aria-hidden="true" />
+      <span className="sw-metric__label">{item.label}</span>
+    </div>
+  )
+}
+
+/**
+ * The numbers band under the hero.
+ * Powered by GSAP ScrollTrigger count-up and synchronized reveals.
+ */
+function MetricsBand({
+  aria,
+  items,
+  reducedMotion,
+}: {
+  aria: string
+  items: MetricItem[]
+  reducedMotion: boolean
+  locale: Locale
+}) {
+  const rootRef = useRef<HTMLElement>(null)
+
+  useLayoutEffect(() => {
+    const root = rootRef.current
+    if (!root) return
+
+    const cards = root.querySelectorAll<HTMLElement>('.sw-metric')
+
+    if (reducedMotion) {
+      cards.forEach((card) => {
+        card.classList.remove('is-counting')
+        card.classList.add('is-done')
+      })
+      return
+    }
+
+    cards.forEach((card) => {
+      card.classList.remove('is-done')
+      card.classList.add('is-counting')
+    })
+
+    const st = ScrollTrigger.create({
+      trigger: root,
+      start: 'top 88%',
+      once: true,
+      onEnter: () => {
+        cards.forEach((card, i) => {
+          gsap.delayedCall(i * 0.1, () => {
+            card.classList.add('is-done')
+          })
+        })
+      },
+    })
+
+    return () => {
+      st.kill()
+    }
+  }, [reducedMotion])
+
+  return (
+    <section className="sw-metrics" aria-label={aria} ref={rootRef}>
+      <div className="sw-container">
+        <div className="sw-metrics__grid">
+          {items.map((item, index) => (
+            <MetricCard
+              key={index}
+              item={item}
+              index={index}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
 
 export function HomePage() {
   const { i18n } = useTranslation()
   const locale = (i18n.language.split('-')[0] || 'fr') as Locale
   // `l`, `copy` and `contact` carry the console's overrides over the authored
   // modules; reading an untouched path returns the text still in source.
-  const { l, c: copy, p } = useLandingCopy(locale)
+  const { l, c: copy, p, k, v } = useLandingCopy(locale)
   const contact = p.contact
   const image = useLandingImages(locale)
   // Arabic mirrors the deck: the fan and its arrow glyphs flip with the page.
@@ -73,6 +224,7 @@ export function HomePage() {
   const testimonialRecords = useAdminContent((state) => state.records.testimonials)
 
   const reducedMotion = usePrefersReducedMotion()
+  const narrowDeck = useNarrowDeck()
   const [currentSlide, setCurrentSlide] = useState(0)
   const [autoPlay, setAutoPlay] = useState(true)
 
@@ -88,11 +240,6 @@ export function HomePage() {
     }, 6500)
     return () => clearInterval(timer)
   }, [reducedMotion, autoPlay, slides.length])
-
-  const goToSlide = useCallback((index: number) => {
-    setAutoPlay(false)
-    setCurrentSlide(index)
-  }, [])
 
   const handlePrevSlide = useCallback(() => {
     setAutoPlay(false)
@@ -143,6 +290,28 @@ export function HomePage() {
 
   const whatsapp = whatsappHref(general.phoneHref)
 
+  // Interactive course details by level & group schedules
+  const [selectedLevel, setSelectedLevel] = useState<'A1' | 'A2' | 'B1' | 'B2'>('A1')
+  const [expandedCohort, setExpandedCohort] = useState<string | null>('slot-morning')
+  const courseInfo = k.courseInfo
+  const groupSchedules = k.schedules
+  const currentLevelData = courseInfo.levels[selectedLevel]
+
+  // Video testimonials modal state
+  const [activeVideo, setActiveVideo] = useState<VideoTestimonial | null>(null)
+  const activeVideoId = activeVideo ? youtubeVideoId(activeVideo.youtubeId) : ''
+  const videoHeader = v.header
+  const hasPlayableVideo = playableVideos(v.entries).length > 0
+
+  useEffect(() => {
+    if (!activeVideo) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveVideo(null)
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [activeVideo])
+
   // The reference sets the band title in two tones; the last word carries the metal.
   const servicesTitleWords = l.home.servicesTitle.split(' ')
   const servicesTitleLead = servicesTitleWords.slice(0, -1).join(' ')
@@ -151,37 +320,88 @@ export function HomePage() {
   // The landing beats mount once per direction; the shell owns Lenis, the
   // conductor and the footer payoff, so this only choreographs the route.
   const landingRef = useRef<HTMLDivElement>(null)
-  useGSAP(() => mountScrollWorld(landingRef.current, { isRtl }), { scope: landingRef, dependencies: [isRtl] })
+  const { contextSafe } = useGSAP(
+    () => mountScrollWorld(landingRef.current, { isRtl }),
+    { scope: landingRef, dependencies: [isRtl] }
+  )
+
+  const handleLevelChange = contextSafe((level: 'A1' | 'A2' | 'B1' | 'B2') => {
+    if (level === selectedLevel) return
+    if (reducedMotion) {
+      setSelectedLevel(level)
+      return
+    }
+
+    const tl = gsap.timeline({ defaults: { ease: 'power2.out' } })
+    tl.to('.pk-course-ledger', {
+      opacity: 0,
+      y: 6,
+      duration: 0.14,
+      ease: 'power2.in',
+      onComplete: () => {
+        setSelectedLevel(level)
+      },
+    })
+    tl.fromTo(
+      '.pk-course-ledger',
+      { opacity: 0, y: 10 },
+      { opacity: 1, y: 0, duration: 0.28, ease: 'power2.out' }
+    )
+    tl.fromTo(
+      '.pk-ledger-module',
+      { opacity: 0, y: 8 },
+      { opacity: 1, y: 0, duration: 0.24, stagger: 0.04, ease: 'power2.out' },
+      '-=0.18'
+    )
+  })
 
   return (
     <div className="sw-landing" ref={landingRef}>
+      <PageSections pageId="home">
       {/* ====================================================================
           HERO — trilingual slides from heroSlides, admin-overridable
           ==================================================================== */}
+      <PageSection id="hero">
       <section className="sw-hero" aria-labelledby="hero-heading">
         <div className="sw-container sw-hero__inner">
-          <div className="sw-hero__copy">
+          <div className="sw-hero__copy" aria-live={autoPlay ? 'off' : 'polite'}>
             <div
               key={currentSlide}
               id="hero-panel"
-              role="tabpanel"
-              tabIndex={0}
-              aria-labelledby={`hero-tab-${currentSlide}`}
+              role="group"
+              aria-label={currentSlideData.photoLabel}
               className="sw-hero__slide-content"
             >
+              <p className="sw-hero__eyebrow">{copy.home.kicker}</p>
               <h1 id="hero-heading" className="sw-hero__didone-title">
                 <span className="sw-didone-line-mask">
                   <span className="sw-didone-line sw-didone-line--1">{currentSlideData.titleLead}</span>
                 </span>
-                <span className="sw-didone-line-mask">
-                  <span className="sw-didone-line sw-didone-line--italic">{currentSlideData.titleAccent}</span>
+                <span className="sw-didone-line-mask sw-didone-line-mask--overflow">
+                  <span className="sw-didone-line sw-didone-line--italic">
+                    <ScribbleCircle
+                      word={currentSlideData.titleAccent}
+                      variant="underline"
+                      stroke="#FB7185"
+                      strokeWidth={4}
+                      triggerOnScroll={false}
+                      delay={0.25}
+                    />
+                  </span>
                 </span>
               </h1>
 
               <p className="sw-hero__desc">
                 {currentSlideData.body.map((part, index) =>
                   part.highlight ? (
-                    <mark className="sw-hero__highlight" key={index}>{part.text}</mark>
+                    <ScribbleCircle
+                      key={index}
+                      word={part.text}
+                      variant={currentSlide === 0 ? 'underline' : currentSlide === 1 ? 'box' : 'highlight'}
+                      stroke={currentSlide === 0 ? '#FB7185' : currentSlide === 1 ? '#38BDF8' : '#A3E635'}
+                      triggerOnScroll={false}
+                      delay={0.65}
+                    />
                   ) : (
                     <span key={index}>{part.text}</span>
                   ),
@@ -198,40 +418,11 @@ export function HomePage() {
                   {isRtl ? <ArrowUpLeft size={16} aria-hidden="true" /> : <ArrowUpRight size={16} aria-hidden="true" />}
                 </Link>
               </div>
+              
             </div>
 
             <div className="sw-hero__bottom-bar">
-              <div className="sw-hero__tabs" role="tablist" aria-label={l.home.heroTabsAria}>
-                {slides.map((slide, idx) => (
-                  <button
-                    key={`tab-${locale}-${idx}`}
-                    type="button"
-                    role="tab"
-                    id={`hero-tab-${idx}`}
-                    aria-selected={idx === currentSlide}
-                    aria-controls="hero-panel"
-                    onClick={() => goToSlide(idx)}
-                    className={`sw-hero__tab ${idx === currentSlide ? 'sw-hero__tab--active' : ''}`}
-                  >
-                    <span className="sw-hero__tab-header">
-                      <span className="sw-hero__tab-num">0{idx + 1}</span>
-                      <span className="visually-hidden">{slide.photoLabel}</span>
-                    </span>
-                    <div className="sw-hero__tab-progress-track" aria-hidden="true">
-                      <div
-                        key={`progress-${idx}-${currentSlide === idx && autoPlay && !reducedMotion ? 'active' : 'idle'}`}
-                        className="sw-hero__tab-progress-bar"
-                        style={{ width: idx < currentSlide ? '100%' : undefined }}
-                      />
-                    </div>
-                  </button>
-                ))}
-              </div>
-
               <div className="sw-hero__nav-controls">
-                <span className="sw-hero__counter" dir="ltr">
-                  <strong>0{currentSlide + 1}</strong> / 0{slides.length}
-                </span>
                 <button
                   type="button"
                   onClick={handlePrevSlide}
@@ -241,6 +432,9 @@ export function HomePage() {
                 >
                   {isRtl ? <ChevronRight size={18} aria-hidden="true" /> : <ChevronLeft size={18} aria-hidden="true" />}
                 </button>
+                <span className="sw-hero__slide-counter" aria-hidden="true">
+                  0{currentSlide + 1} <span className="sw-hero__slide-sep">/</span> 0{slides.length}
+                </span>
                 <button
                   type="button"
                   onClick={handleNextSlide}
@@ -253,28 +447,38 @@ export function HomePage() {
               </div>
             </div>
           </div>
+        </div>
 
-          <div className="sw-hero__visual">
-            <span className="sw-hero__visual-stack" aria-hidden="true" />
-            <div className="sw-hero__photo-card" aria-hidden="true">
-              {slides.map((slide, index) => (
-                <img
-                  key={`${locale}-${index}`}
-                  src={slide.imageUrl}
-                  alt=""
-                  loading={index === 0 ? 'eager' : 'lazy'}
-                  className={index === currentSlide ? 'is-active' : ''}
-                />
-              ))}
-            </div>
-          </div>
+        {/* The photograph is not a framed card: it bleeds to the trailing and
+            bottom edges and dissolves into the page ground, so the copy sits on
+            paper and the image reads as atmosphere rather than an object. */}
+        <div className="sw-hero__photo" aria-hidden="true">
+          {slides.map((slide, index) => (
+            <img
+              key={`${locale}-${index}`}
+              src={slide.imageUrl}
+              alt=""
+              loading={index === 0 ? 'eager' : 'lazy'}
+              className={index === currentSlide ? 'is-active' : ''}
+            />
+          ))}
         </div>
       </section>
+      </PageSection>
+
+      {/* ====================================================================
+          METRICS — verifiable numbers, counted up once on entry. No invented
+          enrollment or success figures; the console publishes approved ones.
+          ==================================================================== */}
+      <PageSection id="metrics">
+      <MetricsBand aria={l.metrics.aria} items={l.metrics.items} reducedMotion={reducedMotion} locale={locale} />
+      </PageSection>
 
       {/* ====================================================================
           FACTS — verifiable facts only (no invented figures), overlapping
           the hero fold like a set of record cards
           ==================================================================== */}
+      <PageSection id="facts">
       <section className="pk-stats-strip" aria-label={l.stats.aria}>
         <div className="sw-container">
           <div className="pk-stats-strip__grid">
@@ -294,29 +498,37 @@ export function HomePage() {
               <span className="pk-stat-card__lbl">{l.stats.frameworkLabel}</span>
             </div>
             <div className="pk-stat-card">
-              <Languages size={24} aria-hidden="true" />
+              <Star size={24} fill="#c99b24" color="#c99b24" aria-hidden="true" />
               <span className="pk-stat-card__val">{l.stats.languages}</span>
               <span className="pk-stat-card__lbl">{l.stats.languagesLabel}</span>
             </div>
           </div>
         </div>
       </section>
+      </PageSection>
 
       {/* ====================================================================
           ABOUT — mission panel and the Omars Hoffnung difference
           ==================================================================== */}
+      <PageSection id="about">
       <section className="sw-about-omars" aria-labelledby="about-heading">
         <div className="sw-container">
           <div className="sw-about-omars__header">
             <span className="sw-about-omars__bar" aria-hidden="true" />
             <div>
-              <h2 id="about-heading" className="sw-about-omars__title">
+              <TextEffect
+                per="word"
+                as="h2"
+                preset="slide"
+                id="about-heading"
+                className="sw-about-omars__title"
+              >
                 {l.home.aboutSectionTitleLead}
                 {!l.home.aboutSectionTitleLead.endsWith('’') && !l.home.aboutSectionTitleLead.endsWith("'")
                   ? ' '
                   : null}
                 <span className="sw-about-omars__accent">{l.home.aboutSectionTitleAccent}</span>
-              </h2>
+              </TextEffect>
               <p className="sw-about-omars__subtitle">{l.home.aboutSectionSubtitle}</p>
             </div>
           </div>
@@ -355,18 +567,25 @@ export function HomePage() {
           </div>
         </div>
       </section>
+      </PageSection>
 
       {/* ====================================================================
           SHOWCASE — editorial image grid
           ==================================================================== */}
+      <PageSection id="showcase">
       <section className="pk-showcase" aria-label={l.home.showcaseTitle}>
         <div className="pk-container">
           <div className="pk-showcase__header">
             <div>
               <span className="pk-eyebrow">{l.home.showcaseTag}</span>
-              <h2 className="pk-showcase__title">
+              <TextEffect
+                per="word"
+                as="h2"
+                preset="slide"
+                className="pk-showcase__title"
+              >
                 {l.home.showcaseTitle}
-              </h2>
+              </TextEffect>
             </div>
             <Link to="/stories" className="pk-showcase__link" id="showcase-view-all">
               {l.home.showcaseLink}
@@ -396,16 +615,24 @@ export function HomePage() {
           </div>
         </div>
       </section>
+      </PageSection>
 
       {/* ====================================================================
           PROGRAMS — what the school actually offers
           ==================================================================== */}
+      <PageSection id="programs">
       <section className="pk-services" aria-labelledby="services-heading">
         <div className="pk-container">
           <div className="pk-services__header">
-            <h2 className="pk-section-title" id="services-heading">
+            <TextEffect
+              per="word"
+              as="h2"
+              preset="slide"
+              className="pk-section-title"
+              id="services-heading"
+            >
               {servicesTitleLead} <span className="pk-services__accent">{servicesTitleAccent}</span>
-            </h2>
+            </TextEffect>
             <ChevronDown className="pk-services__mark" size={20} aria-hidden="true" />
           </div>
 
@@ -453,20 +680,273 @@ export function HomePage() {
           </div>
         </div>
       </section>
+      </PageSection>
+
+      {/* ====================================================================
+          SECTION 1: COURSE INFO & PRICING BY LEVEL
+          Elevated with /impeccable:
+          - Confident headline speaking for itself without artificial eyebrow
+          - Architectural level progression rail
+          - Asymmetric master curriculum ledger (offer & pricing vs matrix)
+          - Bronze-tinted secondary typography, zero washed-out grays
+          ==================================================================== */}
+      <PageSection id="course-prospectus">
+      <section className="pk-course-info" aria-labelledby="course-info-heading">
+        <div className="pk-container">
+          <div className="pk-course-info__header">
+            <TextEffect
+              per="word"
+              as="h2"
+              preset="slide"
+              id="course-info-heading"
+              className="pk-course-info__title"
+            >
+              {courseInfo.titleLead} <em>{courseInfo.titleAccent}</em>
+            </TextEffect>
+            <span className="pk-course-info__rule" aria-hidden="true" />
+            <p className="pk-course-info__subtitle">{courseInfo.subtitle}</p>
+          </div>
+
+          {/* Architectural Level Progression Rail */}
+          <div className="pk-course-info__rail-wrap">
+            <nav className="pk-course-info__rail" aria-label="Niveaux du cadre européen">
+              {(['A1', 'A2', 'B1', 'B2'] as const).map((lvl) => {
+                const isActive = selectedLevel === lvl
+                const levelObj = courseInfo.levels[lvl]
+                return (
+                  <button
+                    key={lvl}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => handleLevelChange(lvl)}
+                    className={`pk-course-rail-item ${isActive ? 'is-active' : ''}`}
+                  >
+                    <span className="pk-course-rail-item__code">{lvl}</span>
+                    <span className="pk-course-rail-item__badge">{levelObj.badge}</span>
+                  </button>
+                )
+              })}
+            </nav>
+          </div>
+
+          {/* Course prospectus — head, ruled spec rows, price footer */}
+          <div className="pk-course-ledger">
+            <div className="pk-course-ledger__head">
+              <div className="pk-course-ledger__head-main">
+                <span className="pk-course-ledger__level-badge">
+                  <span>{currentLevelData.code} · {currentLevelData.badge}</span>
+                </span>
+                <h3 className="pk-course-ledger__level-title">
+                  {currentLevelData.title}
+                </h3>
+              </div>
+
+              <p className="pk-course-ledger__outcome">
+                {currentLevelData.outcome}
+              </p>
+            </div>
+
+            <dl className="pk-course-ledger__rows">
+              <div className="pk-ledger-row">
+                <dt className="pk-ledger-row__label">{currentLevelData.cards.certification.label}</dt>
+                <dd className="pk-ledger-row__value">
+                  <span className="pk-ledger-row__main">{currentLevelData.cards.certification.value}</span>
+                  <span className="pk-ledger-row__note">{currentLevelData.cards.certification.subtext}</span>
+                </dd>
+              </div>
+
+              <div className="pk-ledger-row">
+                <dt className="pk-ledger-row__label">{currentLevelData.cards.duration.label}</dt>
+                <dd className="pk-ledger-row__value">
+                  <span className="pk-ledger-row__main">{currentLevelData.cards.duration.value}</span>
+                  <span className="pk-ledger-row__note">{currentLevelData.cards.duration.subtext}</span>
+                </dd>
+              </div>
+
+              <div className="pk-ledger-row">
+                <dt className="pk-ledger-row__label">{currentLevelData.cards.schedule.label}</dt>
+                <dd className="pk-ledger-row__value">
+                  <span className="pk-ledger-row__main">{currentLevelData.cards.schedule.value}</span>
+                  <span className="pk-ledger-row__note">{currentLevelData.cards.schedule.subtext}</span>
+                  <div className="pk-ledger-row__slots">
+                    {['10:00 – 12:30', '13:00 – 15:30', '16:00 – 18:00', '19:00 – 21:30'].map((slot, i) => (
+                      <span key={i} className="pk-ledger-slot-pill">{slot}</span>
+                    ))}
+                  </div>
+                </dd>
+              </div>
+
+              <div className="pk-ledger-row pk-ledger-row--features">
+                <dt className="pk-ledger-row__label">{courseInfo.featuresLabel}</dt>
+                <dd className="pk-ledger-row__value pk-ledger-row__value--wide">
+                  <ul className="pk-ledger-features-list">
+                    {courseInfo.features.map((feat, idx) => (
+                      <li key={idx} className="pk-ledger-feature-item">
+                        <Check size={15} className="pk-ledger-feature-check" aria-hidden="true" />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            </dl>
+
+            <div className="pk-course-ledger__foot">
+              <div className="pk-course-ledger__price">
+                <span className="pk-course-ledger__price-label">
+                  {currentLevelData.cards.pricing.label}
+                </span>
+                <span className="pk-course-ledger__price-figure">
+                  <span className="pk-course-ledger__price-amount">
+                    {currentLevelData.cards.pricing.value.split(' / ')[0]}
+                  </span>
+                  <span className="pk-course-ledger__price-period">
+                    {courseInfo.pricePeriod}
+                  </span>
+                </span>
+                <span className="pk-course-ledger__price-note">
+                  {currentLevelData.cards.pricing.subtext}
+                </span>
+              </div>
+
+              <Link to={`/contact?level=${selectedLevel}`} className="pk-course-ledger__primary-cta">
+                <span>{courseInfo.cta}</span>
+                {isRtl ? <ArrowLeft size={16} /> : <ArrowRight size={16} />}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+      </PageSection>
+
+      {/* ====================================================================
+          SECTION 2: GROUP SCHEDULES & COHORTS
+          Editorial schedule board with interactive accordion cohorts
+          ==================================================================== */}
+      <PageSection id="group-schedules">
+      <section className="pk-group-schedules" aria-labelledby="group-schedules-heading">
+        <div className="pk-container">
+          <div className="pk-group-schedules__header">
+            <div className="pk-group-schedules__kicker">
+              <span>{groupSchedules.kicker}</span>
+            </div>
+            <TextEffect
+              per="word"
+              as="h2"
+              preset="slide"
+              id="group-schedules-heading"
+              className="pk-group-schedules__title"
+            >
+              {groupSchedules.titleLead} <em>{groupSchedules.titleAccent}</em>
+            </TextEffect>
+            <p className="pk-group-schedules__subtitle">{groupSchedules.subtitle}</p>
+          </div>
+
+          <div className="pk-group-schedules__list">
+            {groupSchedules.cohorts.map((cohort) => {
+              const isExpanded = expandedCohort === cohort.id
+              return (
+                <article
+                  key={cohort.id}
+                  className={`pk-cohort-card ${isExpanded ? 'is-expanded' : ''}`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setExpandedCohort(isExpanded ? null : cohort.id)}
+                    className="pk-cohort-card__head"
+                    aria-expanded={isExpanded}
+                  >
+                    <div className="pk-cohort-card__left">
+                      <div className="pk-cohort-card__time-badge">
+                        <span className="pk-cohort-card__status-dot" aria-hidden="true" />
+                        <span>{cohort.time}</span>
+                      </div>
+                      <div className="pk-cohort-card__meta">
+                        <h3 className="pk-cohort-card__title">{cohort.title}</h3>
+                        <p className="pk-cohort-card__audience">{cohort.audience}</p>
+                      </div>
+                    </div>
+
+                    <div className="pk-cohort-card__toggle" aria-hidden="true">
+                      <Plus size={18} />
+                    </div>
+                  </button>
+
+                  {isExpanded && (
+                    <div className="pk-cohort-card__tray">
+                      <div className="pk-cohort-card__specs-row">
+                        <div className="pk-cohort-card__spec-pill">
+                          <span className="pk-cohort-card__spec-label">
+                            {groupSchedules.labels.rhythm}
+                          </span>
+                          <span className="pk-cohort-card__spec-value">{cohort.rhythm}</span>
+                        </div>
+                        <div className="pk-cohort-card__spec-pill">
+                          <span className="pk-cohort-card__spec-label">
+                            {groupSchedules.labels.duration}
+                          </span>
+                          <span className="pk-cohort-card__spec-value">{cohort.duration}</span>
+                        </div>
+                        <div className="pk-cohort-card__spec-pill">
+                          <span className="pk-cohort-card__spec-label">
+                            {groupSchedules.labels.capacity}
+                          </span>
+                          <span className="pk-cohort-card__spec-value">{cohort.capacity}</span>
+                        </div>
+                      </div>
+
+                      <p className="pk-cohort-card__desc">{cohort.description}</p>
+
+                      <div className="pk-cohort-card__bottom">
+                        <div className="pk-cohort-card__days" aria-label={groupSchedules.labels.daysAria}>
+                          {cohort.days.map((d, i) => (
+                            <span key={i} className="pk-cohort-card__day-tag">
+                              {d}
+                            </span>
+                          ))}
+                        </div>
+
+                        <Link
+                          to={`/contact?slot=${encodeURIComponent(cohort.time)}`}
+                          className="pk-cohort-card__action-btn"
+                        >
+                          <span>{cohort.cta}</span>
+                          {isRtl ? <ArrowLeft size={14} /> : <ArrowRight size={14} />}
+                        </Link>
+                      </div>
+                    </div>
+                  )}
+                </article>
+              )
+            })}
+          </div>
+
+          <p className="pk-group-schedules__note">{groupSchedules.note}</p>
+        </div>
+      </section>
+      </PageSection>
 
       {/* ====================================================================
           WHY OMARS HOFFNUNG — split editorial manifesto
           ==================================================================== */}
+      <PageSection id="why">
       <section className="sw-why" aria-labelledby="why-heading">
         <div className="sw-container sw-why__inner">
           <div className="sw-why__header">
             <div className="sw-why__heading">
               <span className="sw-why__heading-bar" aria-hidden="true" />
               <div>
-                <h2 id="why-heading" className="sw-why__title">
+                <TextEffect
+                  per="word"
+                  as="h2"
+                  preset="slide"
+                  id="why-heading"
+                  className="sw-why__title"
+                >
                   {l.home.whyTitleLead}{' '}
                   <span className="sw-why__title-accent">{l.home.whyTitleAccent}</span>
-                </h2>
+                </TextEffect>
                 <p className="sw-why__subtitle">{l.home.whySubtitle}</p>
               </div>
             </div>
@@ -509,17 +989,25 @@ export function HomePage() {
           </div>
         </div>
       </section>
+      </PageSection>
 
       {/* ====================================================================
           YOUR JOURNEY — asymmetric editorial grid, then the four steps
           ==================================================================== */}
+      <PageSection id="journey">
       <section className="pk-journey" aria-labelledby="process-heading">
         <div className="pk-container">
           <div className="pk-journey__intro">
             <div className="pk-journey__copy">
-              <h2 className="pk-journey__title" id="process-heading">
-                <SwissAccentTitle text={l.home.processTitle} />
-              </h2>
+              <TextEffect
+                per="word"
+                as="h2"
+                preset="slide"
+                className="pk-journey__title"
+                id="process-heading"
+              >
+                {l.home.processTitle}
+              </TextEffect>
               <span className="pk-journey__tag">{l.home.processTag}</span>
               <p className="pk-journey__desc">{copy.courses.methodBody}</p>
               <Link to="/contact" className="sw-btn--primary pk-journey__cta">
@@ -568,16 +1056,24 @@ export function HomePage() {
           </ol>
         </div>
       </section>
+      </PageSection>
 
       {/* ====================================================================
           LEARNER WORDS — published records only, honest empty state otherwise
           ==================================================================== */}
+      <PageSection id="testimonials">
       <section className="pk-testimonials" aria-labelledby="testimonials-heading">
-        <div className="pk-container">
+        <div className="pk-container pk-container--testimonials">
           <div className="pk-section-header pk-section-header--center">
-            <h2 className="pk-section-title" id="testimonials-heading">
+            <TextEffect
+              per="word"
+              as="h2"
+              preset="slide"
+              className="pk-section-title"
+              id="testimonials-heading"
+            >
               {testimonials.length > 0 ? copy.testimonials.title : l.home.testimonialsTitle}
-            </h2>
+            </TextEffect>
             {testimonials.length > 0 && <p className="pk-testimonials__sub">{copy.testimonials.body}</p>}
             {isPreview && <p className="pk-testimonials__preview">{l.home.testimonialsPreview}</p>}
           </div>
@@ -603,16 +1099,26 @@ export function HomePage() {
                   if (diff < -total / 2) diff += total
 
                   const isActive = diff === 0
-                  const isHidden = Math.abs(diff) > 3
-                  // Hand of cards: neighbours step sideways with a little more
-                  // tilt and overlap than the flat Hims fan, so seven cards
-                  // read as one layered deck around the active peach card.
-                  const angle = diff * 5.5 * (isRtl ? -1 : 1)
-                  const x = diff * 118 * (isRtl ? -1 : 1)
-                  const y = Math.abs(diff) * 6
-                  const scale = isActive ? 1 : Math.max(0.82, 1 - Math.abs(diff) * 0.06)
-                  const zIndex = 10 - Math.abs(diff)
-                  const opacity = isHidden ? 0 : isActive ? 1 : Math.abs(diff) === 1 ? 0.78 : Math.abs(diff) === 2 ? 0.48 : 0.26
+                  const ring = Math.abs(diff)
+                  const isHidden = ring > (narrowDeck ? 2 : 3)
+                  // Reference visual geometry: a wide, gentle spread across the full width of the screen.
+                  // 7 cards visible, subtle 2.5deg tilt, and 125px reach between cards.
+                  const reach = narrowDeck ? 24 : 125
+                  const angle = diff * (narrowDeck ? 2.5 : 2.8) * (isRtl ? -1 : 1)
+                  const x = diff * reach * (isRtl ? -1 : 1)
+                  const y = ring * (narrowDeck ? 8 : 10)
+                  const scale = isActive ? 1.05 : Math.max(0.92, 1 - ring * 0.03)
+                  const zIndex = 20 - ring
+                  const opacity = isHidden ? 0 : isActive ? 1 : ring === 1 ? 0.92 : ring === 2 ? 0.75 : 0.55
+
+                  // Wrap quote in nice typographic quotation marks if not already quoted
+                  const rawQuote = item.summary || item.body || ''
+                  const displayQuote = rawQuote.startsWith('«') || rawQuote.startsWith('“') || rawQuote.startsWith('"')
+                    ? rawQuote
+                    : `“${rawQuote}”`
+
+                  // Pick a distinctive tint for each card so the active card gets its own tint on rotation
+                  const cardBg = DECK_TINTS[index % DECK_TINTS.length]
 
                   return (
                     <div
@@ -624,11 +1130,11 @@ export function HomePage() {
                         zIndex,
                         opacity,
                         pointerEvents: isHidden ? 'none' : 'auto',
-                        background: isActive ? 'var(--sw-deck-active)' : DECK_TINTS[index % DECK_TINTS.length],
+                        background: cardBg,
                       }}
                       onClick={() => setActiveTestimonial(index)}
                     >
-                      <p className="pk-fan-card__quote">{item.summary || item.body}</p>
+                      <p className="pk-fan-card__quote">{displayQuote}</p>
                       <div className="pk-fan-card__author">
                         <div className="pk-fan-card__name">{item.title}</div>
                         <div className="pk-fan-card__role">{item.label}</div>
@@ -665,16 +1171,85 @@ export function HomePage() {
           )}
         </div>
       </section>
+      </PageSection>
+
+      {/* ====================================================================
+          VIDEO TESTIMONIALS — portrait plates on the graphite canvas:
+          the metal play mark, the learner's name on the sheet.
+          ==================================================================== */}
+      <PageSection id="video-testimonials">
+      {hasPlayableVideo && (
+      <section className="pk-video-testimonials" aria-labelledby="home-video-testimonials-title">
+        <div className="sw-container">
+          <div className="pk-video-testimonials__header">
+            <TextEffect
+              per="word"
+              as="h2"
+              preset="slide"
+              id="home-video-testimonials-title"
+              className="pk-video-testimonials__title"
+            >
+              {videoHeader.title}
+            </TextEffect>
+            <p className="pk-video-testimonials__subtitle">
+              {videoHeader.subtitle}
+            </p>
+          </div>
+
+          <div className="pk-video-testimonials__grid">
+            {v.entries.map((item, index) => (
+              youtubeVideoId(item.youtubeId) === '' ? null :
+              <button
+                key={item.id}
+                type="button"
+                className="pk-video-card"
+                onClick={() => setActiveVideo(item)}
+                aria-label={[item.name, item.level].filter(Boolean).join(' - ') || videoHeader.title}
+              >
+                <span className="pk-video-card__media">
+                  <img
+                    src={image(`img.video.${index}`)}
+                    alt={item.name}
+                    className="pk-video-card__img"
+                    loading="lazy"
+                    width={400}
+                    height={500}
+                  />
+                  <span className="pk-video-card__play" aria-hidden="true">
+                    <span className="pk-video-card__play-icon" />
+                  </span>
+                </span>
+
+                <span className="pk-video-card__info">
+                  <span className="pk-video-card__name">{item.name}</span>
+                  <span className="pk-video-card__level">{item.level}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+      )}
+      </PageSection>
 
       {/* ====================================================================
           VISIT — real address, phone, hours notice and WhatsApp
           ==================================================================== */}
+      <PageSection id="visit">
       <section className="sw-visit" aria-labelledby="visit-heading">
         <div className="sw-container">
           <div className="sw-visit__layout">
             <div className="sw-visit__intro">
               <span className="sw-section-header__tag">{l.about.locationTag}</span>
-              <h2 className="sw-visit__title" id="visit-heading">{copy.about.locationTitle}</h2>
+              <TextEffect
+                per="word"
+                as="h2"
+                preset="slide"
+                className="sw-visit__title"
+                id="visit-heading"
+              >
+                {copy.about.locationTitle}
+              </TextEffect>
               <p className="sw-visit__body">{copy.about.locationBody}</p>
               <div className="sw-visit__actions">
                 <Link to="/contact" className="sw-btn--primary" id="visit-cta-contact">
@@ -734,16 +1309,24 @@ export function HomePage() {
           </div>
         </div>
       </section>
+      </PageSection>
 
       {/* ====================================================================
           FAQ — the school's own questions and answers
           ==================================================================== */}
+      <PageSection id="faq">
       <section className="pk-faq" aria-labelledby="faq-heading">
         <div className="pk-container">
           <div className="pk-faq__header">
-            <h2 className="pk-faq__title" id="faq-heading">
+            <TextEffect
+              per="word"
+              as="h2"
+              preset="slide"
+              className="pk-faq__title"
+              id="faq-heading"
+            >
               {l.home.faqTitle}
-            </h2>
+            </TextEffect>
           </div>
           <SwissAccordion
             size="lg"
@@ -752,18 +1335,26 @@ export function HomePage() {
           />
         </div>
       </section>
+      </PageSection>
 
       {/* ====================================================================
           FINAL CTA — parchment-dark band, real contact routes
           ==================================================================== */}
+      <PageSection id="cta">
       <section className="pk-cta" aria-labelledby="cta-heading">
         <div className="pk-container">
           <div className="pk-cta__inner">
             <div className="pk-cta__text">
               <span className="pk-eyebrow pk-eyebrow--dim">{l.cta.ready}</span>
-              <h2 className="pk-cta__title" id="cta-heading">
+              <TextEffect
+                per="word"
+                as="h2"
+                preset="slide"
+                className="pk-cta__title"
+                id="cta-heading"
+              >
                 {copy.home.ctaTitle}
-              </h2>
+              </TextEffect>
               <p className="pk-cta__body">{copy.home.ctaBody}</p>
             </div>
             <div className="pk-cta__actions">
@@ -785,6 +1376,69 @@ export function HomePage() {
           </div>
         </div>
       </section>
+      </PageSection>
+      </PageSections>
+
+      {/* ====================================================================
+          VIDEO MODAL DIALOG
+          ==================================================================== */}
+      {activeVideo && (
+        <div
+          className="pk-video-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeVideo.name || videoHeader.title}
+          onClick={() => setActiveVideo(null)}
+        >
+          <div
+            className="pk-video-modal-dialog"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="pk-video-modal-close"
+              onClick={() => setActiveVideo(null)}
+              aria-label={videoHeader.closeLabel}
+            >
+              <X size={20} />
+            </button>
+
+            <div className="pk-video-modal-player">
+              {activeVideoId ? (
+                <iframe
+                  src={`https://www.youtube-nocookie.com/embed/${activeVideoId}?autoplay=1`}
+                  title={activeVideo.name || videoHeader.title}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              ) : (
+                <div className="pk-video-modal-placeholder">
+                  <span className="pk-video-modal-placeholder__badge">{activeVideo.level}</span>
+                  <h3 className="pk-video-modal-placeholder__title">{activeVideo.name}</h3>
+                  <p className="pk-video-modal-placeholder__text">
+                    {videoHeader.placeholderBody}
+                  </p>
+                  <a
+                    href={whatsapp}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="sw-btn--primary"
+                    style={{ background: 'var(--ax-gold-fill)', color: 'var(--ax-ink)' }}
+                  >
+                    <MessageCircle size={16} />
+                    <span>{l.cta.whatsapp}</span>
+                  </a>
+                </div>
+              )}
+            </div>
+
+            <div className="pk-video-modal-meta">
+              <span className="pk-video-modal-meta__name">{activeVideo.name}</span>
+              <span className="pk-video-modal-meta__level">{activeVideo.level}</span>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
