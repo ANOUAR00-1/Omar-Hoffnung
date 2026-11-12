@@ -9,16 +9,10 @@ const supported: Locale[] = ['fr', 'en', 'ar']
  *
  * Both used to read one i18n instance and one `oh-language` key, so choosing
  * English in the admin also flipped the public pages on the same device. The
- * console keeps its own key; the first run inherits the site language so
- * nothing changes underneath anyone mid-work.
+ * console keeps its own key and always starts in French, regardless of the
+ * visitor site's language; only an explicit console choice overrides it.
  */
 function initialLocale(): Locale {
-  try {
-    const stored = (localStorage.getItem('oh-language') ?? '').split('-')[0] as Locale
-    if (supported.includes(stored)) return stored
-  } catch {
-    // No storage available: fall through to French.
-  }
   return 'fr'
 }
 

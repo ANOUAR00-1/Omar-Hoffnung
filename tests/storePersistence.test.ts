@@ -22,14 +22,35 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 async function loadAdminContent() {
   vi.resetModules()
-  const { useAdminContent } = await import('../src/store/adminContent')
+  const { useAdminContent } = await import('../frontend/src/store/adminContent')
   await settle()
   return useAdminContent
 }
 
+async function loadLandingContent() {
+  vi.resetModules()
+  const { useLandingContent } = await import('../frontend/src/store/landingContent')
+  await settle()
+  return useLandingContent
+}
+
+async function loadSiteSettings() {
+  vi.resetModules()
+  const { useSiteSettings } = await import('../frontend/src/store/siteSettings')
+  await settle()
+  return useSiteSettings
+}
+
+async function loadMediaLibrary() {
+  vi.resetModules()
+  const { useMediaLibrary } = await import('../frontend/src/store/mediaLibrary')
+  await settle()
+  return useMediaLibrary
+}
+
 async function loadAdminLocale() {
   vi.resetModules()
-  const { useAdminLocale } = await import('../src/store/adminLocale')
+  const { useAdminLocale } = await import('../frontend/src/store/adminLocale')
   await settle()
   return useAdminLocale
 }
@@ -41,15 +62,21 @@ describe('console language persistence', () => {
     expect(useAdminLocale.getState().locale).toBe('ar')
   })
 
+  it('starts in French when nothing is stored, even if the site is in English', async () => {
+    stubStorage({ 'oh-language': 'en' })
+    const useAdminLocale = await loadAdminLocale()
+    expect(useAdminLocale.getState().locale).toBe('fr')
+  })
+
   // zustand skips `migrate` when the stored version already matches the store's,
   // so an edited payload only meets the sanitizer in `merge`.
-  it('rejects an unsupported locale at the matching version', async () => {
+  it('rejects an unsupported locale at the matching version and falls back to French', async () => {
     stubStorage({
       'oh-language': 'en',
       'oh-admin-language': JSON.stringify({ state: { locale: 'de' }, version: 1 }),
     })
     const useAdminLocale = await loadAdminLocale()
-    expect(['fr', 'en', 'ar']).toContain(useAdminLocale.getState().locale)
+    expect(useAdminLocale.getState().locale).toBe('fr')
   })
 
   it('rejects a payload that is not an object', async () => {
@@ -106,5 +133,59 @@ describe('admin content persistence', () => {
     const stored = useAdminContent.getState().records.testimonials
     expect(stored.find((record) => record.id === 'demo-testimonial-1')?.status).toBe('draft')
     expect(stored.every((record) => record.status !== 'published' || !record.id.startsWith('demo-'))).toBe(true)
+  })
+})
+
+describe('working-copy dirty flags', () => {
+  it('marks edits dirty in every published store and clears on remote apply', async () => {
+    stubStorage({
+      'oh-landing-content': JSON.stringify({ state: { overrides: { fr: {}, en: {}, ar: {} }, dirty: false }, version: 1 }),
+      'oh-admin-content': JSON.stringify({ state: { records: {}, blogPosts: [], activities: [], dirty: false }, version: 5 }),
+      'oh-site-settings': JSON.stringify({ state: { dirty: false }, version: 4 }),
+      'oh-media-library': JSON.stringify({ state: { entries: [], dirty: false }, version: 2 }),
+    })
+    const landing = await loadLandingContent()
+    landing.getState().setField('fr', 'l.home.showcaseTitle', 'Titre')
+    expect(landing.getState().dirty).toBe(true)
+    landing.getState().clearDirty()
+    expect(landing.getState().dirty).toBe(false)
+    landing.getState().setField('fr', 'l.home.showcaseTitle', 'Titre')
+    landing.getState().applyRemote({ fr: {}, en: {}, ar: {} })
+    expect(landing.getState().dirty).toBe(false)
+
+    const content = await loadAdminContent()
+    const blank = { title: 'T', label: '', summary: '', body: '' }
+    content.getState().saveRecord('courses', {
+      id: 'x', translations: { fr: blank, en: blank, ar: blank },
+      imageUrl: 'https://example.com/a.jpg', status: 'draft', rating: 0, updatedAt: '',
+    })
+    expect(content.getState().dirty).toBe(true)
+    content.getState().applyRemote({ records: {}, blogPosts: [] })
+    expect(content.getState().dirty).toBe(false)
+
+    const settings = await loadSiteSettings()
+    settings.getState().updateGeneral({ siteName: 'Changed' })
+    expect(settings.getState().dirty).toBe(true)
+    settings.getState().applyRemote({})
+    expect(settings.getState().dirty).toBe(false)
+
+    const media = await loadMediaLibrary()
+    media.getState().addEntry({ url: 'https://example.com/a.jpg', alt: '', folder: '' })
+    expect(media.getState().dirty).toBe(true)
+    media.getState().applyRemote([])
+    expect(media.getState().dirty).toBe(false)
+  })
+
+  it('keeps a stored dirty flag across hydration', async () => {
+    stubStorage({
+      'oh-landing-content': JSON.stringify({ state: { overrides: { fr: {}, en: {}, ar: {} }, dirty: true }, version: 1 }),
+      'oh-admin-content': JSON.stringify({ state: { records: {}, blogPosts: [], activities: [], dirty: true }, version: 5 }),
+      'oh-site-settings': JSON.stringify({ state: { dirty: true }, version: 4 }),
+      'oh-media-library': JSON.stringify({ state: { entries: [], dirty: true }, version: 2 }),
+    })
+    expect((await loadLandingContent()).getState().dirty).toBe(true)
+    expect((await loadAdminContent()).getState().dirty).toBe(true)
+    expect((await loadSiteSettings()).getState().dirty).toBe(true)
+    expect((await loadMediaLibrary()).getState().dirty).toBe(true)
   })
 })
