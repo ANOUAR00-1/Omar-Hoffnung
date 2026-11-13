@@ -20,12 +20,14 @@ to get in touch — in French, English, and Arabic.
 
 ## 3. Non-goals (this build)
 
-- No backend, database, or server-side API. All data is browser-local.
-- No real authentication. The admin panel is a local demo gated by
-  `VITE_DEMO_ADMIN` and refuses every credential in production builds.
+- Browser-local **working copy** with explicit publishing to a small content
+  API. There is a database and a server-side API, but no automatic sync: an edit
+  is local until an operator publishes it.
+- Real operator authentication against that API, plus a local demo gate for
+  development that refuses every credential in production builds.
 - No online booking, payment, or enrollment; enrollment happens by contact.
-- No multi-device or multi-user content sync — an edit is visible on the
-  device where it was made.
+- No multi-device sync of *unpublished* edits — each device keeps its own
+  working copy until it publishes or pulls.
 - No URL-based locales and no prerendering (see §9).
 
 ## 4. Tech stack (as built)
@@ -58,7 +60,7 @@ to get in touch — in French, English, and Arabic.
 | `/blog/:slug` | Article | Trilingual article body, share, related posts |
 | `/contact` | Contact | Details, WhatsApp, map link, demo contact form with attachment |
 | any other path | 404 | Inside the public layout, sets its own title |
-| `/admin/*` | Admin | Dashboard, content, collections, blog, messages, media, settings |
+| `/admin/*` | Admin | Dashboard, Pages (copy + composition per page), collections, blog, messages, media, settings |
 
 ## 6. Content model and sources of truth
 
@@ -70,8 +72,11 @@ Public copy is code-owned and trilingual; dynamic content is store-owned.
 | `src/data/landingCopy.ts` | Redesign UI chrome: kickers, tags, CTAs, stats, aria labels, empty states |
 | `src/data/phase4.ts` | Blog articles and contact/blog chrome, plus questions/subjects |
 | `src/data/heroSlides.ts` | Home hero slides (fr/en/ar) |
-| `src/data/adminCopy.ts` | Admin panel labels and notices |
-| `src/store/adminContent.ts` | Courses, stories, team, testimonials, blog posts, hero overrides, activity log |
+| `src/data/adminCopy.ts` | Admin panel labels and notices, including all Pages names and section labels (fr/en/ar) |
+| `src/data/pageRegistry.ts` | Every public page, its sections, required/pinned flags and editable field paths |
+| `src/store/pageLayout.ts` | Per-page composition (`oh-page-layout` v1): section order and hidden list, shared by all languages |
+| `src/store/landingContent.ts` | Sparse per-locale copy overrides (`oh-landing-content` v1) |
+| `src/store/adminContent.ts` | Courses, stories, team, testimonials, blog posts, activity log |
 | `src/store/siteSettings.ts` | Contact details, theme, enabled locales, per-route SEO, email settings |
 | `src/store/submissions.ts` | Contact-form messages and newsletter subscribers |
 | `src/store/mediaLibrary.ts` | Media entries (URL, alt text, folder) |
@@ -96,7 +101,10 @@ record that was published by an older version.
 ## 8. Localization
 
 - Three locales: `fr` (default), `en`, `ar`. A locale switcher exists in the
-  header (desktop and mobile drawer) and in the admin panel.
+  public header (desktop and mobile drawer). The console has its own locale,
+  defaulting to French on first run and stored separately (`oh-admin-language`)
+  once changed, and the Pages editor has FR/EN/AR pills for the content
+  language being edited.
 - Arabic renders right-to-left: `<html lang>` and `<html dir>` are updated on
   every language change, and the layout uses logical properties throughout.
 - Titles, meta descriptions, Open Graph locale, and the Organization JSON-LD
@@ -120,10 +128,11 @@ record that was published by an older version.
 
 - Gated by demo credentials that only exist when `VITE_DEMO_ADMIN === 'true'`
   **and** the build is a dev build. Production refuses all credentials.
-- What is editable: courses, student stories, team, testimonials, blog posts
-  (TipTap body, per-language), the home hero override, contact details, theme
-  colours, enabled locales, per-route SEO titles/descriptions, email settings,
-  and the media library.
+- What is editable: every public page's copy in FR/EN/AR and its section order
+  and visibility via **Pages**; courses, student stories, team, testimonials,
+  blog posts (TipTap body, per-language), contact details, theme colours,
+  enabled locales, per-route SEO titles/descriptions, email settings, and the
+  media library. Copy is per language; composition is shared.
 - Notices are honest: every admin screen states that data is stored in the
   browser, that the analytics shown are sample data, and that messages are not
   transmitted to the school.
@@ -143,7 +152,7 @@ animations.
 
 ```sh
 npm run typecheck   # TypeScript, strict, no unused locals
-npm test            # store persistence, SEO assets, URL safety, admin gate, settings
+npm test            # registry parity, page layout, server API, content client, stores, SEO, URL safety, admin gate
 npm run build       # tsc -b + vite build + SEO asset generation
 ```
 
