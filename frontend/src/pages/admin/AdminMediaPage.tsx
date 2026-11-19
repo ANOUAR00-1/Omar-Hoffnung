@@ -4,7 +4,7 @@ import { getAdminCopy } from '../../data/adminCopy'
 import { useAdminLocaleValue } from '../../store/adminLocale'
 import { useMediaLibrary, type MediaEntry } from '../../store/mediaLibrary'
 import { Modal } from '../../components/ui'
-import { AdminEmptyState, AdminPageHeader } from '../../components/admin/AdminPrimitives'
+import { AdminEmptyState } from '../../components/admin/AdminPrimitives'
 import { AdminWizardDialog } from '../../components/admin/AdminWizardDialog'
 import { isUsableImageLink } from '../../lib/imageLink'
 
@@ -28,24 +28,29 @@ export function AdminMediaPage() {
   const [pendingDelete, setPendingDelete] = useState<MediaEntry | null>(null)
   const [copiedId, setCopiedId] = useState('')
   const [copyError, setCopyError] = useState('')
-  const [error, setError] = useState('')
   const [step, setStep] = useState(0)
+  const [error, setError] = useState('')
   const copiedTimer = useRef<number | undefined>(undefined)
+
   useEffect(() => () => window.clearTimeout(copiedTimer.current), [])
 
-  const folders = useMemo(() => [...new Set(entries.map((entry) => entry.folder).filter(Boolean))].sort(), [entries])
+  const folders = useMemo(() => {
+    const list = Array.from(new Set(entries.map((entry) => entry.folder.trim()))).filter(Boolean)
+    return list.sort((a, b) => a.localeCompare(b, locale))
+  }, [entries, locale])
+
   const query = search.trim().toLocaleLowerCase(locale)
   const visibleEntries = useMemo(
     () =>
-      entries.filter(
-        (entry) =>
-          (folder === 'all' || entry.folder === folder) &&
-          `${entry.alt} ${entry.folder} ${entry.url}`.toLocaleLowerCase(locale).includes(query),
-      ),
+      entries.filter((entry) => {
+        const matchesFolder = folder === 'all' || entry.folder === folder
+        const matchesSearch = !query || entry.alt.toLocaleLowerCase(locale).includes(query) || entry.url.toLowerCase().includes(query)
+        return matchesFolder && matchesSearch
+      }),
     [entries, folder, locale, query],
   )
 
-  const urlBad = !!draft && !!draft.url.trim() && !isUsableImageLink(draft.url)
+  const urlBad = Boolean(draft && draft.url.trim() && !isUsableImageLink(draft.url))
   const problemSteps = draft
     ? [
         urlBad ? 0 : -1,
@@ -58,6 +63,7 @@ export function AdminMediaPage() {
     setError('')
     setStep(0)
   }
+
   const startEdit = (entry: MediaEntry) => {
     setDraft({ id: entry.id, url: entry.url, alt: entry.alt, folder: entry.folder, useNewFolder: false, newFolder: '' })
     setError('')
@@ -80,14 +86,16 @@ export function AdminMediaPage() {
       return
     }
     if (!draft.alt.trim() || !targetFolder) {
-      setError(copy.empty)
+      setError(adminCopy.manager.requiredFields)
       setStep(1)
       return
     }
-    if (draft.id) updateEntry(draft.id, { url, alt: draft.alt.trim(), folder: targetFolder })
-    else addEntry({ url, alt: draft.alt.trim(), folder: targetFolder })
+    if (draft.id) {
+      updateEntry(draft.id, { url, alt: draft.alt.trim(), folder: targetFolder })
+    } else {
+      addEntry({ url, alt: draft.alt.trim(), folder: targetFolder })
+    }
     setDraft(null)
-    setError('')
   }
 
   const copyUrl = async (entry: MediaEntry) => {
@@ -105,16 +113,19 @@ export function AdminMediaPage() {
 
   return (
     <main className="admin-page">
-      <AdminPageHeader
-        title={copy.title}
-        description={copy.intro}
-        actions={
+      <div className="admin-header-row">
+        <div>
+          <h1 className="admin-header-title">{copy.title}</h1>
+          <p className="admin-header-desc">{copy.intro}</p>
+        </div>
+        <div className="admin-header-actions">
           <button type="button" className="button button-primary" onClick={startNew}>
             <Plus size={16} />
             {copy.add}
           </button>
-        }
-      />
+        </div>
+      </div>
+
       <section className="admin-panel">
         <div className="admin-manager-toolbar">
           <label className="admin-search">
@@ -135,17 +146,19 @@ export function AdminMediaPage() {
           </label>
           <span className="admin-count">{visibleEntries.length}</span>
         </div>
+
         {copyError && (
           <p className="field-error" role="alert">
             {copyError}
           </p>
         )}
+
         {visibleEntries.length ? (
-          <div className="media-grid">
+          <div className="admin-grid media-grid">
             {visibleEntries.map((entry) => (
               <article className="media-card" key={entry.id}>
                 <div className="media-thumb">
-                  <img src={entry.url} alt={entry.alt} loading="lazy" />
+                  <img src={entry.url} alt={entry.alt} loading="lazy" width={320} height={200} />
                 </div>
                 <div className="media-card-copy">
                   <strong className="admin-table-title">{entry.alt || '—'}</strong>
@@ -172,65 +185,125 @@ export function AdminMediaPage() {
             ))}
           </div>
         ) : (
-          <AdminEmptyState>{copy.empty}</AdminEmptyState>
+          <AdminEmptyState>{entries.length ? copy.noResults : copy.empty}</AdminEmptyState>
         )}
       </section>
+
       {draft && (
         <AdminWizardDialog
           open
           title={draft.id ? copy.edit : copy.add}
           description={adminCopy.wizard.intro}
           icon={<Images size={18} aria-hidden="true" />}
-          steps={[{ id: 'image', label: adminCopy.wizard.image }, { id: 'storage', label: adminCopy.wizard.storage }]}
+          steps={[
+            { id: 'image', label: adminCopy.wizard.image },
+            { id: 'storage', label: adminCopy.wizard.storage },
+          ]}
           activeStep={step}
           onStepChange={setStep}
           onClose={() => setDraft(null)}
           onSubmit={submit}
           closeLabel={adminCopy.manager.close}
           problemSteps={problemSteps}
-          footer={<>
-            {error && <p className="admin-wizard__note" role="alert">{error}</p>}
-            <button type="button" className="button button-outline" onClick={() => setDraft(null)}>{copy.cancel}</button>
-            {step > 0 && <button type="button" className="button button-outline" onClick={() => setStep(0)}>{adminCopy.wizard.back}</button>}
-            {step === 0
-              ? <button key="next" type="button" className="button button-primary" onClick={() => setStep(1)}>{adminCopy.wizard.next}</button>
-              : <button key="save" type="submit" className="button button-primary">{copy.save}</button>}
-          </>}
+          footer={
+            <>
+              {error && <p className="admin-wizard__note" role="alert">{error}</p>}
+              <button type="button" className="button button-outline" onClick={() => setDraft(null)}>
+                {copy.cancel}
+              </button>
+              {step > 0 && (
+                <button type="button" className="button button-outline" onClick={() => setStep(0)}>
+                  {adminCopy.wizard.back}
+                </button>
+              )}
+              {step === 0 ? (
+                <button key="next" type="button" className="button button-primary" onClick={() => setStep(1)}>
+                  {adminCopy.wizard.next}
+                </button>
+              ) : (
+                <button key="save" type="submit" className="button button-primary">
+                  {copy.save}
+                </button>
+              )}
+            </>
+          }
         >
-            <div className="admin-form-grid">
-              {step === 0 && <div className="admin-form-field is-full">
+          <div className="admin-form-grid">
+            {step === 0 && (
+              <div className="admin-form-field is-full">
                 <label htmlFor="media-url">{copy.url}</label>
-                <input id="media-url" type="url" required value={draft.url} onChange={(event) => { setDraft({ ...draft, url: event.target.value }); setError('') }} aria-invalid={urlBad || undefined} />
+                <input
+                  id="media-url"
+                  type="url"
+                  dir="ltr"
+                  required
+                  value={draft.url}
+                  onChange={(event) => {
+                    setDraft({ ...draft, url: event.target.value })
+                    setError('')
+                  }}
+                  aria-invalid={urlBad || undefined}
+                />
                 {urlBad && <span className="field-error" role="alert">{adminCopy.wizard.invalidUrl}</span>}
-                {!!draft.url.trim() && !urlBad && (
+                {Boolean(draft.url.trim() && !urlBad) && (
                   <div className="media-preview">
-                    <img src={draft.url.trim()} alt={draft.alt || copy.alt} />
+                    <img src={draft.url.trim()} alt={draft.alt || copy.alt} width={320} height={200} />
                   </div>
                 )}
-              </div>}
-              {step === 1 && <>
+              </div>
+            )}
+            {step === 1 && (
+              <>
                 <div className="admin-form-field is-full">
                   <label htmlFor="media-alt">{copy.alt}</label>
-                  <input id="media-alt" required value={draft.alt} onChange={(event) => { setDraft({ ...draft, alt: event.target.value }); setError('') }} />
+                  <input
+                    id="media-alt"
+                    required
+                    value={draft.alt}
+                    onChange={(event) => {
+                      setDraft({ ...draft, alt: event.target.value })
+                      setError('')
+                    }}
+                  />
                 </div>
                 <div className="admin-form-field">
                   <label htmlFor="media-folder">{copy.folder}</label>
-                  <select id="media-folder" value={draft.useNewFolder ? '__new__' : draft.folder} onChange={(event) => setDraft({ ...draft, useNewFolder: event.target.value === '__new__', folder: event.target.value })}>
+                  <select
+                    id="media-folder"
+                    value={draft.useNewFolder ? '__new__' : draft.folder}
+                    onChange={(event) =>
+                      setDraft({
+                        ...draft,
+                        useNewFolder: event.target.value === '__new__',
+                        folder: event.target.value,
+                      })
+                    }
+                  >
                     <option value="">—</option>
-                    {folders.map((item) => <option key={item} value={item}>{item}</option>)}
+                    {folders.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
                     <option value="__new__">{copy.newFolder}</option>
                   </select>
                 </div>
                 {draft.useNewFolder && (
                   <div className="admin-form-field">
                     <label htmlFor="media-new-folder">{copy.newFolder}</label>
-                    <input id="media-new-folder" value={draft.newFolder} onChange={(event) => setDraft({ ...draft, newFolder: event.target.value })} />
+                    <input
+                      id="media-new-folder"
+                      value={draft.newFolder}
+                      onChange={(event) => setDraft({ ...draft, newFolder: event.target.value })}
+                    />
                   </div>
                 )}
-              </>}
-            </div>
+              </>
+            )}
+          </div>
         </AdminWizardDialog>
       )}
+
       {pendingDelete && (
         <Modal open onClose={() => setPendingDelete(null)} title={copy.delete}>
           <p>{pendingDelete.alt}</p>
