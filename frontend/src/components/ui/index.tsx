@@ -35,7 +35,7 @@ export function FileUpload({ onFiles, accept, multiple = false, label = 'Choisir
 export function DatePicker(props: InputHTMLAttributes<HTMLInputElement>) { return <Input type="date" {...props} /> }
 export function ColorPicker(props: InputHTMLAttributes<HTMLInputElement>) { return <Input type="color" {...props} /> }
 export function Tooltip({ label, children }: { label: string; children: ReactNode }) { return <span className="ui-tooltip" tabIndex={0} aria-label={label}>{children}<span role="tooltip">{label}</span></span> }
-export function Modal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+export function Modal({ open, onClose, title, closeLabel, children }: { open: boolean; onClose: () => void; title: string; closeLabel?: string; children: ReactNode }) {
   const { i18n } = useTranslation()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
@@ -49,7 +49,7 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
 
   if (!open) return null
   return <dialog ref={dialogRef} className="ui-dialog" aria-labelledby={titleId} onClose={onClose} onClick={(event) => { if (event.target === event.currentTarget) dialogRef.current?.close() }}>
-    <section className="ui-modal"><header><h2 id={titleId}>{title}</h2><Button tone="ghost" autoFocus onClick={() => dialogRef.current?.close()} aria-label={getContent(i18n.language).common.close}>×</Button></header>{children}</section>
+    <section className="ui-modal"><header><h2 id={titleId}>{title}</h2><Button tone="ghost" autoFocus onClick={() => dialogRef.current?.close()} aria-label={closeLabel ?? getContent(i18n.language).common.close}>×</Button></header>{children}</section>
   </dialog>
 }
 
@@ -90,20 +90,5 @@ export function Toast({ message, onDismiss }: { message: string; onDismiss: () =
 export function Breadcrumb({ items }: { items: { label: string; href?: string }[] }) { const { i18n } = useTranslation(); return <nav aria-label={getContent(i18n.language).common.breadcrumb} className="ui-breadcrumb">{items.map((item, i) => <span key={`${item.label}-${i}`}>{i > 0 && <b aria-hidden="true">/</b>}{item.href ? <a href={item.href}>{item.label}</a> : <span aria-current="page">{item.label}</span>}</span>)}</nav> }
 export function Lightbox({ src, alt, open, onClose }: { src: string; alt: string; open: boolean; onClose: () => void }) { return <Modal open={open} onClose={onClose} title={alt}><img className="ui-lightbox-image" src={src} alt={alt} /></Modal> }
 export function VideoPlayer({ src, title, poster }: { src: string; title: string; poster?: string }) { return <video controls preload="metadata" poster={poster} className="ui-video"><source src={src} />{title}</video> }
-type CropSettings = { horizontal: number; vertical: number; zoom: number }
-export function ImageCropper({ src, alt, onCropChange }: { src: string; alt: string; onCropChange?: (settings: CropSettings) => void }) {
-  const [crop, setCrop] = useState<CropSettings>({ horizontal: 50, vertical: 50, zoom: 100 })
-  const updateCrop = (key: keyof CropSettings, value: number) => {
-    const next = { ...crop, [key]: value }
-    setCrop(next)
-    onCropChange?.(next)
-  }
-  return <div>
-    <div className="ui-image-crop"><img src={src} alt={alt} style={{ objectPosition: `${crop.horizontal}% ${crop.vertical}%`, transform: `scale(${crop.zoom / 100})` }} /></div>
-    <div className="ui-image-crop-controls">
-      <label>Horizontal crop <input type="range" min="0" max="100" value={crop.horizontal} onChange={(event) => updateCrop('horizontal', Number(event.target.value))} /></label>
-      <label>Vertical crop <input type="range" min="0" max="100" value={crop.vertical} onChange={(event) => updateCrop('vertical', Number(event.target.value))} /></label>
-      <label>Zoom <input type="range" min="100" max="200" value={crop.zoom} onChange={(event) => updateCrop('zoom', Number(event.target.value))} /></label>
-    </div>
-  </div>
-}
+export { ScribbleCircle, type ScribbleCircleProps, type ScribbleVariant } from './ScribbleCircle'
+
