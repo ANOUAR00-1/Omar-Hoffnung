@@ -17,16 +17,23 @@ function readBody(req: IncomingMessage): Promise<unknown> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = []
     let size = 0
+    let tooLarge = false
     req.on('data', (chunk: Buffer) => {
+      if (tooLarge) return
       size += chunk.length
       if (size > MAX_BODY_BYTES) {
+        tooLarge = true
+        chunks.length = 0
         reject(new Error('too-large'))
-        req.destroy()
+        // Drain the rest instead of destroying the socket, so the 413
+        // response still reaches the client that is still uploading.
+        req.resume()
         return
       }
       chunks.push(chunk)
     })
     req.on('end', () => {
+      if (tooLarge) return
       if (!chunks.length) return resolve(undefined)
       try {
         resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')))
@@ -67,12 +74,26 @@ export async function serve(req: IncomingMessage, res: ServerResponse) {
   }
 
   const path = (req.url ?? '/').split('?')[0]
-  const response: ApiResponse = await runtime.handle({
-    method: req.method ?? 'GET',
-    path,
-    headers: flatHeaders(req),
-    body,
-  } satisfies ApiRequest)
+  let response: ApiResponse
+  try {
+    response = await runtime.handle({
+      method: req.method ?? 'GET',
+      path,
+      headers: flatHeaders(req),
+      body,
+    } satisfies ApiRequest)
+  } catch (error) {
+    // A database or runtime failure must still end in a response: without
+    // this, the request hangs (or the dev server dies on an unhandled
+    // rejection) instead of telling the console that the server failed.
+    console.error('content api failed', error)
+    if (!res.headersSent) {
+      res.statusCode = 500
+      res.setHeader('content-type', 'application/json; charset=utf-8')
+    }
+    res.end(JSON.stringify({ error: 'internal-error' }))
+    return
+  }
 
   res.statusCode = response.status
   for (const [name, value] of Object.entries(response.headers)) res.setHeader(name, value)
