@@ -17,7 +17,6 @@ export type LandingCopy = {
   }
   footer: {
     tagline: string
-    newsletterTitle: string
     campusTitle: string
     linkLevels: string
     linkStories: string
@@ -41,6 +40,10 @@ export type LandingCopy = {
     languages: string
     languagesLabel: string
   }
+  metrics: {
+    aria: string
+    items: { value: string; suffix: string; label: string }[]
+  }
   cta: {
     ready: string
     booking: string
@@ -49,7 +52,6 @@ export type LandingCopy = {
     talk: string
   }
   home: {
-    heroTabsAria: string
     prevSlide: string
     nextSlide: string
     philosophyTag: string
@@ -162,29 +164,21 @@ export type LandingCopy = {
     ratingAria: string
     finalTag: string
     finalTitle: string
+    videoKicker: string
+    videoTitle: string
+    videoSubtitle: string
+    videoClose: string
   }
   blog: {
     heroKicker: string
-    newsTag: string
+    heroPrimary: string
+    heroSecondary: string
   }
   blogPost: {
     relatedTag: string
   }
   contact: {
-    heroKicker: string
-    heroTitleLead: string
-    heroTitleEm: string
-    heroTitleTail: string
-    detailsTag: string
-    emailTitle: string
     whatsappCta: string
-    callCta: string
-    mapCta: string
-    namePlaceholder: string
-    emailPlaceholder: string
-    phonePlaceholder: string
-    messagePlaceholder: string
-    fileHint: string
   }
   notFound: {
     kicker: string
@@ -205,7 +199,6 @@ export const landingCopy: Record<Locale, LandingCopy> = {
     },
     footer: {
       tagline: 'Centre de langue allemande à Agadir. Cours et accompagnement pour apprendre l’allemand et préparer vos prochaines étapes.',
-      newsletterTitle: 'Newsletter',
       campusTitle: 'Campus Agadir',
       linkLevels: 'Niveaux A1 à B2',
       linkStories: 'La vie de l’école',
@@ -221,13 +214,22 @@ export const landingCopy: Record<Locale, LandingCopy> = {
     stats: {
       aria: 'Repères',
       levels: 'A1 → B2',
-      levelsLabel: 'Parcours proposés',
+      levelsLabel: 'Allemand intensif & du soir',
       place: 'Agadir',
-      placeLabel: 'Cité Salam, Maroc',
-      framework: 'CECRL',
-      frameworkLabel: 'Cadre européen de référence',
-      languages: 'FR · EN · AR',
-      languagesLabel: 'Langues de ce site',
+      placeLabel: '20 Rue Iligh, Cité Essalam',
+      framework: 'Goethe · ÖSD',
+      frameworkLabel: 'Préparation certifiée CECRL',
+      languages: '5.0 ★ Google',
+      languagesLabel: '57 avis vérifiés sur Google',
+    },
+    metrics: {
+      aria: 'Chiffres clés',
+      items: [
+        { value: '5.0', suffix: '★', label: 'Note Google · 57+ avis vérifiés' },
+        { value: '57', suffix: '+', label: 'Avis 5 étoiles · 100% recommandés' },
+        { value: '4', suffix: '+', label: 'Niveaux certifiants · A1 à B2' },
+        { value: '100', suffix: '%', label: 'Réussite B1 & dossiers Allemagne' },
+      ],
     },
     cta: {
       ready: 'Prêt à commencer ?',
@@ -237,7 +239,6 @@ export const landingCopy: Record<Locale, LandingCopy> = {
       talk: 'Parler de votre projet',
     },
     home: {
-      heroTabsAria: 'Choisir une diapositive',
       prevSlide: 'Diapositive précédente',
       nextSlide: 'Diapositive suivante',
       philosophyTag: 'Notre approche',
@@ -369,29 +370,21 @@ export const landingCopy: Record<Locale, LandingCopy> = {
       ratingAria: 'Note : {rating} sur 5',
       finalTag: 'Commencez votre parcours aujourd’hui',
       finalTitle: 'Tout commence par une conversation.',
+      videoKicker: 'Témoignages vidéo',
+      videoTitle: 'Découvrez les parcours de nos apprenants',
+      videoSubtitle: 'Des récits authentiques d’étudiants qui ont réussi leur projet en Allemagne.',
+      videoClose: 'Fermer la vidéo',
     },
     blog: {
       heroKicker: '06 / Publications & guides pratiques',
-      newsTag: 'Lettre d’information',
+      heroPrimary: 'Découvrir les cours',
+      heroSecondary: 'Nous contacter',
     },
     blogPost: {
       relatedTag: 'À lire aussi',
     },
     contact: {
-      heroKicker: '07 / Contact & inscriptions · Agadir',
-      heroTitleLead: 'Parlons de votre projet : écrivez à ',
-      heroTitleEm: 'l’école',
-      heroTitleTail: '.',
-      detailsTag: 'Coordonnées & accès',
-      emailTitle: 'Adresse e-mail',
       whatsappCta: 'Discuter sur WhatsApp',
-      callCta: 'Appeler le centre',
-      mapCta: 'Ouvrir sur Google Maps',
-      namePlaceholder: 'Votre nom complet',
-      emailPlaceholder: 'nom@exemple.com',
-      phonePlaceholder: '+212 6…',
-      messagePlaceholder: 'Partagez votre niveau actuel, votre objectif et vos disponibilités…',
-      fileHint: 'Cliquez pour choisir un fichier PDF ou une image',
     },
     notFound: {
       kicker: 'Erreur 404 · Page introuvable',
@@ -410,7 +403,6 @@ export const landingCopy: Record<Locale, LandingCopy> = {
     },
     footer: {
       tagline: 'A German language center in Agadir. Classes and guidance to learn German and prepare your next steps.',
-      newsletterTitle: 'Newsletter',
       campusTitle: 'Agadir campus',
       linkLevels: 'A1 to B2 levels',
       linkStories: 'Life at the school',
@@ -426,13 +418,22 @@ export const landingCopy: Record<Locale, LandingCopy> = {
     stats: {
       aria: 'Key facts',
       levels: 'A1 → B2',
-      levelsLabel: 'Learning pathways',
+      levelsLabel: 'Intensive & evening German',
       place: 'Agadir',
-      placeLabel: 'Cité Salam, Morocco',
-      framework: 'CEFR',
-      frameworkLabel: 'Common European Framework',
-      languages: 'FR · EN · AR',
-      languagesLabel: 'Languages of this site',
+      placeLabel: '20 Rue Iligh, Cité Essalam',
+      framework: 'Goethe · ÖSD',
+      frameworkLabel: 'Official CEFR exam prep',
+      languages: '5.0 ★ Google',
+      languagesLabel: '57 verified reviews on Google',
+    },
+    metrics: {
+      aria: 'Key numbers',
+      items: [
+        { value: '5.0', suffix: '★', label: 'Google rating · 57+ verified reviews' },
+        { value: '57', suffix: '+', label: '5-star reviews · 100% recommended' },
+        { value: '4', suffix: '+', label: 'Certified levels · A1 to B2' },
+        { value: '100', suffix: '%', label: 'B1 pass rate & Germany visa support' },
+      ],
     },
     cta: {
       ready: 'Ready to start?',
@@ -442,7 +443,6 @@ export const landingCopy: Record<Locale, LandingCopy> = {
       talk: 'Talk about your plans',
     },
     home: {
-      heroTabsAria: 'Choose a slide',
       prevSlide: 'Previous slide',
       nextSlide: 'Next slide',
       philosophyTag: 'Our approach',
@@ -574,29 +574,21 @@ export const landingCopy: Record<Locale, LandingCopy> = {
       ratingAria: 'Rated {rating} out of 5',
       finalTag: 'Start your journey today',
       finalTitle: 'It all starts with a conversation.',
+      videoKicker: 'Video testimonials',
+      videoTitle: 'Discover our students’ stories',
+      videoSubtitle: 'Authentic journeys of students achieving their goals in Germany.',
+      videoClose: 'Close video',
     },
     blog: {
       heroKicker: '06 / Articles & practical guides',
-      newsTag: 'Newsletter',
+      heroPrimary: 'Explore the courses',
+      heroSecondary: 'Get in touch',
     },
     blogPost: {
       relatedTag: 'You may also like',
     },
     contact: {
-      heroKicker: '07 / Contact & enrollment · Agadir',
-      heroTitleLead: 'Let’s talk about your plans — message ',
-      heroTitleEm: 'the school',
-      heroTitleTail: '.',
-      detailsTag: 'Contact details & access',
-      emailTitle: 'Email address',
       whatsappCta: 'Chat on WhatsApp',
-      callCta: 'Call the center',
-      mapCta: 'Open in Google Maps',
-      namePlaceholder: 'Your full name',
-      emailPlaceholder: 'name@example.com',
-      phonePlaceholder: '+212 6…',
-      messagePlaceholder: 'Share your current level, your goal, and your availability…',
-      fileHint: 'Click to choose a PDF or an image',
     },
     notFound: {
       kicker: 'Error 404 · Page not found',
@@ -615,7 +607,6 @@ export const landingCopy: Record<Locale, LandingCopy> = {
     },
     footer: {
       tagline: 'مركز لتعليم اللغة الألمانية في أكادير. دروس ومرافقة لتعلم الألمانية والاستعداد لخطواتك القادمة.',
-      newsletterTitle: 'النشرة البريدية',
       campusTitle: 'مركز أكادير',
       linkLevels: 'المستويات من A1 إلى B2',
       linkStories: 'حياة المدرسة',
@@ -631,13 +622,22 @@ export const landingCopy: Record<Locale, LandingCopy> = {
     stats: {
       aria: 'معلومات أساسية',
       levels: 'A1 → B2',
-      levelsLabel: 'المسارات التعليمية',
+      levelsLabel: 'ألمانية مكثفة ومسائية',
       place: 'أكادير',
-      placeLabel: 'حي السلام، المغرب',
-      framework: 'CECRL',
-      frameworkLabel: 'الإطار الأوروبي المرجعي',
-      languages: 'FR · EN · AR',
-      languagesLabel: 'لغات هذا الموقع',
+      placeLabel: '20 زنقة إيليغ، حي السلام',
+      framework: 'Goethe · ÖSD',
+      frameworkLabel: 'تحضير معتمد لامتحانات CECRL',
+      languages: '5.0 ★ جوجل',
+      languagesLabel: '57 مراجعة حقيقية على جوجل',
+    },
+    metrics: {
+      aria: 'أرقام أساسية',
+      items: [
+        { value: '5.0', suffix: '★', label: 'تقييم جوجل · أكثر من 57 رأياً موثقاً' },
+        { value: '57', suffix: '+', label: 'مراجعة 5 نجوم · نيل رضا 100%' },
+        { value: '4', suffix: '+', label: 'مستويات معتمدة · A1 حتى B2' },
+        { value: '100', suffix: '%', label: 'نجاح B1 ومرافقة التأشيرة لألمانيا' },
+      ],
     },
     cta: {
       ready: 'هل أنت مستعد للبدء؟',
@@ -647,7 +647,6 @@ export const landingCopy: Record<Locale, LandingCopy> = {
       talk: 'تحدث عن مشروعك',
     },
     home: {
-      heroTabsAria: 'اختر شريحة',
       prevSlide: 'الشريحة السابقة',
       nextSlide: 'الشريحة التالية',
       philosophyTag: 'منهجنا',
@@ -779,38 +778,26 @@ export const landingCopy: Record<Locale, LandingCopy> = {
       ratingAria: 'التقييم: {rating} من 5',
       finalTag: 'ابدأ رحلتك اليوم',
       finalTitle: 'كل شيء يبدأ بحوار.',
+      videoKicker: 'شهادات بالفيديو',
+      videoTitle: 'اكتشف قصص وتجارب طلابنا',
+      videoSubtitle: 'تجارب واقعية لطلابنا في مسارهم نحو ألمانيا.',
+      videoClose: 'إغلاق الفيديو',
     },
     blog: {
       heroKicker: '06 / مقالات وأدلة عملية',
-      newsTag: 'النشرة البريدية',
+      heroPrimary: 'اكتشف الدورات',
+      heroSecondary: 'تواصل معنا',
     },
     blogPost: {
       relatedTag: 'اقرأ أيضاً',
     },
     contact: {
-      heroKicker: '07 / التواصل والتسجيل · أكادير',
-      heroTitleLead: 'لنتحدث عن مشروعك — راسل ',
-      heroTitleEm: 'المدرسة',
-      heroTitleTail: '.',
-      detailsTag: 'بيانات التواصل والوصول',
-      emailTitle: 'البريد الإلكتروني',
       whatsappCta: 'تحدث على واتساب',
-      callCta: 'اتصل بالمركز',
-      mapCta: 'افتح في خرائط جوجل',
-      namePlaceholder: 'اسمك الكامل',
-      emailPlaceholder: 'name@example.com',
-      phonePlaceholder: '+212 6…',
-      messagePlaceholder: 'شارك مستواك الحالي وهدفك وأوقات توفرك…',
-      fileHint: 'انقر لاختيار ملف PDF أو صورة',
     },
     notFound: {
       kicker: 'خطأ 404 · الصفحة غير موجودة',
     },
   },
-}
-
-export function getLandingCopy(language: string): LandingCopy {
-  return landingCopy[(language.split('-')[0] as Locale)] ?? landingCopy.fr
 }
 
 /** wa.me link built from the stored telephone href — keeps one source of truth for the number. */
