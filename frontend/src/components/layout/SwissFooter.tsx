@@ -1,12 +1,11 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, ArrowUpLeft, ArrowUpRight } from 'lucide-react'
+import { ArrowUpLeft, ArrowUpRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { type Locale } from '../../data/content'
 import { whatsappHref } from '../../data/landingCopy'
 import { useLandingCopy, useLandingImages } from '../../lib/landingResolver'
 import { useSiteSettings } from '../../store/siteSettings'
-import { useSubmissions } from '../../store/submissions'
 import { ContactDrawer } from '../ui/ContactDrawer'
 
 export function SwissFooter() {
@@ -14,11 +13,9 @@ export function SwissFooter() {
   const locale = (i18n.language.split('-')[0] || 'fr') as Locale
   const isRtl = locale === 'ar'
   const { l, c: copy, p } = useLandingCopy(locale)
-  const blog = p.blog
   const contact = p.contact
   const image = useLandingImages(locale)
   const general = useSiteSettings((state) => state.general)
-  const subscribe = useSubmissions((state) => state.subscribe)
 
   const whatsapp = whatsappHref(general.phoneHref)
   const address = general.address[locale] || general.address.fr
@@ -46,22 +43,7 @@ export function SwissFooter() {
     { label: copy.common.mapLink, href: general.mapsQuery },
   ]
 
-  const [email, setEmail] = useState('')
-  const [consent, setConsent] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
-  const [status, setStatus] = useState<{ text: string; ok: boolean } | null>(null)
-
-  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const value = email.trim()
-    if (!value) return setStatus({ text: blog.requiredEmail, ok: false })
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return setStatus({ text: blog.invalidEmail, ok: false })
-    if (!consent) return setStatus({ text: blog.consentError, ok: false })
-    const added = subscribe(value)
-    setStatus({ text: added ? blog.newsletterSuccess : blog.newsletterDuplicate, ok: true })
-    setEmail('')
-    setConsent(false)
-  }
 
   return (
     <>
@@ -85,40 +67,6 @@ export function SwissFooter() {
               <strong>{taglineLead}</strong>
               {taglineRest ? ` ${taglineRest}` : null}
             </p>
-
-            <h2 className="sw-footer__col-title">{l.footer.newsletterTitle}</h2>
-            <form className="sw-footer__form" onSubmit={onSubmit} noValidate>
-              <div className="sw-footer__input-row">
-                <input
-                  id="footer-newsletter-email"
-                  type="email"
-                  value={email}
-                  onChange={(event) => { setEmail(event.target.value); setStatus(null) }}
-                  placeholder={l.contact.emailPlaceholder}
-                  aria-label={blog.emailLabel}
-                  autoComplete="email"
-                  dir="ltr"
-                />
-                <button type="submit" aria-label={blog.subscribe}>
-                  {isRtl ? <ArrowLeft size={16} aria-hidden="true" /> : <ArrowRight size={16} aria-hidden="true" />}
-                </button>
-              </div>
-              <label className="sw-footer__consent" htmlFor="footer-newsletter-consent">
-                <input
-                  id="footer-newsletter-consent"
-                  type="checkbox"
-                  checked={consent}
-                  onChange={(event) => { setConsent(event.target.checked); setStatus(null) }}
-                />
-                <span>{blog.consent}</span>
-              </label>
-              {status && (
-                <p className={`sw-footer__status ${status.ok ? 'is-ok' : 'is-error'}`} role="status" aria-live="polite">
-                  {status.text}
-                </p>
-              )}
-              <p className="sw-footer__demo">{blog.newsletterDemo}</p>
-            </form>
           </div>
 
           <div className="sw-footer__contact">

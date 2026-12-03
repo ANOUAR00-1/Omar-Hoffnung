@@ -1,107 +1,26 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { pageBeats, usePageBeats } from '../../lib/pageBeats'
 import { Link } from 'react-router-dom'
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowLeft, ArrowRight, ArrowUpRight, Clock3, Search, CheckCircle } from 'lucide-react'
-import { z } from 'zod'
-import { useTranslation } from 'react-i18next'
-import { type Locale } from '../../data/content'
-import { getPhase4Content, type BlogCategory } from '../../data/phase4'
-import { getLandingCopy } from '../../data/landingCopy'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Clock3, Search } from 'lucide-react'
+import { type BlogCategory } from '../../data/phase4'
+import { useLandingCopy, useLandingImages } from '../../lib/landingResolver'
+import { PageSections } from '../../components/layout/PageSections'
+import { usePublicLocale } from '../../lib/usePublicLocale'
 import { useAdminContent } from '../../store/adminContent'
-import { useSubmissions } from '../../store/submissions'
-
-type NewsletterValues = { email: string; consent: boolean }
-
-function SwissNewsletter({ locale }: { locale: Locale }) {
-  const copy = getPhase4Content(locale).blog
-  const l = getLandingCopy(locale)
-  const saveSubscriber = useSubmissions((state) => state.subscribe)
-  const [result, setResult] = useState('')
-
-  const schema = useMemo(
-    () =>
-      z.object({
-        email: z.string().trim().min(1, copy.requiredEmail).email(copy.invalidEmail),
-        consent: z.boolean().refine(Boolean, copy.consentError),
-      }),
-    [copy.consentError, copy.invalidEmail, copy.requiredEmail]
-  )
-
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors, isSubmitting },
-  } = useForm<NewsletterValues>({
-    resolver: zodResolver(schema),
-    defaultValues: { email: '', consent: false },
-  })
-
-  const onSubmit = (values: NewsletterValues) => {
-    const added = saveSubscriber(values.email)
-    setResult(added ? copy.newsletterSuccess : copy.newsletterDuplicate)
-    reset()
-  }
-
-  return (
-    <div className="sw-newsletter">
-      <div className="sw-newsletter__grid">
-        <div>
-          <span className="sw-section-header__tag">{l.blog.newsTag}</span>
-          <h2 className="sw-newsletter__title">{copy.newsletterTitle}</h2>
-          <p className="sw-newsletter__body">{copy.newsletterBody}</p>
-        </div>
-
-        <form className="sw-newsletter__form" onSubmit={handleSubmit(onSubmit)} noValidate>
-          <div className="sw-newsletter__row">
-            <input
-              id="newsletter-email"
-              type="email"
-              placeholder={copy.emailLabel}
-              className="sw-form-input"
-              autoComplete="email"
-              aria-label={copy.emailLabel}
-              {...register('email')}
-            />
-            <button type="submit" className="sw-btn--primary" disabled={isSubmitting}>
-              <span>{copy.subscribe}</span>
-            </button>
-          </div>
-          {errors.email && <span className="sw-form-error">{errors.email.message}</span>}
-
-          <label className="sw-newsletter__consent">
-            <input type="checkbox" {...register('consent')} />
-            <span>{copy.consent}</span>
-          </label>
-          {errors.consent && <span className="sw-form-error">{errors.consent.message}</span>}
-
-          {result && (
-            <div className="sw-form-success" role="status" aria-live="polite">
-              <CheckCircle size={16} aria-hidden="true" />
-              <span>{result}</span>
-            </div>
-          )}
-          <p className="sw-newsletter__demo">{copy.newsletterDemo}</p>
-        </form>
-      </div>
-    </div>
-  )
-}
+import { TextEffect } from '@/components/core/text-effect'
 
 export function BlogPage() {
   const rootRef = useRef<HTMLDivElement>(null)
   usePageBeats(pageBeats.blog, rootRef)
-  const { i18n } = useTranslation()
-  const locale = (i18n.language.split('-')[0] || 'fr') as Locale
-  const copy = getPhase4Content(locale).blog
+  const locale = usePublicLocale()
+  const { l, p } = useLandingCopy(locale)
+  const img = useLandingImages(locale)
+  const copy = p.blog
   const allBlogPosts = useAdminContent((state) => state.blogPosts)
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<'all' | BlogCategory>('all')
   const [page, setPage] = useState(1)
   const pageSize = 6
-  const l = getLandingCopy(locale)
 
   const normalizedQuery = query.trim().toLocaleLowerCase(locale)
   const matchingPosts = useMemo(
@@ -130,35 +49,52 @@ export function BlogPage() {
 
   const categoryOptions: { key: 'all' | BlogCategory; label: string }[] = [
     { key: 'all', label: copy.allCategories },
-    { key: 'basics', label: getPhase4Content(locale).categories.basics },
-    { key: 'vocabulary', label: getPhase4Content(locale).categories.vocabulary },
-    { key: 'study', label: getPhase4Content(locale).categories.study },
+    { key: 'basics', label: p.categories.basics },
+    { key: 'vocabulary', label: p.categories.vocabulary },
+    { key: 'study', label: p.categories.study },
   ]
 
-  return (
-    <div className="sw-landing" ref={rootRef}>
-      {/* ====================================================================
-          PAGE HERO
-          ==================================================================== */}
+  const sectionNodes = {
+    hero: (
       <section className="sw-page-hero" aria-labelledby="blog-hero-title">
-        <div className="sw-container">
-          <div className="sw-page-hero__kicker">
-            <span>{l.blog.heroKicker}</span>
+        <div className="sw-container sw-page-hero__inner">
+          <div className="sw-page-hero__copy">
+            <div className="sw-page-hero__kicker">
+              <span>{l.blog.heroKicker}</span>
+            </div>
+
+            <TextEffect
+              per="word"
+              as="h1"
+              preset="slide"
+              id="blog-hero-title"
+              className="sw-page-hero__title"
+            >
+              {copy.title}
+            </TextEffect>
+
+            <p className="sw-page-hero__lead">{copy.intro}</p>
+
+            <div className="sw-page-hero__actions">
+              <Link to="/courses" className="sw-btn--primary">
+                <span>{l.blog.heroPrimary}</span>
+                <ArrowRight size={16} />
+              </Link>
+              <Link to="/contact" className="sw-btn--ghost">
+                <span>{l.blog.heroSecondary}</span>
+                <ArrowUpRight size={16} />
+              </Link>
+            </div>
           </div>
+        </div>
 
-          <h1 id="blog-hero-title" className="sw-page-hero__title">
-            {copy.title}
-          </h1>
-
-          <p className="sw-page-hero__lead">
-            {copy.intro}
-          </p>
+        {/* The photograph bleeds to the trailing edge and dissolves into paper ground */}
+        <div className="sw-page-hero__photo" aria-hidden="true">
+          <img src={img('img.blog.hero')} alt="" loading="eager" />
         </div>
       </section>
-
-      {/* ====================================================================
-          TOOLBAR & ARTICLES GRID
-          ==================================================================== */}
+    ),
+    articles: (
       <section className="sw-section" aria-labelledby="articles-heading">
         <div className="sw-container">
           {/* Toolbar: Search & Category Pills */}
@@ -287,11 +223,14 @@ export function BlogPage() {
               </button>
             </div>
           )}
-
-          {/* Newsletter Section */}
-          <SwissNewsletter locale={locale} />
         </div>
       </section>
+    ),
+  }
+
+  return (
+    <div className="sw-landing" ref={rootRef}>
+      <PageSections pageId="blog" sections={sectionNodes} />
     </div>
   )
 }
