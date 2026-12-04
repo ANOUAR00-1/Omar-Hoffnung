@@ -9,7 +9,7 @@ import { useAdminContent, type ManagedBlogPost } from '../../store/adminContent'
 import { Modal } from '../../components/ui'
 import { RichTextEditor } from '../../components/ui/RichTextEditor'
 import { isUsableImageLink } from '../../lib/imageLink'
-import { AdminEmptyState, AdminPageHeader, AdminStatus } from '../../components/admin/AdminPrimitives'
+import { AdminEmptyState, AdminRowMenu, AdminStatus } from '../../components/admin/AdminPrimitives'
 import { AdminWizardDialog } from '../../components/admin/AdminWizardDialog'
 
 const locales: Locale[] = ['fr', 'en', 'ar']
@@ -125,10 +125,20 @@ export function AdminBlogPage() {
   const localeTabs = <div className="admin-language-tabs" role="group" aria-label={admin.manager.language}>{locales.map((item) => <button key={item} type="button" aria-pressed={activeLocale === item} onClick={() => setActiveLocale(item)}>{item.toUpperCase()}</button>)}</div>
 
   return <main className="admin-page">
-    <AdminPageHeader title={admin.collections.blog} description={admin.dashboardIntro} actions={<button type="button" className="button button-primary" onClick={startNew}><Plus size={16} />{admin.manager.create}</button>} />
+    <div className="admin-header-row">
+      <div>
+        <h1 className="admin-header-title">{admin.collections.blog}</h1>
+        <p className="admin-header-desc">{admin.dashboardIntro}</p>
+      </div>
+      <div className="admin-header-actions">
+        <button type="button" className="button button-primary" onClick={startNew}>
+          <Plus size={16} />{admin.manager.create}
+        </button>
+      </div>
+    </div>
     <section className="admin-panel">
       <div className="admin-manager-toolbar"><label className="admin-search"><span className="visually-hidden">{admin.manager.search}</span><Search size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={admin.manager.search} /></label><span className="admin-count">{visiblePosts.length}</span></div>
-      {visiblePosts.length ? <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>{admin.manager.title}</th><th>{admin.manager.label}</th><th>{admin.manager.status}</th><th>{languageCopy.readMinutes}</th><th /></tr></thead><tbody>{visiblePosts.map((post) => { const row = post.translations[locale] ?? post.translations.fr; return <tr key={post.slug}><td><span className="admin-table-title">{row.title}</span><span className="admin-table-subtitle">{post.slug}</span></td><td>{row.category}</td><td><AdminStatus status={post.status} copy={admin} /></td><td>{post.readMinutes}</td><td><div className="admin-table-actions"><button type="button" className="button button-outline" onClick={() => startEdit(post)}>{admin.manager.edit}</button><button type="button" className="button button-outline" onClick={() => setPendingDelete(post)}>{admin.manager.delete}</button></div></td></tr> })}</tbody></table></div> : <AdminEmptyState>{admin.manager.empty}</AdminEmptyState>}
+      {visiblePosts.length ? <div className="admin-table-wrap"><table className="admin-table admin-table--blog" role="table"><thead role="rowgroup"><tr role="row"><th className="col-identity" scope="col" role="columnheader">{admin.manager.title}</th><th className="col-meta" scope="col" role="columnheader">{admin.manager.label}</th><th className="col-state" scope="col" role="columnheader">{admin.manager.status}</th><th className="col-meta col-num" scope="col" role="columnheader">{languageCopy.readMinutes}</th><th className="col-actions" scope="col" role="columnheader"><span className="visually-hidden">{admin.manager.edit}</span></th></tr></thead><tbody role="rowgroup">{visiblePosts.map((post) => { const row = post.translations[locale] ?? post.translations.fr; const items = [{ key: 'edit', label: admin.manager.edit, onSelect: () => startEdit(post) }, { key: 'delete', label: admin.manager.delete, destructive: true, onSelect: () => setPendingDelete(post) }]; return <tr key={post.slug} role="row"><td className="col-identity" role="cell" data-label={admin.manager.title}><span className="admin-table-clamp"><span className="admin-table-title">{row.title}</span><span className="admin-table-subtitle">{post.slug}</span></span></td><td className="col-meta" role="cell" data-label={admin.manager.label}><span className="admin-chip">{row.category}</span></td><td className="col-state" role="cell" data-label={admin.manager.status}><AdminStatus status={post.status} copy={admin} /></td><td className="col-meta col-num" role="cell" data-label={languageCopy.readMinutes}>{post.readMinutes}</td><td className="col-actions" role="cell"><div className="admin-table-actions"><button type="button" className="button" onClick={() => startEdit(post)}>{admin.manager.edit}</button><button type="button" className="button is-destructive" onClick={() => setPendingDelete(post)}>{admin.manager.delete}</button></div><AdminRowMenu label={admin.manager.actions} trigger="icon" items={items} /></td></tr> })}</tbody></table></div> : <AdminEmptyState>{admin.manager.empty}</AdminEmptyState>}
     </section>
 
     {draft && article && <AdminWizardDialog
@@ -163,11 +173,11 @@ export function AdminBlogPage() {
           {step === 2 && <>
             <div className="admin-form-field"><label htmlFor="blog-category">{admin.manager.label}</label><select id="blog-category" value={draft.category} onChange={(event) => updateCategory(event.target.value as BlogCategory)}>{categories.map((category) => <option key={category} value={category}>{getPhase4Content(locale).categories[category]}</option>)}</select></div>
             <div className="admin-form-field"><label htmlFor="blog-status">{admin.manager.status}</label><select id="blog-status" value={draft.status} onChange={(event) => setDraft({ ...draft, status:event.target.value as ManagedBlogPost['status'] })}><option value="draft">{admin.manager.draft}</option><option value="published">{admin.manager.published}</option></select></div>
-            <div className="admin-form-field"><label htmlFor="blog-date">{admin.messageManager.date}</label><input id="blog-date" type="date" value={draft.publishedAt} onChange={(event) => setDraft({ ...draft, publishedAt:event.target.value })} /></div>
+            <div className="admin-form-field"><label htmlFor="blog-date">{admin.manager.date}</label><input id="blog-date" type="date" value={draft.publishedAt} onChange={(event) => setDraft({ ...draft, publishedAt:event.target.value })} /></div>
             <div className="admin-form-field"><label htmlFor="blog-read-time">{languageCopy.readMinutes}</label><input id="blog-read-time" type="number" min="1" max="60" value={draft.readMinutes} onChange={(event) => setDraft({ ...draft, readMinutes:Number(event.target.value) })} /></div>
             <div className="admin-form-field is-full">
               <label htmlFor="blog-image">{admin.manager.image}</label>
-              <input id="blog-image" type="url" value={draft.image} onChange={(event) => { setDraft({ ...draft, image:event.target.value }); setError('') }} aria-invalid={badImage || undefined} />
+              <input id="blog-image" type="url" dir="ltr" value={draft.image} onChange={(event) => { setDraft({ ...draft, image:event.target.value }); setError('') }} aria-invalid={badImage || undefined} />
               {badImage && <span className="field-error" role="alert">{admin.wizard.invalidUrl}</span>}
             </div>
           </>}
