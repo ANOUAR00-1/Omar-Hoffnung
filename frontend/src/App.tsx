@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ReactNode } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { SiteLayout } from './components/layout/SiteLayout'
 import { AdminLayout } from './components/layout/AdminLayout'
@@ -16,10 +16,10 @@ const ContactPage = lazy(() => import('./pages/public/ContactPage').then((module
 const NotFoundPage = lazy(() => import('./pages/public/NotFoundPage').then((module) => ({ default: module.NotFoundPage })))
 const AdminLoginPage = lazy(() => import('./pages/admin/AdminLoginPage').then((module) => ({ default: module.AdminLoginPage })))
 const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage').then((module) => ({ default: module.AdminDashboardPage })))
-const AdminLandingPage = lazy(() => import('./pages/admin/AdminLandingPage').then((module) => ({ default: module.AdminLandingPage })))
+const AdminPagesPage = lazy(() => import('./pages/admin/AdminPagesPage').then((module) => ({ default: module.AdminPagesPage })))
+const AdminPageDetailPage = lazy(() => import('./pages/admin/AdminPageDetailPage').then((module) => ({ default: module.AdminPageDetailPage })))
 const AdminCollectionPage = lazy(() => import('./pages/admin/AdminCollectionPage').then((module) => ({ default: module.AdminCollectionPage })))
 const AdminBlogPage = lazy(() => import('./pages/admin/AdminBlogPage').then((module) => ({ default: module.AdminBlogPage })))
-const AdminMessagesPage = lazy(() => import('./pages/admin/AdminMessagesPage').then((module) => ({ default: module.AdminMessagesPage })))
 const AdminMediaPage = lazy(() => import('./pages/admin/AdminMediaPage').then((module) => ({ default: module.AdminMediaPage })))
 const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage').then((module) => ({ default: module.AdminSettingsPage })))
 
@@ -38,6 +38,7 @@ export function App() {
       <Route path="/about" element={<LazyPage><AboutPage /></LazyPage>} />
       <Route path="/courses" element={<LazyPage><CoursesPage /></LazyPage>} />
       <Route path="/stories" element={<LazyPage><StoriesPage /></LazyPage>} />
+      <Route path="/student-stories" element={<LazyPage><StoriesPage /></LazyPage>} />
       <Route path="/team" element={<LazyPage><TeamPage /></LazyPage>} />
       <Route path="/testimonials" element={<LazyPage><TestimonialsPage /></LazyPage>} />
       <Route path="/blog" element={<LazyPage><BlogPage /></LazyPage>} />
@@ -52,13 +53,14 @@ export function App() {
       <Route element={<RequireAdmin />}>
         <Route element={<AdminLayout />}>
           <Route index element={<LazyPage><AdminDashboardPage /></LazyPage>} />
-          <Route path="landing" element={<LazyPage><AdminLandingPage /></LazyPage>} />
+          <Route path="pages" element={<LazyPage><AdminPagesPage /></LazyPage>} />
+          <Route path="pages/:pageId" element={<LazyPage><AdminPageDetailPage /></LazyPage>} />
+          <Route path="landing" element={<Navigate to="/admin/pages/home" replace />} />
           <Route path="courses" element={<LazyPage><AdminCollectionPage collection="courses" /></LazyPage>} />
           <Route path="stories" element={<LazyPage><AdminCollectionPage collection="stories" /></LazyPage>} />
           <Route path="team" element={<LazyPage><AdminCollectionPage collection="team" /></LazyPage>} />
           <Route path="testimonials" element={<LazyPage><AdminCollectionPage collection="testimonials" /></LazyPage>} />
           <Route path="blog" element={<LazyPage><AdminBlogPage /></LazyPage>} />
-          <Route path="messages" element={<LazyPage><AdminMessagesPage /></LazyPage>} />
           <Route path="media" element={<LazyPage><AdminMediaPage /></LazyPage>} />
           <Route path="settings" element={<LazyPage><AdminSettingsPage /></LazyPage>} />
         </Route>
