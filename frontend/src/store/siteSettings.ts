@@ -13,7 +13,6 @@ export type GeneralSettings = {
   mapsQuery: string
   instagramUrl: string
   instagramHandle: string
-  contactEmail: string
 }
 export type SeoRouteKey = '/' | '/about' | '/courses' | '/stories' | '/team' | '/testimonials' | '/blog' | '/contact'
 export type SeoSettings = { defaultTitle: string; defaultDescription: string; keywords: string } & Record<
@@ -37,6 +36,9 @@ type SiteSettingsState = {
   updateEmail: (patch: Partial<EmailSettings>) => void
   applyRemote: (settings: unknown) => void
   resetAll: () => void
+  /** Unpublished local edits; protected from a public `applyRemote`. */
+  dirty: boolean
+  clearDirty: () => void
 }
 
 const defaultAddress: Record<Locale, string> = {
@@ -54,9 +56,6 @@ const initialGeneral: GeneralSettings = {
   mapsQuery: 'https://maps.google.com/?q=Rue+Iligh+20+Cite+Salam+Agadir',
   instagramUrl: defaultInstagramUrl,
   instagramHandle: '@omars_hoffnung_schule',
-  // Kept intentionally empty: the public site shows an email row only once
-  // the school sets a real address, instead of displaying a placeholder.
-  contactEmail: '',
 }
 
 function createInitialGeneral(): GeneralSettings {
@@ -102,25 +101,26 @@ function sanitizeAddress(value: unknown): Record<Locale, string> {
 }
 
 function sanitizeGeneral(value: unknown): GeneralSettings {
-  const stored = (typeof value === 'object' && value !== null ? value : {}) as Partial<GeneralSettings>
-  const general = { ...initialGeneral, ...stored, address: sanitizeAddress(stored.address) }
-  // A `.demo` address is a shipped placeholder, never a real inbox: treat it
-  // as unset so it can't surface on public pages.
-  const contactEmail = typeof general.contactEmail === 'string' && /\.demo$/i.test(general.contactEmail.trim())
-    ? ''
-    : general.contactEmail
+  const stored = (typeof value === 'object' && value !== null ? value : {}) as Partial<Record<keyof GeneralSettings, unknown>>
+  const text = (key: 'siteName' | 'city' | 'phoneDisplay') =>
+    typeof stored[key] === 'string' ? (stored[key] as string) : initialGeneral[key]
+  // Explicit fields only: legacy persisted keys (such as the removed contact
+  // email) are dropped instead of carried forward.
   return {
-    ...general,
-    contactEmail,
-    phoneHref: safeTelephoneHref(general.phoneHref, initialGeneral.phoneHref),
-    mapsQuery: safeHttpsUrl(general.mapsQuery, initialGeneral.mapsQuery),
-    instagramUrl: safeHttpsUrl(general.instagramUrl, initialGeneral.instagramUrl),
+    siteName: text('siteName'),
+    city: text('city'),
+    phoneDisplay: text('phoneDisplay'),
+    address: sanitizeAddress(stored.address),
+    phoneHref: safeTelephoneHref(typeof stored.phoneHref === 'string' ? stored.phoneHref : '', initialGeneral.phoneHref),
+    mapsQuery: safeHttpsUrl(typeof stored.mapsQuery === 'string' ? stored.mapsQuery : '', initialGeneral.mapsQuery),
+    instagramUrl: safeHttpsUrl(typeof stored.instagramUrl === 'string' ? stored.instagramUrl : '', initialGeneral.instagramUrl),
+    instagramHandle: typeof stored.instagramHandle === 'string' ? stored.instagramHandle : initialGeneral.instagramHandle,
   }
 }
 
 function sanitizeSettings(persisted: unknown) {
   const state = (typeof persisted === 'object' && persisted !== null ? persisted : {}) as Partial<
-    Pick<SiteSettingsState, 'general' | 'theme' | 'enabledLocales' | 'defaultLocale' | 'seo' | 'email'>
+    Pick<SiteSettingsState, 'general' | 'theme' | 'enabledLocales' | 'defaultLocale' | 'seo' | 'email'> & { dirty: unknown }
   >
   const enabled = sanitizeLocales(state.enabledLocales)
   const fallback: Locale = enabled.includes(state.defaultLocale as Locale) ? (state.defaultLocale as Locale) : enabled[0]
@@ -143,6 +143,7 @@ function sanitizeSettings(persisted: unknown) {
       keywords: typeof state.seo?.keywords === 'string' ? state.seo.keywords : '',
     },
     email: { ...initialEmail, ...(typeof state.email === 'object' && state.email !== null ? state.email : {}) },
+    dirty: state.dirty === true,
   }
 }
 
@@ -155,13 +156,15 @@ export const useSiteSettings = create<SiteSettingsState>()(
       defaultLocale: 'fr',
       seo: initialSeo,
       email: initialEmail,
-      updateGeneral: (patch) => set((state) => ({ general: sanitizeGeneral({ ...state.general, ...patch }) })),
-      updateTheme: (patch) => set((state) => ({ theme: { ...state.theme, ...patch } })),
+      dirty: false,
+      clearDirty: () => set({ dirty: false }),
+      updateGeneral: (patch) => set((state) => ({ general: sanitizeGeneral({ ...state.general, ...patch }), dirty: true })),
+      updateTheme: (patch) => set((state) => ({ theme: { ...state.theme, ...patch }, dirty: true })),
       updateLocales: (enabled, fallback) =>
-        set({ enabledLocales: enabled.length ? [...new Set(enabled)] : ['fr'], defaultLocale: fallback }),
-      updateSeoRoute: (route, patch) => set((state) => ({ seo: { ...state.seo, [route]: patch } })),
-      updateSeoDefaults: (patch) => set((state) => ({ seo: { ...state.seo, ...patch } })),
-      updateEmail: (patch) => set((state) => ({ email: { ...state.email, ...patch } })),
+        set({ enabledLocales: enabled.length ? [...new Set(enabled)] : ['fr'], defaultLocale: fallback, dirty: true }),
+      updateSeoRoute: (route, patch) => set((state) => ({ seo: { ...state.seo, [route]: patch }, dirty: true })),
+      updateSeoDefaults: (patch) => set((state) => ({ seo: { ...state.seo, ...patch }, dirty: true })),
+      updateEmail: (patch) => set((state) => ({ email: { ...state.email, ...patch }, dirty: true })),
       // The same sanitizer that guards a hand-edited localStorage payload
       // guards a server response, so neither can arrive half-shaped.
       applyRemote: (settings) => set(sanitizeSettings(settings)),
@@ -173,6 +176,7 @@ export const useSiteSettings = create<SiteSettingsState>()(
           defaultLocale: 'fr',
           seo: initialSeo,
           email: initialEmail,
+          dirty: true,
         }),
     }),
     {
