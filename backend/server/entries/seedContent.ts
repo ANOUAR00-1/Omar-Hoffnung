@@ -1,6 +1,6 @@
-import { blogPosts } from '../../src/data/phase4'
-import { seedDemoRecords } from '../../src/data/demoRecords'
-import { seedCourseRecords, seedMediaEntries } from '../../src/data/seedRecords'
+import { blogPosts } from '../../../frontend/src/data/phase4'
+import { seedDemoRecords } from '../../../frontend/src/data/demoRecords'
+import { seedCourseRecords, seedMediaEntries } from '../../../frontend/src/data/seedRecords'
 import { createPostgresStores, initSchema } from '../postgres'
 import type { DocumentKey } from '../documents'
 
@@ -16,7 +16,8 @@ import type { DocumentKey } from '../documents'
  * break the honesty rule the public site is built on.
  */
 
-const url = process.env.DATABASE_URL || process.env.POSTGRES_URL
+// Seeding is DDL plus writes: use the direct connection when one is published.
+const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL || process.env.POSTGRES_URL
 if (!url) {
   console.error('DATABASE_URL is required')
   process.exit(1)
@@ -49,7 +50,7 @@ try {
     const written = await stores.store.write(key as DocumentKey, body, null)
     console.log(`${existing ? 'forced' : 'seeded'} ${key} (rev ${typeof written === 'object' ? written.rev : '?'})`)
   }
-  console.log('\nsettings, messages and subscribers are left unset: the console writes them the first time the school uses those screens.')
+  console.log('\nsettings are left unset: the console writes them the first time the school saves its settings.')
 } finally {
   await stores.close()
 }
