@@ -3666,15 +3666,6 @@ html[lang^='ar'] .pk-journey__row-num {
   resize: vertical;
 }
 
-.sw-form-success {
-  background: rgba(212, 175, 55, 0.55);
-  border: 1px solid var(--sw-sage);
-  border-radius: var(--sw-radius-card);
-  padding: 14px 16px;
-  font-size: var(--sw-text-lg);
-  color: var(--sw-forest);
-}
-
 .sw-form-section {
   background: var(--sw-bg);
   padding: clamp(130px, 16vh, 180px) 0 clamp(72px, 9vw, 120px);
@@ -3860,11 +3851,6 @@ html[lang^='ar'] .pk-journey__row-num {
 .sw-form-submit:disabled {
   cursor: wait;
   opacity: 0.75;
-}
-
-.sw-form-error {
-  font-size: var(--sw-text-sm);
-  color: var(--sw-error);
 }
 
 .sw-form-section .sw-form-success {
@@ -5177,11 +5163,6 @@ html[lang^='ar'] .sw-didone-line--italic {
   gap: 20px;
 }
 
-.sw-footer__input-row button {
-  width: 44px;
-  height: 44px;
-}
-
 .sw-footer__social a {
   width: 44px;
   height: 44px;
@@ -5899,67 +5880,6 @@ html[lang^='ar'] .sw-didone-line--italic {
   color: var(--sw-ink-mid);
 }
 
-.sw-newsletter {
-  margin-top: 64px;
-  padding: clamp(28px, 4vw, 32px);
-  border-radius: var(--sw-radius-card);
-  background: var(--sw-bg);
-  box-shadow: var(--sw-shadow-sheet);
-}
-
-.sw-newsletter__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: clamp(32px, 5vw, 48px);
-  align-items: center;
-}
-
-.sw-newsletter__title {
-  margin: 0 0 12px;
-  font-family: var(--sw-font-display);
-  font-size: var(--sw-h3);
-  font-weight: 400;
-  color: var(--sw-ink);
-}
-
-.sw-newsletter__body {
-  margin: 0;
-  font-size: var(--sw-text-xl);
-  line-height: 1.65;
-  color: var(--sw-ink-mid);
-}
-
-.sw-newsletter__form {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.sw-newsletter__row {
-  display: flex;
-  gap: 10px;
-}
-
-.sw-newsletter__row .sw-form-input {
-  flex: 1;
-  border-radius: var(--sw-radius-field);
-}
-
-.sw-newsletter__consent {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font-size: var(--sw-text-md);
-  line-height: 1.5;
-  color: var(--sw-ink-mid);
-  cursor: pointer;
-}
-
-.sw-newsletter__consent input {
-  margin-top: 2px;
-  accent-color: var(--sw-violet);
-}
-
 /* Blog article */
 .sw-article-hero {
   border-bottom: 0;
@@ -6244,7 +6164,6 @@ html[lang^='ar'] .sw-didone-line--italic {
 .sw-form-label,
 .sw-form-aside__label,
 .sw-contact-panel__label,
-.sw-footer__col-title,
 .sw-why__panel-label,
 .pk-journey__tag,
 .pk-testimonials__preview {
@@ -6267,9 +6186,7 @@ html[lang^='ar'] .sw-didone-line--italic {
 .sw-contact-card,
 .sw-contact-panel,
 .sw-article-card,
-.sw-newsletter,
 .sw-blog-empty,
-.sw-form-success,
 .pk-service-card,
 .pk-stat-card,
 .pk-fan-card,
@@ -6309,8 +6226,7 @@ html[lang^='ar'] .sw-didone-line--italic {
 .pk-service-card,
 .pk-stat-card,
 .pk-fan-card,
-.sw-about-omars__card,
-.sw-newsletter {
+.sw-about-omars__card {
   padding: var(--sw-card-pad);
 }
 
@@ -7098,106 +7014,6 @@ html[dir='rtl'] .sw-didone-line--italic {
   font-weight: 600;
 }
 
-.sw-footer__col-title {
-  margin: 0 0 8px;
-}
-
-.sw-footer__form {
-  display: grid;
-  gap: 8px;
-  max-width: 340px;
-}
-
-.sw-footer__input-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-inline-start: 12px;
-  border: 1px solid var(--sw-border);
-  border-radius: var(--sw-radius-field);
-  background: var(--sw-bg);
-  transition: border-color var(--sw-motion-base) ease, box-shadow var(--sw-motion-base) ease;
-}
-
-.sw-footer__form:focus-within .sw-footer__input-row {
-  border-color: var(--sw-action);
-  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22);
-}
-
-.sw-footer__input-row input {
-  flex: 1;
-  min-width: 0;
-  height: 39px;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: var(--ax-ink);
-  font-family: var(--sw-font-body);
-  font-size: var(--sw-text-lg);
-}
-
-.sw-footer__input-row input::placeholder {
-  color: var(--sw-ink-light);
-}
-
-.sw-footer__input-row button {
-  display: inline-flex;
-  flex: 0 0 auto;
-  width: 41px;
-  height: 41px;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: 0 var(--sw-radius-field) var(--sw-radius-field) 0;
-  background: var(--ax-ink);
-  color: var(--sw-bg);
-  cursor: pointer;
-  transition: background var(--sw-motion-base) ease, color var(--sw-motion-base) ease;
-}
-
-.sw-footer__input-row button:hover {
-  background: var(--ax-gold-fill);
-  color: var(--ax-ink);
-}
-
-.sw-footer__consent {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin-top: 0;
-  color: var(--sw-ink-light);
-  font-size: var(--sw-text-xs);
-  line-height: 1.5;
-  cursor: pointer;
-}
-
-.sw-footer__consent input {
-  flex: 0 0 auto;
-  margin-top: 2px;
-  accent-color: var(--ax-gold-deep);
-}
-
-.sw-footer__status {
-  margin: 6px 0 0;
-  font-size: var(--sw-text-sm);
-  line-height: 1.5;
-}
-
-.sw-footer__status.is-ok {
-  color: var(--sw-forest);
-}
-
-.sw-footer__status.is-error {
-  color: var(--sw-error);
-}
-
-.sw-footer__demo {
-  margin: 4px 0 0;
-  color: var(--sw-ink-light);
-  font-size: var(--sw-text-xs);
-  line-height: 1.5;
-}
-
 .sw-footer__contact {
   display: grid;
   align-content: start;
@@ -7598,39 +7414,6 @@ html[lang^='ar'] .sw-drawer__close {
   color: var(--ax-gold);
 }
 
-.sw-drawer__panel .sw-form-grid {
-  grid-template-columns: 1fr;
-  gap: 16px;
-}
-
-.sw-drawer__panel .sw-form-textarea {
-  min-height: 128px;
-}
-
-.sw-form-demo-note {
-  margin: 12px 0 0;
-  color: var(--sw-ink-light);
-  font-size: var(--sw-text-xs);
-  line-height: 1.5;
-}
-
-.sw-drawer__panel .sw-form-submit {
-  width: 100%;
-  border-color: var(--ax-gold-fill);
-  background: var(--ax-gold-fill);
-  color: var(--ax-ink);
-}
-
-.sw-drawer__panel .sw-form-submit:hover {
-  border-color: var(--ax-gold-deep);
-  background: var(--ax-gold-deep);
-  color: #fff;
-}
-
-.sw-drawer__panel .sw-form-submit:disabled {
-  opacity: 0.6;
-}
-
 @keyframes swScrimIn {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -7912,6 +7695,20 @@ html[lang^='ar'] .sw-drawer__close {
   overflow: hidden;
 }
 
+/* Approved design change: a photo slot behind the dark banner. The image is
+   decorative, so it carries alt="" and the overlay keeps the text legible. */
+.geo-hero__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 34%;
+  filter: grayscale(1) contrast(1.05);
+  opacity: 0.42;
+  pointer-events: none;
+}
+
 .geo-hero__overlay {
   position: absolute;
   inset: 0;
@@ -8088,118 +7885,64 @@ html[lang^='ar'] .sw-drawer__close {
   max-width: 620px;
 }
 
-/* Custom Form Styles */
-.geo-form__grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-}
-
-.geo-form__group {
+/* Direct contact actions (WhatsApp + phone) */
+.geo-direct-actions {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 18px;
 }
 
-.geo-form__group--full {
-  grid-column: 1 / -1;
-}
-
-.geo-form__label {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--sw-ink-mid);
-  text-transform: uppercase;
-}
-
-.geo-form__input,
-.geo-form__textarea {
-  width: 100%;
-  font-family: var(--sw-font-body);
-  font-size: 14px;
-  color: var(--sw-ink);
-  background: var(--sw-card-bg);
-  border: 1px solid var(--sw-border);
-  border-radius: 8px;
-  padding: 12px 14px;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.geo-form__input::placeholder,
-.geo-form__textarea::placeholder {
-  color: var(--sw-ink-light);
-}
-
-.geo-form__input:focus,
-.geo-form__textarea:focus {
-  outline: none;
-  border-color: var(--ax-gold);
-  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.18);
-}
-
-.geo-form__textarea {
-  min-height: 140px;
-  resize: vertical;
-}
-
-.geo-form__error {
-  font-size: 12px;
-  color: #dc2626;
-  margin-top: 2px;
-}
-
-.geo-form__success {
-  margin: 18px 0 0;
-  padding: 14px 18px;
-  background: var(--ax-gold-wash);
-  border: 1px solid var(--ax-gold-line);
-  border-radius: 8px;
-  color: var(--ax-gold-deep);
-  font-size: 14px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.geo-form__submit {
+.geo-direct-btn {
   display: inline-flex;
-  width: 100%;
-  max-width: 260px;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  margin-top: 24px;
-  padding: 14px 28px;
-  background: var(--ax-gold-fill);
-  border: none;
-  border-radius: 8px;
-  color: #ffffff;
+  min-height: 48px;
+  padding: 12px 22px;
   font-family: var(--sw-font-body);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  cursor: pointer;
-  box-shadow: 0 6px 18px -4px rgba(168, 128, 28, 0.35);
-  transition: all 0.25s ease;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--sw-ink);
+  background: var(--sw-card-bg);
+  border: 1px solid var(--sw-border);
+  border-radius: 10px;
+  text-decoration: none;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
-.geo-form__submit:hover {
-  background: var(--ax-gold-deep);
-  box-shadow: 0 8px 24px -4px rgba(168, 128, 28, 0.5);
+.geo-direct-btn:hover {
+  border-color: var(--ax-gold);
+  color: var(--ax-gold-deep);
   transform: translateY(-1px);
 }
 
-.geo-form__submit:active {
-  transform: translateY(0);
+.geo-direct-btn:focus-visible {
+  outline: 2px solid var(--ax-gold-deep);
+  outline-offset: 2px;
 }
 
-.geo-form__demo-note {
-  font-size: 12px;
-  color: var(--sw-ink-light);
-  margin-top: 14px;
-  line-height: 1.5;
+.geo-direct-btn--primary {
+  background: var(--ax-gold-fill);
+  border-color: var(--ax-gold-fill);
+  color: #ffffff;
+  box-shadow: 0 6px 18px -6px rgba(168, 128, 28, 0.45);
+}
+
+.geo-direct-btn--primary:hover {
+  background: var(--ax-gold-deep);
+  border-color: var(--ax-gold-deep);
+  color: #ffffff;
+}
+
+.geo-direct-note {
+  margin: 0;
+  max-width: 560px;
+  font-family: var(--sw-font-body);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--sw-ink-mid);
 }
 
 /* Side Panel Details */
@@ -8536,12 +8279,12 @@ html[dir='rtl'] .geo-map-badge {
     grid-template-columns: 1fr;
   }
 
-  .geo-form__grid {
-    grid-template-columns: 1fr;
+  .geo-direct-actions {
+    flex-direction: column;
   }
 
-  .geo-form__submit {
-    max-width: 100%;
+  .geo-direct-btn {
+    width: 100%;
   }
 }
 
