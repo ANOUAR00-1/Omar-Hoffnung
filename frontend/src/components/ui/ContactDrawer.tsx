@@ -6,7 +6,6 @@ import { whatsappHref } from '../../data/landingCopy'
 import { useLandingCopy } from '../../lib/landingResolver'
 import { lockBodyScroll } from '../../lib/scrollLock'
 import { useSiteSettings } from '../../store/siteSettings'
-import { ContactForm } from './ContactForm'
 
 interface ContactDrawerProps {
   open: boolean
@@ -16,8 +15,8 @@ interface ContactDrawerProps {
 export function ContactDrawer({ open, onClose }: ContactDrawerProps) {
   const { i18n } = useTranslation()
   const locale = (i18n.language.split('-')[0] || 'fr') as Locale
-  const { l, c: site, p } = useLandingCopy(locale)
-  const copy = p.contact
+  const { c: site, q } = useLandingCopy(locale)
+  const copy = q.contact
   const general = useSiteSettings((state) => state.general)
   const whatsapp = whatsappHref(general.phoneHref)
   const closeRef = useRef<HTMLButtonElement>(null)
@@ -55,21 +54,20 @@ export function ContactDrawer({ open, onClose }: ContactDrawerProps) {
         </header>
 
         <div className="sw-drawer__body">
-          <h2 id="contact-drawer-title" className="sw-drawer__title">{copy.formTitle}</h2>
-          <p className="sw-drawer__intro">{copy.formIntro}</p>
+          <h2 id="contact-drawer-title" className="sw-drawer__title">{copy.ctaTitle}</h2>
+          <p className="sw-drawer__intro">{copy.ctaIntro}</p>
 
           <p className="sw-drawer__quick">
+            <a href={whatsapp} target="_blank" rel="noreferrer">
+              <MessageCircle size={15} aria-hidden="true" />
+              <span>{copy.ctaWhatsapp}</span>
+            </a>
             <a href={general.phoneHref} dir="ltr">
               <Phone size={15} aria-hidden="true" />
               <span>{general.phoneDisplay}</span>
             </a>
-            <a href={whatsapp} target="_blank" rel="noreferrer">
-              <MessageCircle size={15} aria-hidden="true" />
-              <span>{l.contact.whatsappCta}</span>
-            </a>
           </p>
-
-          <ContactForm idPrefix="drawer" withAttachment={false} />
+          <p className="sw-drawer__intro">{copy.ctaNote}</p>
         </div>
       </section>
     </div>
