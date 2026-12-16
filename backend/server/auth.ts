@@ -24,20 +24,37 @@ export async function hashPassword(password: string): Promise<string> {
   return `v1$${salt}$${derived.toString('hex')}`
 }
 
+// scrypt output is 64 bytes: 128 lower-case hex characters. A stored hash that
+// does not match that exact shape (truncated, non-hex, extra fields) is refused
+// before Buffer.from/timingSafeEqual can throw or compare mismatched lengths.
+const HASH_HEX = /^[0-9a-f]{128}$/
+
 export async function verifyPassword(password: string, stored: string): Promise<boolean> {
-  const [version, salt, hex] = stored.split('$')
-  if (version !== 'v1' || !salt || !hex) return false
+  if (typeof stored !== 'string') return false
+  const parts = stored.split('$')
+  if (parts.length !== 3) return false
+  const [version, salt, hex] = parts
+  if (version !== 'v1' || !salt || !HASH_HEX.test(hex)) return false
   const derived = await scryptAsync(password, salt)
-  return timingSafeEqual(derived, Buffer.from(hex, 'hex'))
+  const expected = Buffer.from(hex, 'hex')
+  return expected.length === derived.length && timingSafeEqual(derived, expected)
 }
 
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex')
+
+export { hashToken }
 
 export type Session = { email: string; expiresAt: number }
 
 export interface AccountStore {
   /** Creates the operator on first login; later calls only check the password. */
   ensureOperator(email: string, password: string): Promise<'created' | 'exists' | 'wrong-password'>
+  /**
+   * Creates the operator or **replaces** its password. A replacement also drops
+   * that operator's sessions: rotating a password is what a developer does after
+   * a leak, and leaving the old sessions alive would defeat the point.
+   */
+  setOperatorPassword(email: string, password: string): Promise<'created' | 'rotated'>
   authenticate(email: string, password: string): Promise<boolean>
   createSession(email: string): Promise<{ token: string; expiresAt: number }>
   readSession(token: string): Promise<Session | null>
@@ -54,6 +71,16 @@ export class MemoryAccounts implements AccountStore {
     if (this.operators.has(key)) return (await this.authenticate(key, password)) ? 'exists' : 'wrong-password'
     this.operators.set(key, await hashPassword(password))
     return 'created'
+  }
+
+  async setOperatorPassword(email: string, password: string) {
+    const key = email.toLowerCase()
+    const existed = this.operators.has(key)
+    this.operators.set(key, await hashPassword(password))
+    for (const [token, session] of this.sessions) {
+      if (session.email === key) this.sessions.delete(token)
+    }
+    return existed ? 'rotated' : 'created'
   }
 
   async authenticate(email: string, password: string) {
@@ -99,6 +126,20 @@ export class PostgresAccounts implements AccountStore {
     return 'created'
   }
 
+  async setOperatorPassword(email: string, password: string) {
+    const key = email.toLowerCase()
+    const hash = await hashPassword(password)
+    const existing = await this.query('SELECT id FROM operator WHERE email = $1', [key])
+    if (!existing.rows.length) {
+      await this.query('INSERT INTO operator (email, password_hash) VALUES ($1, $2)', [key, hash])
+      return 'created'
+    }
+    await this.query('UPDATE operator SET password_hash = $2 WHERE email = $1', [key, hash])
+    // A rotated password invalidates the sessions it was leaked with.
+    await this.query('DELETE FROM session WHERE operator_id = (SELECT id FROM operator WHERE email = $1)', [key])
+    return 'rotated'
+  }
+
   async authenticate(email: string, password: string) {
     const result = await this.query('SELECT password_hash FROM operator WHERE email = $1', [email.toLowerCase()])
     const stored = result.rows[0]?.password_hash as string | undefined
@@ -141,7 +182,8 @@ export function sessionCookie(token: string, { secure, maxAge }: { secure: boole
   return `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}; Max-Age=${maxAge}`
 }
 
-export const clearSessionCookie = () => `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`
+export const clearSessionCookie = (secure: boolean) =>
+  `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}; Max-Age=0`
 
 export function readSessionCookie(header: string | undefined): string | null {
   if (!header) return null

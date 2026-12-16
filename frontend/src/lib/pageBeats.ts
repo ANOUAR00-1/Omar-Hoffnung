@@ -16,17 +16,24 @@ type Beat = (root: HTMLElement, dir: number) => void | (() => void)
  * the invitation closes the page. Page beats add one signature of their own.
  */
 const opening: Beat = (root) => {
-  gsap.to(q(root, '.sw-page-hero__frame'), {
-    yPercent: -4,
-    ease: 'none',
-    scrollTrigger: { trigger: '.sw-page-hero', start: 'top top', end: 'bottom top', scrub: true },
-  })
-  gsap.to(q(root, '.sw-page-hero__title, .sw-page-hero__lead'), {
-    y: 40,
-    opacity: 0.4,
-    ease: 'none',
-    scrollTrigger: { trigger: '.sw-page-hero', start: 'top top', end: 'bottom 40%', scrub: 0.8 },
-  })
+  // Pages with their own banner (Contact) have no shared hero: the guard keeps
+  // GSAP from warning about an anchor this route never renders.
+  if (q(root, '.sw-page-hero').length) {
+    const frame = q(root, '.sw-page-hero__frame')
+    if (frame.length) {
+      gsap.to(frame, {
+        yPercent: -4,
+        ease: 'none',
+        scrollTrigger: { trigger: '.sw-page-hero', start: 'top top', end: 'bottom top', scrub: true },
+      })
+    }
+    gsap.to(q(root, '.sw-page-hero__title, .sw-page-hero__lead'), {
+      y: 40,
+      opacity: 0.4,
+      ease: 'none',
+      scrollTrigger: { trigger: '.sw-page-hero', start: 'top top', end: 'bottom 40%', scrub: 0.8 },
+    })
+  }
   rise(q(root, '.sw-section-header, .sw-process__header, .sw-faq__header'), { y: 14, stagger: 0 })
   rise(q(root, '.sw-cta__inner > *'), { y: 16, stagger: 0.06 })
 }
@@ -54,10 +61,24 @@ export const pageBeats = {
 
   stories: (root: HTMLElement, dir: number) => {
     opening(root, dir)
-    const cards = q(root, '.sw-story-card')
-    rise(cards, { y: 20, stagger: 0.08 })
-    // The place label settles after its card lands, arriving from the leading edge.
-    slideBehind(cards, '.sw-story-card__destination', dir, { x: 12, start: 'top 84%' })
+    rise(q(root, '.pk-stories-catalog__header > *'), { y: 16, stagger: 0.06 })
+
+    // Student dossiers rise in a staggered cascade across the register.
+    const studentCards = q(root, '.pk-student-card')
+    rise(studentCards, { y: 24, stagger: 0.07 })
+    // The path stamp slides in from the leading edge after its card lands.
+    slideBehind(studentCards, '.pk-student-card__stamp', dir, { x: 14, start: 'top 84%' })
+
+    // Keep the legacy sw-story-card reveal for any old admin-published cards
+    // that the school may still have live (they use a different class).
+    const legacyCards = q(root, '.sw-story-card')
+    if (legacyCards.length) {
+      rise(legacyCards, { y: 20, stagger: 0.08 })
+      slideBehind(legacyCards, '.sw-story-card__destination', dir, { x: 12, start: 'top 84%' })
+    }
+
+    rise(q(root, '.sw-split > *'), { y: 18, stagger: 0.08 })
+    rise(q(root, '.sw-cta__inner > *'), { y: 16, stagger: 0.06 })
   },
 
   team: (root: HTMLElement, dir: number) => {
@@ -75,13 +96,14 @@ export const pageBeats = {
   testimonials: (root: HTMLElement, dir: number) => {
     opening(root, dir)
     rise(q(root, '.sw-reviews-grid > *'), { y: 18, stagger: 0.07 })
+    rise(q(root, '.pk-video-testimonials__header > *'), { y: 16, stagger: 0.06 })
+    rise(q(root, '.pk-video-card'), { y: 26, stagger: 0.08 })
   },
 
   blog: (root: HTMLElement, dir: number) => {
     opening(root, dir)
     // The toolbar is a control: it arrives with the page and does not move.
     rise(q(root, '.sw-blog-grid > *'), { y: 20, stagger: 0.07 })
-    rise(q(root, '.sw-newsletter__grid > *'), { y: 16, stagger: 0.05 })
   },
 
   post: (root: HTMLElement, dir: number) => {
@@ -97,12 +119,12 @@ export const pageBeats = {
     return () => getScrollRuntime()?.setSpineRange(null)
   },
 
-  /** Operate register: the form never moves. Only its surroundings settle. */
+  /** Operate register: the direct contact actions never move. Only their surroundings settle. */
   contact: (root: HTMLElement, dir: number) => {
     opening(root, dir)
-    rise(q(root, '.sw-contact-method'), { y: 14, x: 12 * dir, stagger: 0.06 })
-    rise(q(root, '.sw-contact-panel'), { y: 18, stagger: 0 })
-    rise(q(root, '.sw-faq .sw-acc__item'), { y: 14, stagger: 0.05 })
+    rise(q(root, '.geo-card'), { y: 14, x: 12 * dir, stagger: 0.06 })
+    rise(q(root, '.geo-side-panel'), { y: 18, stagger: 0 })
+    rise(q(root, '.sw-acc__item'), { y: 14, stagger: 0.05 })
   },
 } satisfies Record<string, Beat>
 
