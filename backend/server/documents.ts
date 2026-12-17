@@ -33,6 +33,13 @@ const imageUrl = z
     }
   }, 'image links must be http(s) or empty')
 
+// Uploaded library images are resized in the browser and bounded here too.
+// Only raster image data is allowed — never text/html or svg payloads.
+const dataImageUrl = z
+  .string()
+  .max(1_500_000)
+  .regex(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/, 'invalid uploaded image')
+
 const httpsUrl = z.string().max(2000).refine((value) => {
   if (!value) return true
   try {
@@ -108,12 +115,43 @@ export const blogPostSchema = z.object({
 export const blogListSchema = z.array(blogPostSchema).max(400)
 
 /** Landing overrides are dotted paths; the shape is checked, the meaning is not. */
-const overrideMap = z.record(z.string().max(200), z.string().max(8000))
+const overrideMap = z.record(z.string().max(200), z.string().max(1_600_000))
 export const landingOverridesSchema = z.strictObject({ fr: overrideMap, en: overrideMap, ar: overrideMap })
+
+/**
+ * Page composition. Keys are page ids (sparse: only edited pages are stored);
+ * section ids are constrained strings because the server stays independent of
+ * the client registry. The client drops ids it no longer knows, and the server
+ * caps array sizes so a hand-edited document cannot become a payload bomb.
+ */
+export const pageIds = [
+  'home', 'about', 'courses', 'stories', 'team', 'testimonials', 'blog',
+  'blogPost', 'contact', 'notFound', 'chrome',
+] as const
+
+export const sectionId = z.string().min(1).max(80).regex(/^[a-z][a-z0-9-]*$/, 'invalid section id')
+const sectionIds = z.array(sectionId).max(40)
+const pageLayout = z.strictObject({ order: sectionIds, hidden: sectionIds })
+
+// Explicit optional keys rather than z.record(z.enum(...)): Zod 3 treats the
+// latter as requiring every key, but an untouched page has no entry at all.
+export const pagesSchema = z.strictObject({
+  home: pageLayout.optional(),
+  about: pageLayout.optional(),
+  courses: pageLayout.optional(),
+  stories: pageLayout.optional(),
+  team: pageLayout.optional(),
+  testimonials: pageLayout.optional(),
+  blog: pageLayout.optional(),
+  blogPost: pageLayout.optional(),
+  contact: pageLayout.optional(),
+  notFound: pageLayout.optional(),
+  chrome: pageLayout.optional(),
+})
 
 export const mediaEntrySchema = z.object({
   id: shortText(80),
-  url: imageUrl.refine((value) => value.length > 0, 'a media entry needs a link'),
+  url: imageUrl.or(dataImageUrl).refine((value) => value.length > 0, 'a media entry needs a link'),
   alt: text(500),
   folder: shortText(80),
   createdAt: shortText(40),
@@ -130,7 +168,9 @@ export const settingsSchema = z.object({
     mapsQuery: httpsUrl,
     instagramUrl: httpsUrl,
     instagramHandle: shortText(120),
-    contactEmail: z.string().email().max(200).or(z.literal('')),
+    // Retired from the console (contact is WhatsApp + phone only); kept
+    // optional so settings rows saved before the change still validate.
+    contactEmail: z.string().email().max(200).or(z.literal('')).optional(),
   }),
   theme: z.object({ primary: shortText(40), accent: shortText(40), radius: z.number().min(0).max(40) }),
   enabledLocales: z.array(localeSchema).min(1).max(3),
@@ -150,27 +190,10 @@ export const settingsSchema = z.object({
   }),
 })
 
-export const messagesSchema = z
-  .array(
-    z.object({
-      id: shortText(80),
-      name: shortText(160),
-      email: z.string().email().max(200),
-      phone: shortText(60),
-      subject: shortText(200),
-      message: text(20000),
-      attachmentName: shortText(200).optional(),
-      createdAt: shortText(40),
-      isRead: z.boolean().optional(),
-    }),
-  )
-  .max(5000)
-
-export const subscribersSchema = z.array(z.string().email().max(200)).max(5000)
-
 /** Every namespace the console can persist, with the validator its body must pass. */
 export const documents = {
   landing: landingOverridesSchema,
+  pages: pagesSchema,
   'records.courses': recordListSchema,
   'records.stories': recordListSchema,
   'records.team': recordListSchema,
@@ -178,8 +201,6 @@ export const documents = {
   blog: blogListSchema,
   media: mediaListSchema,
   settings: settingsSchema,
-  messages: messagesSchema,
-  subscribers: subscribersSchema,
 } as const
 
 export type DocumentKey = keyof typeof documents
@@ -198,8 +219,8 @@ const publishedOnly = <T extends { status: 'draft' | 'published' }>(items: T[]) 
 
 /**
  * What an anonymous visitor is allowed to see: published records and posts only,
- * no inbox, no subscribers, no drafts. The console reads the full documents;
- * the public site reads this projection.
+ * never drafts. The console reads the full documents; the public site reads
+ * this projection.
  *
  * A namespace that has never been stored comes back as null rather than empty,
  * so a fresh deployment cannot be mistaken for "the operator deleted
@@ -209,8 +230,12 @@ const published = (value: unknown) =>
   Array.isArray(value) ? publishedOnly(value as { status: 'draft' | 'published' }[]) : null
 
 export function projectPublic(docs: Partial<Record<DocumentKey, unknown>>) {
+  // `media` is deliberately absent: the library (with its base64 images) is an
+  // admin-only document, and public visitors only ever need the URLs referenced
+  // by the content they render.
   return {
     landing: docs.landing ?? null,
+    pages: docs.pages ?? null,
     settings: docs.settings ?? null,
     records: {
       courses: published(docs['records.courses']),

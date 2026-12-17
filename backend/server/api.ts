@@ -24,7 +24,14 @@ export type ApiRequest = {
 
 export type ApiResponse = { status: number; headers: Record<string, string>; body: unknown }
 
-const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8' }
+const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
+
+/**
+ * Published content changes only when the operator publishes. A short CDN
+ * cache absorbs the traffic spike after a launch while still letting a publish
+ * reach visitors within a minute; the stale window keeps repeat visits fast.
+ */
+const CONTENT_CACHE_CONTROL = 'public, max-age=0, s-maxage=60, stale-while-revalidate=300'
 
 const respond = (status: number, body: unknown, headers: Record<string, string> = {}): ApiResponse => ({
   status,
@@ -35,8 +42,34 @@ const respond = (status: number, body: unknown, headers: Record<string, string> 
 /** A fixed hash so a wrong email costs the same time as a wrong password. */
 const DUMMY_HASH = 'v1$0000$' + '0'.repeat(128)
 
+/** Failed sign-ins allowed per (client address, email) inside the window. */
 const MAX_ATTEMPTS = 8
+/** Failed sign-ins allowed from one address across any email, so spraying is slow too. */
+const MAX_ADDRESS_ATTEMPTS = 40
 const WINDOW_MS = 1000 * 60 * 15
+/** Hard cap on throttle entries, so a flood of distinct keys cannot grow memory without bound. */
+const MAX_TRACKED_KEYS = 10_000
+
+/** Case-insensitive header lookup: dev/test callers do not always lower-case keys. */
+const header = (headers: Record<string, string>, name: string) => {
+  const lower = name.toLowerCase()
+  if (lower in headers) return headers[lower]
+  for (const [key, value] of Object.entries(headers)) {
+    if (key.toLowerCase() === lower) return value
+  }
+  return ''
+}
+
+/**
+ * The caller's address as the hosting proxy reports it. Vercel sets
+ * `x-forwarded-for` / `x-real-ip` at the edge; local development has neither,
+ * so every local caller shares one bucket.
+ */
+const clientAddress = (headers: Record<string, string>) => {
+  const forwarded = header(headers, 'x-forwarded-for').split(',')[0]?.trim()
+  const realIp = header(headers, 'x-real-ip').trim()
+  return (forwarded || realIp || 'local').slice(0, 64) || 'local'
+}
 
 type ApiOptions = {
   store: ContentStore
@@ -52,30 +85,61 @@ export function createApi({ store, accounts, secureCookies = true }: ApiOptions)
    * Only failed attempts count. A lockout that also punishes successful
    * sign-ins would lock the school's own operator out of their console on an
    * ordinary busy day.
+   *
+   * Keys are scoped to the client address for the per-email bucket so a
+   * stranger guessing at the operator's email cannot lock the operator out
+   * from another address; the per-address bucket stops one caller from
+   * spraying many emails.
    */
-  const blocked = (key: string) => {
+  const blocked = (key: string, limit: number) => {
     const entry = failures.get(key)
-    return !!entry && entry.count >= MAX_ATTEMPTS && Date.now() - entry.first < WINDOW_MS
+    return !!entry && entry.count >= limit && Date.now() - entry.first < WINDOW_MS
+  }
+
+  const pruneExpired = (now: number) => {
+    for (const [key, entry] of failures) {
+      if (now - entry.first > WINDOW_MS) failures.delete(key)
+    }
   }
 
   const recordFailure = (key: string) => {
     const now = Date.now()
     const entry = failures.get(key)
-    if (!entry || now - entry.first > WINDOW_MS) failures.set(key, { count: 1, first: now })
-    else entry.count += 1
+    if (entry && now - entry.first <= WINDOW_MS) {
+      entry.count += 1
+      return
+    }
+    if (failures.size >= MAX_TRACKED_KEYS) {
+      pruneExpired(now)
+      if (failures.size >= MAX_TRACKED_KEYS) {
+        // Still full of live entries: drop the oldest one. The map stays
+        // bounded instead of growing with every new address or email.
+        let oldestKey: string | null = null
+        let oldestFirst = Infinity
+        for (const [key, value] of failures) {
+          if (value.first < oldestFirst) {
+            oldestFirst = value.first
+            oldestKey = key
+          }
+        }
+        if (oldestKey !== null) failures.delete(oldestKey)
+      }
+    }
+    failures.set(key, { count: 1, first: now })
   }
 
   const operator = async (headers: Record<string, string>): Promise<Session | null> => {
-    const token = readSessionCookie(headers.cookie ?? headers.Cookie)
+    const token = readSessionCookie(header(headers, 'cookie'))
     return token ? accounts.readSession(token) : null
   }
 
   /**
-   * Writes need a JSON content type. SameSite=Lax already stops a cross-site
-   * form from sending the session cookie; this stops the ones that could.
+   * Writes and sign-in/out need a JSON content type. SameSite=Lax already stops
+   * a cross-site form from sending the session cookie; this stops the ones
+   * that could, and applies to the auth POSTs as well as document writes.
    */
   const isJsonWrite = (headers: Record<string, string>) =>
-    (headers['content-type'] ?? headers['Content-Type'] ?? '').includes('application/json')
+    header(headers, 'content-type').toLowerCase().includes('application/json')
 
   return async function handle(request: ApiRequest): Promise<ApiResponse> {
     const { method, path, headers, body } = request
@@ -87,31 +151,39 @@ export function createApi({ store, accounts, secureCookies = true }: ApiOptions)
       for (const key of documentKeys) {
         if (docs[key]) plain[key] = docs[key]!.body
       }
-      return respond(200, projectPublic(plain))
+      return respond(200, projectPublic(plain), { 'cache-control': CONTENT_CACHE_CONTROL })
     }
 
     if (path === '/api/auth/login' && method === 'POST') {
+      if (!isJsonWrite(headers)) return respond(415, { error: 'expected application/json' })
       const email = typeof body === 'object' && body !== null ? String((body as any).email ?? '') : ''
       const password = typeof body === 'object' && body !== null ? String((body as any).password ?? '') : ''
       if (!email || !password) return respond(400, { error: 'email and password are required' })
-      const key = `login:${email.toLowerCase()}`
-      if (blocked(key)) return respond(429, { error: 'Trop de tentatives. Réessayez dans quelques minutes.' })
+      const address = clientAddress(headers)
+      const key = `login:${address}:${email.toLowerCase()}`
+      const addressKey = `address:${address}`
+      if (blocked(key, MAX_ATTEMPTS) || blocked(addressKey, MAX_ADDRESS_ATTEMPTS)) {
+        return respond(429, { error: 'Trop de tentatives. Réessayez dans quelques minutes.' })
+      }
 
       const stored = await accounts.authenticate(email, password)
       if (!stored) {
         recordFailure(key)
+        recordFailure(addressKey)
         await verifyPassword(password, DUMMY_HASH).catch(() => false)
         return respond(401, { error: 'Identifiants incorrects.' })
       }
       failures.delete(key)
+      failures.delete(addressKey)
       const session = await accounts.createSession(email)
       return respond(200, { email: email.toLowerCase() }, { 'set-cookie': sessionCookie(session.token, cookieFlags) })
     }
 
     if (path === '/api/auth/logout' && method === 'POST') {
-      const token = readSessionCookie(headers.cookie ?? headers.Cookie)
+      if (!isJsonWrite(headers)) return respond(415, { error: 'expected application/json' })
+      const token = readSessionCookie(header(headers, 'cookie'))
       if (token) await accounts.deleteSession(token)
-      return respond(204, null, { 'set-cookie': clearSessionCookie() })
+      return respond(204, null, { 'set-cookie': clearSessionCookie(cookieFlags.secure) })
     }
 
     if (path === '/api/auth/session' && method === 'GET') {
