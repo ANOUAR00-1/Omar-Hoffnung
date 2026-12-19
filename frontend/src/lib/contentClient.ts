@@ -1,6 +1,7 @@
 import { useAdminContent } from '../store/adminContent'
 import { useLandingContent } from '../store/landingContent'
 import { useMediaLibrary } from '../store/mediaLibrary'
+import { usePageLayoutStore } from '../store/pageLayout'
 import { useSiteSettings } from '../store/siteSettings'
 
 /**
@@ -17,9 +18,30 @@ import { useSiteSettings } from '../store/siteSettings'
 
 const REVS_KEY = 'oh-content-revs'
 
+export type PublishFailureReason =
+  | 'offline'
+  | 'unauthorized'
+  | 'conflict'
+  | 'rejected'
+  | 'oversized'
+  | 'failed'
+
 export type PublishOutcome =
   | { ok: true; revs: Record<string, number> }
-  | { ok: false; reason: 'offline' | 'unauthorized' | 'conflict' | 'rejected' }
+  | { ok: false; reason: PublishFailureReason }
+
+/**
+ * Every refusal the server can answer with maps to a reason the console can
+ * explain. Anything unrecognised is still a failure: a publish is only
+ * successful when the server confirmed every document.
+ */
+function failureReasonFor(status: number): PublishFailureReason {
+  if (status === 401) return 'unauthorized'
+  if (status === 409) return 'conflict'
+  if (status === 422) return 'rejected'
+  if (status === 413) return 'oversized'
+  return 'failed'
+}
 
 type Revs = Record<string, number>
 
@@ -46,8 +68,10 @@ export function localDocuments(): { key: string; body: unknown }[] {
   const content = useAdminContent.getState()
   const media = useMediaLibrary.getState()
   const settings = useSiteSettings.getState()
+  const pages = usePageLayoutStore.getState()
   return [
     { key: 'landing', body: landing.overrides },
+    { key: 'pages', body: pages.layouts },
     { key: 'records.courses', body: content.records.courses },
     { key: 'records.stories', body: content.records.stories },
     { key: 'records.team', body: content.records.team },
@@ -76,6 +100,20 @@ function applyRecords(records: Record<string, unknown>, blog: unknown) {
   useAdminContent.getState().applyRemote({ records, blogPosts: blog })
 }
 
+/** Clears the working-copy flag on every published namespace. */
+function markAllClean() {
+  useLandingContent.getState().clearDirty()
+  useAdminContent.getState().clearDirty()
+  useMediaLibrary.getState().clearDirty()
+  useSiteSettings.getState().clearDirty()
+  usePageLayoutStore.getState().clearDirty()
+}
+
+function isPreviewRequest(): boolean {
+  if (typeof window === 'undefined' || !window.location) return false
+  return new URLSearchParams(window.location.search).get('preview') === '1'
+}
+
 /**
  * One attempt per page load. The layout mounts on every navigation, and a
  * request each time would be a wasted round trip for content that cannot
@@ -84,7 +122,15 @@ function applyRecords(records: Record<string, unknown>, blog: unknown) {
 let pending: Promise<boolean> | null = null
 
 export function loadPublicContentOnce() {
-  pending ??= loadPublicContent()
+  if (!pending) {
+    const attempt = loadPublicContent()
+    pending = attempt
+    // A failed attempt is not cached: the next mount (or a `?preview=1`
+    // navigation) gets a fresh request instead of a permanently dead page.
+    void attempt.then((ok) => {
+      if (!ok && pending === attempt) pending = null
+    })
+  }
   return pending
 }
 
@@ -93,19 +139,25 @@ export function loadPublicContentOnce() {
  * server has never stored arrives as null and is left to the authored
  * defaults, so a fresh deployment still shows the site as written.
  */
-export async function loadPublicContent(): Promise<boolean> {
+export async function loadPublicContent(preview = isPreviewRequest()): Promise<boolean> {
+  // The check is inside the function whose promise is cached, so `?preview=1`
+  // cannot be bypassed by a call to `loadPublicContentOnce()`.
+  if (preview) return true
   try {
     const response = await fetch('/api/content', { credentials: 'same-origin' })
     if (!response.ok) return false
     const data = (await response.json()) as {
       landing?: unknown | null
+      pages?: unknown | null
       settings?: unknown | null
       records?: Record<string, unknown | null>
       blog?: unknown | null
     }
-    if (data.landing) applyLanding(data.landing)
-    if (data.records || data.blog) applyRecords(data.records ?? {}, data.blog ?? [])
-    if (data.settings) useSiteSettings.getState().applyRemote(data.settings)
+    // Re-check at apply time: an edit may have landed while the fetch was open.
+    if (data.landing && !useLandingContent.getState().dirty) applyLanding(data.landing)
+    if (data.pages && !usePageLayoutStore.getState().dirty) usePageLayoutStore.getState().applyRemote(data.pages)
+    if ((data.records || data.blog) && !useAdminContent.getState().dirty) applyRecords(data.records ?? {}, data.blog ?? [])
+    if (data.settings && !useSiteSettings.getState().dirty) useSiteSettings.getState().applyRemote(data.settings)
     return true
   } catch {
     return false
@@ -124,28 +176,41 @@ async function putDocument(key: string, body: unknown, rev: number | null) {
 export async function publishLocal(): Promise<PublishOutcome> {
   const revs = readRevs()
   const next = { ...revs }
-  let conflict = false
-  let rejected = false
-  let unauthorized = false
 
+  // Stops at the first refusal: a half-published site is worse than an
+  // explicit error. Revisions of the documents that did land are saved before
+  // returning, so the retry carries the server's revisions instead of
+  // colliding with them (409) on every attempt.
   for (const document of localDocuments()) {
+    let response: Response
     try {
-      const response = await putDocument(document.key, document.body, revs[document.key] ?? null)
-      if (response.ok) {
-        const data = (await response.json()) as { rev: number }
-        next[document.key] = data.rev
-      } else if (response.status === 401) unauthorized = true
-      else if (response.status === 409) conflict = true
-      else if (response.status === 422) rejected = true
+      response = await putDocument(document.key, document.body, revs[document.key] ?? null)
     } catch {
+      writeRevs(next)
       return { ok: false, reason: 'offline' }
     }
+    if (!response.ok) {
+      writeRevs(next)
+      return { ok: false, reason: failureReasonFor(response.status) }
+    }
+    let data: { rev?: unknown }
+    try {
+      data = (await response.json()) as { rev?: unknown }
+    } catch {
+      writeRevs(next)
+      return { ok: false, reason: 'failed' }
+    }
+    if (typeof data.rev !== 'number') {
+      writeRevs(next)
+      return { ok: false, reason: 'failed' }
+    }
+    next[document.key] = data.rev
   }
 
   writeRevs(next)
-  if (unauthorized) return { ok: false, reason: 'unauthorized' }
-  if (conflict) return { ok: false, reason: 'conflict' }
-  if (rejected) return { ok: false, reason: 'rejected' }
+  // Only a fully successful pass makes the local copy "published". A partial
+  // failure keeps every flag set so a public tab cannot pick up half the work.
+  markAllClean()
   return { ok: true, revs: next }
 }
 
@@ -172,12 +237,32 @@ export async function pullServer(): Promise<PublishOutcome> {
     }
     if (docs.media) useMediaLibrary.getState().applyRemote(docs.media.body)
     if (docs.settings) useSiteSettings.getState().applyRemote(docs.settings.body)
+    if (docs.pages) usePageLayoutStore.getState().applyRemote(docs.pages.body)
 
     for (const [key, doc] of Object.entries(docs)) revs[key] = doc.rev
     writeRevs(revs)
+    markAllClean()
     return { ok: true, revs }
   } catch {
     return { ok: false, reason: 'offline' }
+  }
+}
+
+/**
+ * Tells the login page which world it is standing in, before it shows anything.
+ *
+ * The demo gate exists for a machine with **no database**: the API cannot
+ * answer, or it answers 503 because `DATABASE_URL` is missing. When the API
+ * answers 200 there is a real operator account behind it, and the bundled demo
+ * password is simply wrong — advertising it there sends the operator into a
+ * 401 they cannot get out of.
+ */
+export async function apiState(): Promise<'server' | 'demo'> {
+  try {
+    const response = await fetch('/api/content', { credentials: 'same-origin' })
+    return response.ok ? 'server' : 'demo'
+  } catch {
+    return 'demo'
   }
 }
 
@@ -202,7 +287,11 @@ export async function signIn(email: string, password: string): Promise<LoginResu
 
 export async function signOut() {
   try {
-    await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' })
+    await fetch('/api/auth/logout', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' },
+    })
   } catch {
     // Nothing to clean up when the network is already gone.
   }
