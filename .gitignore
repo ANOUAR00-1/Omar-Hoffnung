@@ -1,7 +1,9 @@
 node_modules/
 dist/
+**/dist/
 .vite/
 *.log
+*.tsbuildinfo
 coverage/
 .env
 .env.*
@@ -9,3 +11,16 @@ coverage/
 *.local
 .DS_Store
 Thumbs.db
+
+# Local agent/tool state — never project content
+.agents/
+.aider-desk/
+.claude/
+.vscode/
+skills-lock.json
+
+# The local (no-database) content store: seeded by `npm run db:seed:local`
+backend/.local/
+
+# Unreferenced leftover images, not project content (see AUDIT.md)
+uploads/
