@@ -17,7 +17,7 @@ Legend: **P0** trust/fabrication, **P1** functional or accessibility,
 | 3 | Testimonials from invented people ("Mohammed A.", "Sara B.", …). | Never published. The public pages render **only** admin-published testimonials, otherwise an honest empty state that points to a real conversation with the school. The example records still exist so the admin editor is never blank, but they ship as `draft`, and the persistence sanitizer demotes any stored `demo-*` record that an older version had published. |
 | 4 | Statistics the school never measured ("98 % de réussite", "+500 visas"). | Removed. The home facts strip now shows only verifiable facts: A1 → B2 pathways, Agadir / Cité Salam, CEFR reference, and the languages this site exists in. |
 | 5 | Certification claims (Goethe-style exam promises). | Removed everywhere. Exam preparation is described only as a course topic the center can discuss with the learner. |
-| 6 | Placeholder contact details and invented opening hours. | `contactEmail` defaults to empty and any `.demo` address is sanitized away, so the footer/contact page simply omit an email row instead of showing a fake one. Hours read "contact the center for current hours" — the real phone, address, and Instagram link come from the school's own data. |
+| 6 | Placeholder contact details and invented opening hours. | No email is shown anywhere: the site is WhatsApp + phone only (see **Launch hardening** below) and the `messages`/`subscribers` surfaces are gone. The legacy optional `contactEmail` field remains in the settings schema only so stored documents still validate; it is never rendered. Hours read "contact the center for current hours" — the real phone, address, and Instagram link come from the school's own data. |
 
 ## P1 — functional, i18n and accessibility
 
@@ -30,11 +30,11 @@ Legend: **P0** trust/fabrication, **P1** functional or accessibility,
 | 11 | Hero tabs, admin settings tabs, and the UI-kit tabs had incomplete ARIA. | Hero uses a real `tablist`/`tab`/`tabpanel` with `aria-controls`/`aria-labelledby`. The admin settings switcher is a `role="group"` of buttons with `aria-pressed` — which is also what its CSS already keyed on — instead of a half-wired tablist. The kit's `Tab`/`TabPanel` now generate linked ids. |
 | 12 | Mobile drawer had no dialog semantics, no Escape handling, and no focus management. | The drawer is an `aria-modal` dialog: focus moves inside on open, Escape closes it, focus returns to the toggle, and body scroll is locked while open. Verified at mobile width. |
 | 13 | Hardcoded French aria labels in shared components. | All labels are translated (`common.close`, `common.pagination`, `nav.langsAria`, the kit's `TagInput` now takes its labels as props). |
-| 14 | A partial or hand-edited localStorage payload white-screened the public site (`Cannot read properties of undefined`). | `adminContent`, `siteSettings`, `submissions`, and `mediaLibrary` now re-run their sanitizers from `merge`, so any stored payload is normalized on every hydration, while an absent payload keeps the seeded defaults. Covered by `tests/storePersistence.test.ts` (a fix of mine initially broke the fresh-install path by sanitizing "nothing" — the test now pins both cases). |
+| 14 | A partial or hand-edited localStorage payload white-screened the public site (`Cannot read properties of undefined`). | `adminContent`, `siteSettings`, and `mediaLibrary` now re-run their sanitizers from `merge`, so any stored payload is normalized on every hydration, while an absent payload keeps the seeded defaults. Covered by `tests/storePersistence.test.ts` (a fix of mine initially broke the fresh-install path by sanitizing "nothing" — the test now pins both cases). The `submissions` store has since been retired with the forms. |
 | 15 | `npm test` failed because vitest collected test files inside agent-skill folders (`.agents/`, `.aider-desk/`). | `vite.config.ts` restricts the suite to `tests/` and `src/`. |
-| 16 | The admin panel showed a stale "planned for phase 6" notice, and newsletter subscribers were collected but invisible. | The settings screen now states plainly that settings live in this browser and are not sent to a server. The messages screen gained a subscribers panel with a working `mailto:` for each address; verified end-to-end (subscribe on `/blog` → subscriber listed in admin). |
+| 16 | The admin panel showed a stale "planned for phase 6" notice, and newsletter subscribers were collected but invisible. | The settings screen now states plainly that settings live in this browser and are not sent to a server. The newsletter and the messages/subscribers screens were later removed entirely in the WhatsApp + phone only launch hardening; the API refuses the retired `messages` and `subscribers` namespaces. |
 | 17 | The catch-all 404 rendered outside the layout, so it had no nav/footer and kept the generic static title. | The catch-all route moved inside the public layout; the 404 now shows the nav and footer and sets "Cette page est introuvable. | Omars Hoffnung". |
-| 18 | Form fields missed `id`/`name`/`autocomplete`, and the attachment input had no associated label. | Added, and the newsletter/contact/search inputs carry translated accessible names. Chrome's Issues panel is now clean on `/blog` and `/contact`. |
+| 18 | Form fields missed `id`/`name`/`autocomplete`, and the attachment input had no associated label. | Added, and the remaining inputs (admin login, admin editors, blog search) carry translated accessible names. The contact form, newsletter, and attachments were later removed in the WhatsApp + phone only hardening; Chrome's Issues panel is clean on `/blog` and `/contact`. |
 | 19 | In Arabic the hero counter read "03 / 01" (bidi reordering of `01 / 03`). | The counter and the slide tag are isolated with `dir="ltr"`; verified visually in Arabic. |
 
 ## P2 — quality, build and documentation
@@ -194,12 +194,15 @@ Verification (2026-10-17):
 2. **Client rendering only.** Titles, meta tags, and JSON-LD are applied after
    JavaScript runs; prerendering is needed before launch for crawlers that do
    not execute JavaScript.
-3. **All content is browser-local.** An edit is visible on the device where it
-   was made; there is no server, database, or sync. The contact form and
-   newsletter store data on the visitor's device and say so in the UI.
-4. **The admin is a demo.** Access requires `VITE_DEMO_ADMIN === 'true'` in a
-   dev build; production builds refuse every credential. Real admin use needs a
-   backend with authentication.
+3. **Edits are browser-local until published.** The admin edits a local working
+   copy and an explicit publish sends it to Postgres (`content_document`); the
+   public site reads the published projection from `/api/content`. Visitors
+   never submit data: contact is WhatsApp and phone only, with no form and no
+   newsletter.
+4. **The admin requires the API.** With a reachable content server, sign-in is
+   against the operator account (scrypt hash, httpOnly session cookie). The
+   browser-only demo gate (`VITE_DEMO_ADMIN`) exists for a dev build with no
+   server and cannot publish. Production builds refuse it.
 5. **Analytics are sample data**, labelled as such in the dashboard.
 6. **Photography is illustrative stock imagery** (Unsplash classroom scenes)
    with generic alt text — it identifies no student of the school. Replace with
@@ -212,8 +215,57 @@ Verification (2026-10-17):
 9. The `components/ui` kit keeps primitives that no page uses yet; they are
    part of the kit's surface, and their labels are now props or translated
    rather than hardcoded.
+10. **`uploads/` in the repo root is not content.** Nineteen untracked WebP
+    images (`image.webp`, `image-2.webp` … `image-19.webp`, ~1.8 MB total) are
+    referenced nowhere in the app. They are git-ignored so they cannot slip
+    into a commit; the files are left on disk for the owner to keep or delete.
+    Media the school actually uses belongs in the admin media library (and is
+    subject to the upload size note in Launch hardening).
+
+## Launch hardening (Vercel target, WhatsApp + phone only contact)
+
+Before the first commit/deploy, the following audit items were fixed and the
+WhatsApp + phone only decision was applied across public site, admin, backend
+schemas, CSS and docs. Status of every open item:
+
+| ID | Item | Status |
+|---|---|---|
+| B1 | `vercel.json` at repo root: Vite build, root `api/` functions, SPA fallback excluding `/api/`, security headers/CSP, cache rules, Node 24 pinned | **Done** |
+| B2 | Commit and push the working tree before deploying from GitHub | **Open — pending** |
+| B3 | WhatsApp + phone only contact: no forms, no newsletter, no email contact; `messages`/`subscribers` retired in UI, schemas, CSS and docs; admin copy trimmed (FR/EN/AR) | **Done** |
+| B5 | Dependency audit: `npm audit --audit-level=high` exits 0 with 0 vulnerabilities (Vite 6.4.6, React Router 7.18.8, DOMPurify 3.5.2, es-toolkit 1.54.0, semver 6.3.2, Zod 4.6.7, i18next 26.7.2) | **Done** |
+| H1 | 2 MB request body cap vs base64 media uploads: large image uploads can still exceed the cap (413) | **Open** |
+| H2 | Login throttle: failures are keyed per `(client address, email)` (8 per 15 min) plus a per-address bucket (40 per 15 min, stops email spraying), with a bounded map (10 000 keys, expired entries pruned, oldest evicted). Address position keys stop an attacker on another IP from locking the operator out; a successful sign-in clears both buckets. Still per function instance — put rate limiting at the edge as well | **Done (per-instance residual)** |
+| H3 | `/api/content` sends `Cache-Control: public, max-age=0, s-maxage=60, stale-while-revalidate=300`; every other API response is `no-store`. The admin-only `media` document (base64 images) is no longer part of the public projection | **Done** |
+| H4 | Verify CSP and security headers in the browser on the live Vercel domain | **Open — needs deploy** |
+| H5 | `LOCAL_CONTENT_STORE=true` is ignored when `VERCEL_ENV=production` or `NODE_ENV=production`, so a copied local variable cannot swap production onto the file store | **Done** |
+| H6 | Client-rendered SEO: titles/meta/JSON-LD apply after JS; prerender before relying on crawlers | **Open** |
+| M1 | No Neon backup/restore procedure documented or tested | **Open** |
+| M2 | A failed public content load is no longer cached; the next mount retries instead of staying on fallback copy for the session | **Done** |
+| M3 | Demo/placeholder surface: `demoSeed`, sample analytics, seeded draft testimonials, Unsplash photos, `llms.txt` | **Open** |
+| M4 | Session cookie clearing carries `Secure` in production; login and logout POSTs require `content-type: application/json` (415 otherwise), matching document writes | **Done** |
+| M5 | `verifyPassword` rejects non-string/malformed stored hashes (wrong part count, version ≠ `v1`, empty salt, not 128 lower-case hex chars) before scrypt, and checks buffer lengths before `timingSafeEqual` | **Done** |
+| M6 | Single public JS chunk ≈ 753 kB (≈ 249 kB gzip) plus admin chunks; code-split before judging performance | **Open** |
+| M7 | This audit refreshed (stale form/newsletter/messages lines, known limits, hardening status); `uploads/` git-ignored | **Done** |
+
+Tests added for H2, H3, H5, M2, M4 and M5 in `tests/serverApi.test.ts`,
+`tests/runtime.test.ts` and `tests/contentClient.test.ts`.
+
+Notes on the hardening batch:
+- Admin document endpoints return `Cache-Control: no-store` along with the
+  other API JSON responses; only `GET /api/content` opts into caching.
+- The public content projection now contains `landing`, `pages`, `settings`,
+  `records.*` (published only) and `blog` (published only). `media` is fetched
+  by the console through the authenticated `/api/admin/documents` endpoint.
+- The throttle remains in-memory per serverless instance; a multi-instance
+  deployment needs an edge/WAF rate limit (Vercel Firewall or similar) for a
+  hard guarantee.
 
 ## Verification performed
+
+The blocks below record the audit-day state (5 test files at the time). The
+current suite is 22 files / 147 passed + 1 skipped (Postgres-gated); see
+**Launch hardening** above for the latest verification.
 
 Commands (all green):
 
